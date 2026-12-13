@@ -522,3 +522,4 @@ body.l{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){.l-scene *,.l-card,.l-chip2,.l-avs i{animation:none!important}.js .rv{opacity:1;transform:none;transition:none}}
 .l-search .l-fld:nth-child(3){border-left:0;margin:0 -6px;padding:10px 22px}
 .l-search .l-fld{padding:10px 16px}
+.logo span.wm6,.v5-brand .wm6,.v5-side .wm6{letter-spacing:-.035em!important}
