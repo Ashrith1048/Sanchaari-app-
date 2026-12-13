@@ -1,5 +1,5 @@
 /* SANCHAARI service worker: offline shell + push notifications */
-const C = 'sanchaari-v6';
+const C = 'sanchaari-v7';
 const SHELL = ['/', '/index.html', '/style.css', '/app.js', '/theme.js', '/landing.js', '/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => { })); self.skipWaiting() });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())) });
