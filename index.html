@@ -13,11 +13,11 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SANCHAARI">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="theme.js?v=11"></script>
+<script src="theme.js?v=12"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body class="l">
 <script>document.documentElement.classList.add("js")</script>
@@ -39,10 +39,10 @@
 <p class="l-lead">Find group trips leaving from your city, see exactly who is going, and join the ones that fit. Or host your own.</p>
 <form class="l-search" id="lsearch" autocomplete="off">
 <label class="l-fld"><span>From</span><input id="ls-from" placeholder="Bengaluru" list="ls-cities"></label>
-<label class="l-fld"><span>To</span><input id="ls-to" placeholder="Anywhere"></label>
+<label class="l-fld"><span>To</span><input id="ls-to" placeholder="Anywhere" list="ls-dests"></label>
 <label class="l-fld"><span>When</span><select id="ls-when"><option value="">Any month</option></select></label>
 <button class="l-btn l-go" data-open-app="signup" type="button">Search trips</button>
-<datalist id="ls-cities"><option>Bengaluru</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option><option>Chennai</option><option>Delhi NCR</option><option>Kolkata</option><option>Ahmedabad</option><option>Kochi</option></datalist>
+<datalist id="ls-cities"><option>Bengaluru</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option><option>Chennai</option><option>Delhi NCR</option><option>Kolkata</option><option>Ahmedabad</option><option>Kochi</option></datalist><datalist id="ls-dests"><option>Coorg</option><option>Chikmagalur</option><option>Gokarna</option><option>Hampi</option><option>Wayanad</option><option>Araku Valley</option><option>Lonavala</option><option>Rishikesh</option><option>Pondicherry</option><option>Spiti</option><option>Munnar</option><option>Goa</option></datalist>
 </form>
 <p class="l-note">Free for travellers. Sign up with your email in a minute.</p>
 </div>
@@ -99,6 +99,7 @@
 <div class="app" id="app" hidden role="dialog" aria-modal="true" aria-label="SANCHAARI app">
 <div class="shell" id="shell"></div>
 </div>
-<script src="landing.js?v=11" defer></script>
-<script type="module" src="app.js?v=11"></script>
+<script src="dd.js?v=12" defer></script>
+<script src="landing.js?v=12" defer></script>
+<script type="module" src="app.js?v=12"></script>
 </body></html>
