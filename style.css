@@ -105,3 +105,9 @@ h1,h2,h3,h4{letter-spacing:-.025em;font-weight:700}
 .hero-art{max-width:330px;margin-bottom:18px}
 .lead{max-width:540px}
 .logo span.wm{letter-spacing:0}
+.nav-arrow{display:block;animation:naspin 1.1s linear infinite;transform-origin:50% 50%}
+.na-ring{fill:color-mix(in srgb,var(--gold) 12%,transparent);stroke:none}
+.na-tip{fill:var(--gold);stroke:#fff;stroke-width:2;stroke-linejoin:round}
+@keyframes naspin{to{transform:rotate(360deg)}}
+#pre .nav-arrow{margin:auto}
+@media (prefers-reduced-motion:reduce){.nav-arrow{animation:naspin 2.4s linear infinite!important}}
