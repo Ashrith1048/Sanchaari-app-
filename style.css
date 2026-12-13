@@ -435,3 +435,6 @@ body.l{padding:0;display:block;background:var(--bg)}
 .l-steps,.l-grid{grid-template-columns:1fr;gap:24px}
 .l-s{padding:52px 0}
 }
+/* logged-in screens: no floating close over the header on phones */
+.shell:has(.v5-tabs) > .close-app{display:none}
+.v5-plink{background:none;border:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
