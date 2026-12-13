@@ -111,3 +111,23 @@ h1,h2,h3,h4{letter-spacing:-.025em;font-weight:700}
 @keyframes naspin{to{transform:rotate(360deg)}}
 #pre .nav-arrow{margin:auto}
 @media (prefers-reduced-motion:reduce){.nav-arrow{animation:naspin 2.4s linear infinite!important}}
+/* desktop layout for the app */
+@media (min-width:900px){
+.app{padding:0;background:var(--bg)}
+.shell{width:100%;height:100%;border-radius:0;border:0;box-shadow:none}
+.shell:has(> .tabs){padding-left:240px}
+.shell > .tabs{position:absolute;left:0;top:0;bottom:0;width:240px;display:flex;flex-direction:column;gap:4px;border-top:0;border-right:1px solid var(--line);padding:28px 14px 20px}
+.shell > .tabs::before{content:"SANCHAARI";font-family:Fredoka,sans-serif;font-weight:700;font-size:22px;color:var(--gold);padding:0 14px 22px;letter-spacing:.02em}
+.shell > .tabs .tab{display:flex;align-items:center;gap:14px;font-size:15px;padding:12px 14px;border-radius:12px;color:var(--muted);text-align:left}
+.shell > .tabs .tab svg{width:22px;height:22px}
+.shell > .tabs .tab[aria-current=true]{background:color-mix(in srgb,var(--gold) 12%,transparent);color:var(--gold)}
+.shell > .tabs .tab:hover{background:var(--bg2)}
+.shell > .tabs .tab.plus{order:9;margin-top:auto;background:var(--gold);color:#fff;justify-content:center}
+.shell > .tabs .tab.plus .pl{background:none;width:auto;height:auto;box-shadow:none;margin:0}
+.shell > .tabs .tab .n{position:static;margin-left:auto}
+.scr{padding:28px max(28px,calc((100% - 760px)/2)) 40px}
+.close-app{right:24px;top:20px}
+.splash{max-width:460px;margin:0 auto;width:100%}
+}
+.inst-btn{display:inline-flex;align-items:center;gap:6px}
+.inst-btn svg{width:16px;height:16px}
