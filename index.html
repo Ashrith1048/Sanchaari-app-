@@ -6,7 +6,8 @@
 <title>SANCHAARI · India's travel social platform</title>
 <meta name="description" content="SANCHAARI is India's travel social platform. Find like-minded travellers in your city, join trips that match your vibe, or host your own. Free for travellers, 18+ only.">
 <meta name="theme-color" content="#07102A">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%23FFFFFF'/%3E%3Cpath d='M0 11a11 11 0 0 1 11-11h18a11 11 0 0 1 11 11v3H0z' fill='%23FF9933'/%3E%3Cpath d='M0 26h40v3a11 11 0 0 1-11 11H11A11 11 0 0 1 0 29z' fill='%23138808'/%3E%3Cpath d='M28 8.5C15 7 10.5 15.5 20 19.5S25.5 32 12 31.5' fill='none' stroke='%230B1F4B' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M28 8.5C15 7 10.5 15.5 20 19.5S25.5 32 12 31.5' fill='none' stroke='%23fff' stroke-width='1.2' stroke-linecap='round' stroke-dasharray='2.2 2.2'/%3E%3Ccircle cx='29' cy='8.5' r='3.2' fill='%230B1F4B'/%3E%3Ccircle cx='29' cy='8.5' r='1.2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:,">
+<script src="theme.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&display=swap">
@@ -15,7 +16,7 @@
 <body>
 <header class="nav">
 <div class="wrap">
-<a class="logo" href="#top"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#FFFFFF"/><path d="M0 11a11 11 0 0 1 11-11h18a11 11 0 0 1 11 11v3H0z" fill="#FF9933"/><path d="M0 26h40v3a11 11 0 0 1-11 11H11A11 11 0 0 1 0 29z" fill="#138808"/><path d="M28 8.5C15 7 10.5 15.5 20 19.5S25.5 32 12 31.5" fill="none" stroke="#0B1F4B" stroke-width="5" stroke-linecap="round"/><path d="M28 8.5C15 7 10.5 15.5 20 19.5S25.5 32 12 31.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2.2 2.2"/><circle cx="29" cy="8.5" r="3.2" fill="#0B1F4B"/><circle cx="29" cy="8.5" r="1.2" fill="#fff"/></svg><span>SANCH<b style="color:var(--gold)">AA</b>RI</span></a>
+<a class="logo" href="#top"><svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" style="fill:var(--card2)"/><circle cx="24" cy="21" r="12" style="fill:var(--gold)"/><circle cx="24" cy="21" r="7.5" style="fill:var(--gold2)"/><path d="M-1 33 9 24.5 16 29.5 26 19.5 37 27 49 21V49H-1Z" style="fill:var(--teal)"/><path d="M-1 39 11 32.5 21 36.5 33 30.5 49 36V49H-1Z" style="fill:var(--green)"/><path d="M33 49C33 42.5 17 44 18.5 39 19.8 35 29 36.5 27.6 31.6" fill="none" style="stroke:var(--card2)" stroke-width="5.2" stroke-linecap="round"/><path d="M33 49C33 42.5 17 44 18.5 39 19.8 35 29 36.5 27.6 31.6" fill="none" style="stroke:var(--road)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.4 2.4"/></svg><span>SANCH<b style="color:var(--gold)">AA</b>RI</span></a>
 <nav aria-label="Main">
 <a href="#how">How it works</a>
 <a href="#nearby">Nearby</a>
@@ -23,7 +24,9 @@
 <a href="#safety">Safety</a>
 <a href="#faq">FAQ</a>
 </nav>
+<button class="tbtn" id="tbtn" type="button" aria-haspopup="true" aria-expanded="false"><span class="sw"></span><span class="tl">Colours</span></button>
 <button class="btn btn-gold btn-sm" data-open-app="signup" type="button">Join free</button>
+<div class="tpop" id="tpop" hidden><h4>Pick your colours</h4><div id="tpopl"></div></div>
 </div>
 </header>
 <main id="top">
@@ -168,7 +171,7 @@
 </main>
 <footer>
 <div class="wrap">
-<a class="logo" href="#top"><svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#FFFFFF"/><path d="M0 11a11 11 0 0 1 11-11h18a11 11 0 0 1 11 11v3H0z" fill="#FF9933"/><path d="M0 26h40v3a11 11 0 0 1-11 11H11A11 11 0 0 1 0 29z" fill="#138808"/><path d="M28 8.5C15 7 10.5 15.5 20 19.5S25.5 32 12 31.5" fill="none" stroke="#0B1F4B" stroke-width="5" stroke-linecap="round"/><path d="M28 8.5C15 7 10.5 15.5 20 19.5S25.5 32 12 31.5" fill="none" stroke="#fff" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2.2 2.2"/><circle cx="29" cy="8.5" r="3.2" fill="#0B1F4B"/><circle cx="29" cy="8.5" r="1.2" fill="#fff"/></svg><span>SANCH<b style="color:var(--gold)">AA</b>RI</span></a>
+<a class="logo" href="#top"><svg class="lg" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" style="fill:var(--card2)"/><circle cx="24" cy="21" r="12" style="fill:var(--gold)"/><circle cx="24" cy="21" r="7.5" style="fill:var(--gold2)"/><path d="M-1 33 9 24.5 16 29.5 26 19.5 37 27 49 21V49H-1Z" style="fill:var(--teal)"/><path d="M-1 39 11 32.5 21 36.5 33 30.5 49 36V49H-1Z" style="fill:var(--green)"/><path d="M33 49C33 42.5 17 44 18.5 39 19.8 35 29 36.5 27.6 31.6" fill="none" style="stroke:var(--card2)" stroke-width="5.2" stroke-linecap="round"/><path d="M33 49C33 42.5 17 44 18.5 39 19.8 35 29 36.5 27.6 31.6" fill="none" style="stroke:var(--road)" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2.4 2.4"/></svg><span>SANCH<b style="color:var(--gold)">AA</b>RI</span></a>
 <div class="links">
 <button type="button" data-info="about">About</button>
 <button type="button" data-info="guidelines">Community guidelines</button>
