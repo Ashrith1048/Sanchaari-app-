@@ -403,7 +403,7 @@ body.l{padding:0;display:block;background:var(--bg)}
 .l-s{padding:72px 0;border-top:1px solid var(--line)}
 .l-s h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.035em;margin:0 0 32px}
 .l-steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:28px;counter-reset:s}
-.l-steps li{display:grid;gap:8px;counter-increment:s}
+.l-steps li{display:grid;gap:8px;align-content:start;counter-increment:s}
 .l-steps li::before{content:counter(s,decimal-leading-zero);font-size:13px;font-weight:600;color:var(--gold)}
 .l-steps b{font-size:17px}
 .l-steps span{color:var(--muted);font-size:15px}
