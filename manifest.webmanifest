@@ -1,0 +1,18 @@
+{
+  "name": "SANCHAARI",
+  "short_name": "SANCHAARI",
+  "description": "India's travel social platform. Find travellers near you and join trips that match your vibe.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12262C",
+  "theme_color": "#12262C",
+  "lang": "en-IN",
+  "categories": ["travel", "social"],
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
