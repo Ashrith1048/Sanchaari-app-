@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SANCHAARI · India's travel social platform</title>
 <meta name="description" content="SANCHAARI is India's travel social platform. Find like-minded travellers in your city, join trips that match your vibe, or host your own. Free for travellers, 18+ only.">
-<meta name="theme-color" content="#FFFFFF">
+<meta name="theme-color" content="#FBF8F2">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -13,17 +13,18 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="SANCHAARI">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script src="theme.js?v=10"></script>
+<script src="theme.js?v=11"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="l">
+<script>document.documentElement.classList.add("js")</script>
 <div id="pre" aria-hidden="true"><svg class="nav-arrow" viewBox="0 0 48 48" style="width:56px;height:56px"><circle class="na-ring" cx="24" cy="24" r="21"/><path class="na-tip" d="M24 7 37 38 24 31 11 38Z"/></svg></div>
 <script>(function(){var t0=Date.now(),gone=false;function hide(){if(gone)return;gone=true;setTimeout(function(){var p=document.getElementById('pre');if(p){p.classList.add('done');setTimeout(function(){p.remove()},450)}},Math.max(0,500-(Date.now()-t0)))}if(document.readyState!=='loading')hide();else document.addEventListener('DOMContentLoaded',hide);setTimeout(hide,2500)})();</script>
 <header class="l-nav"><div class="l-wrap">
-<a class="logo" href="#top" aria-label="SANCHAARI home"><span class="wm">sanchaari</span></a>
+<a class="logo" href="#top" aria-label="SANCHAARI home"><span class="wm">sanchaar<i>ı</i></span></a>
 <nav aria-label="Main"><a href="#how">How it works</a><a href="#inside">What you get</a><a href="#faq">FAQ</a></nav>
 <span class="l-sp"></span>
 <button class="l-mode" data-mode-toggle role="switch" aria-checked="false" aria-label="Dark mode" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
@@ -31,8 +32,9 @@
 <button class="l-btn" data-open-app="signup" type="button">Join free</button>
 </div></header>
 <main id="top">
-<section class="l-hero"><div class="l-wrap">
-<p class="l-kick">For travellers in India, 18+</p>
+<section class="l-hero"><div class="l-wrap l-hgrid">
+<div class="l-htext">
+<p class="l-kick">For travellers in India, 18+ <span class="l-next">Next stop: <b id="l-nextw">Coorg</b></span></p>
 <h1>Travel with people<br>who get you.</h1>
 <p class="l-lead">Find group trips leaving from your city, see exactly who is going, and join the ones that fit. Or host your own.</p>
 <form class="l-search" id="lsearch" autocomplete="off">
@@ -43,37 +45,60 @@
 <datalist id="ls-cities"><option>Bengaluru</option><option>Hyderabad</option><option>Mumbai</option><option>Pune</option><option>Chennai</option><option>Delhi NCR</option><option>Kolkata</option><option>Ahmedabad</option><option>Kochi</option></datalist>
 </form>
 <p class="l-note">Free for travellers. Sign up with your email in a minute.</p>
+</div>
+<div class="l-art" id="lart" aria-hidden="true">
+<svg class="l-scene" viewBox="0 0 480 440" preserveAspectRatio="xMidYMid slice">
+<rect class="sk" width="480" height="440"/>
+<circle class="sun" cx="372" cy="92" r="34"/>
+<g class="ly" data-d="6"><path class="h1" d="M-20 236 L60 170 L120 214 L210 128 L292 206 L360 150 L500 232 V460 H-20Z"/><path class="snow" d="M188 149 L210 128 L234 152 L220 147 L210 156 L199 148Z"/></g>
+<g class="ly" data-d="12"><path class="h2" d="M-20 300 C 70 250 150 270 230 262 S 380 228 500 262 V460 H-20Z"/></g>
+<g class="ly" data-d="20"><path class="h3" d="M-20 350 C 90 318 200 348 300 330 S 430 310 500 322 V460 H-20Z"/>
+<path class="rd" d="M58 404 C 150 392 128 330 214 318 S 370 292 300 238 S 318 158 414 146"/><path class="rdc" id="lroad" d="M58 404 C 150 392 128 330 214 318 S 370 292 300 238 S 318 158 414 146"/>
+<g class="pin a" transform="translate(48 382)"><circle cx="10" cy="22" r="9"/></g>
+<g transform="translate(404 112)"><g class="pin b"><path d="M10 34C10 34 0 21 0 13A10 10 0 0 1 20 13C20 21 10 34 10 34z"/><circle cx="10" cy="13" r="4"/></g></g>
+<circle class="trav" id="ltrav" r="8" cx="58" cy="404"/></g>
+</svg>
+<span class="l-tag from" id="ltag-from">Bengaluru</span>
+<span class="l-tag to" id="ltag-to">Coorg</span>
+<div class="l-card" id="lcard">
+<span class="l-ck">Sample trip</span>
+<b id="lc-t">Coorg coffee weekend</b>
+<span class="l-cm" id="lc-m">2 nights · from ₹4,499</span>
+<div class="l-crow"><span class="l-avs" id="lc-av"></span><span id="lc-g">7 going</span></div>
+</div>
+<div class="l-chip2" id="lchip">3 seats left</div>
+</div>
 </div></section>
 <section class="l-s" id="how"><div class="l-wrap">
-<h2 class="reveal">How it works</h2>
+<h2 class="rv">How it works</h2>
 <ol class="l-steps">
-<li class="reveal"><b>Search</b><span>Choose a route and a month. Open trips show seats left, price and the host.</span></li>
-<li class="reveal"><b>Check the group</b><span>See everyone already going and their profiles before you ask to join.</span></li>
-<li class="reveal"><b>Request to join</b><span>Answer the host's short questions. The host approves who comes.</span></li>
-<li class="reveal"><b>Go together</b><span>A group chat and a trip room open for everyone who is in.</span></li>
+<li class="rv"><b>Search</b><span>Choose a route and a month. Open trips show seats left, price and the host.</span></li>
+<li class="rv"><b>Check the group</b><span>See everyone already going and their profiles before you ask to join.</span></li>
+<li class="rv"><b>Request to join</b><span>Answer the host's short questions. The host approves who comes.</span></li>
+<li class="rv"><b>Go together</b><span>A group chat and a trip room open for everyone who is in.</span></li>
 </ol>
 </div></section>
 <section class="l-s" id="inside"><div class="l-wrap">
-<h2 class="reveal">What you get</h2>
-<div class="l-grid"><div class="l-f reveal"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div><h3>Search trips by route</h3><p>Pick where you start, where you want to go and when. See open trips with seats, price and the host.</p></div><div class="l-f reveal"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6M15.5 14.6c2.4-.3 4.6 1 5.5 3.9"/></svg></div><h3>See who is going</h3><p>Every trip shows the host and each person already in, so you know the group before you ask to join.</p></div><div class="l-f reveal"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></div><h3>Share your travels</h3><p>Post photos and plans to your profile, add stories, and follow travellers you like.</p></div><div class="l-f reveal"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/></svg></div><h3>Chat with your group</h3><p>A group chat opens for every trip once the host approves you. Direct messages open when both say hi.</p></div><div class="l-f reveal"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div><h3>One trip room</h3><p>Plan, pickup points, shared album, expenses and live location in one place.</p></div><div class="l-f reveal"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="6" r="2"/></svg></div><h3>Host your own trip</h3><p>Set seats, price, plan and a few questions. Approve the people you want to travel with.</p></div></div>
+<h2 class="rv">What you get</h2>
+<div class="l-grid"><div class="l-f rv"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div><h3>Search trips by route</h3><p>Pick where you start, where you want to go and when. See open trips with seats, price and the host.</p></div><div class="l-f rv"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 19c.8-3 3.2-4.6 6-4.6s5.2 1.6 6 4.6M15.5 14.6c2.4-.3 4.6 1 5.5 3.9"/></svg></div><h3>See who is going</h3><p>Every trip shows the host and each person already in, so you know the group before you ask to join.</p></div><div class="l-f rv"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></div><h3>Share your travels</h3><p>Post photos and plans to your profile, add stories, and follow travellers you like.</p></div><div class="l-f rv"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V17A2.5 2.5 0 0 1 4 14.5z"/></svg></div><h3>Chat with your group</h3><p>A group chat opens for every trip once the host approves you. Direct messages open when both say hi.</p></div><div class="l-f rv"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16"/></svg></div><h3>One trip room</h3><p>Plan, pickup points, shared album, expenses and live location in one place.</p></div><div class="l-f rv"><div class="l-fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20l6-11 4 6 3-4 5 9z"/><circle cx="17" cy="6" r="2"/></svg></div><h3>Host your own trip</h3><p>Set seats, price, plan and a few questions. Approve the people you want to travel with.</p></div></div>
 </div></section>
 <section class="l-s" id="faq"><div class="l-wrap l-narrow">
-<h2 class="reveal">Questions</h2>
+<h2 class="rv">Questions</h2>
 <div class="l-faq" id="faqlist"></div>
 </div></section>
-<section class="l-s"><div class="l-wrap l-end reveal">
+<section class="l-s"><div class="l-wrap l-end rv">
 <h2>Your next trip is a search away.</h2>
 <button class="l-btn" data-open-app="signup" type="button">Create a free account</button>
 </div></section>
 </main>
 <footer class="l-foot"><div class="l-wrap">
-<a class="logo" href="#top" aria-label="SANCHAARI home"><span class="wm">sanchaari</span></a>
+<a class="logo" href="#top" aria-label="SANCHAARI home"><span class="wm">sanchaar<i>ı</i></span></a>
 <div class="links"><button type="button" data-info="about">About</button><button type="button" data-info="guidelines">Community guidelines</button><button type="button" data-info="privacy">Privacy</button><button type="button" data-info="terms">Terms</button><button type="button" data-info="grievance">Grievances</button><button type="button" data-info="contact">Contact</button></div>
 <span class="l-copy">© 2026 SANCHAARI · Made with <span class="ht" aria-label="love">❤️</span> in India</span>
 </div></footer>
 <div class="app" id="app" hidden role="dialog" aria-modal="true" aria-label="SANCHAARI app">
 <div class="shell" id="shell"></div>
 </div>
-<script src="landing.js?v=10" defer></script>
-<script type="module" src="app.js?v=10"></script>
+<script src="landing.js?v=11" defer></script>
+<script type="module" src="app.js?v=11"></script>
 </body></html>

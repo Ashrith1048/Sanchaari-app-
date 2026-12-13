@@ -6,8 +6,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#12262C",
-  "theme_color": "#12262C",
+  "background_color": "#FBF8F2",
+  "theme_color": "#0E5E63",
   "lang": "en-IN",
   "categories": ["travel", "social"],
   "icons": [
