@@ -1252,3 +1252,4 @@ html.js .lx .rv.on{opacity:1;transform:none}
  .lx-swap.spin svg{animation:none}
  html{scroll-behavior:auto}
 }
+.lx-toast{bottom:auto!important;top:-14px;left:-28px!important}@media(max-width:959px){.lx-toast{top:-10px;left:0!important}}
