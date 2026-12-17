@@ -616,10 +616,9 @@ h1 em,h2 em{font-style:italic;font-weight:400}
 .l-h2.on::after{transform:scaleX(1)}
 .l-end h2 em{color:var(--gold)}
 /* hero picture becomes a printed photograph taped into a journal */
-.l-art{border-radius:4px!important;padding:12px 12px 44px;background:var(--card) var(--grain);box-shadow:0 1px 0 var(--line2),0 24px 50px -24px rgba(40,30,15,.35),0 2px 6px rgba(40,30,15,.08);transform:rotate(1.2deg);transition:transform .6s var(--ease)}
+.l-art{border-radius:4px!important;padding:0;background:var(--card) var(--grain);box-shadow:0 1px 0 var(--line2),0 24px 50px -24px rgba(40,30,15,.35),0 2px 6px rgba(40,30,15,.08);transform:rotate(1.2deg);transition:transform .6s var(--ease)}
 .l-art:hover{transform:rotate(0deg) translateY(-4px)}
-.l-art .l-scene{border-radius:2px}
-.l-art::after{content:"Field notes";position:absolute;left:18px;bottom:12px;font-family:var(--f-s);font-style:italic;font-size:15px;color:var(--muted)}
+.l-art .l-scene{inset:10px;width:calc(100% - 20px);height:calc(100% - 20px);border-radius:2px}
 .l-card{border-radius:3px!important;box-shadow:0 18px 30px -16px rgba(40,30,15,.35),0 1px 0 var(--line2)!important;transform-origin:50% 0;rotate:-2deg}
 .l-card b{font-size:20px!important}
 .l-tape{position:absolute;top:-10px;left:50%;width:74px;height:20px;margin-left:-37px;background:color-mix(in srgb,var(--saffron) 38%,transparent);rotate:-3deg;box-shadow:0 1px 2px rgba(0,0,0,.06);-webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent calc(100% - 3px))}
@@ -681,5 +680,5 @@ h1 em,h2 em{font-style:italic;font-weight:400}
 .dd-pop{border-radius:8px!important}
 .dd-opt:active{transform:scale(.985)}
 .dd-t{font-family:var(--f-s);font-weight:500;font-size:16px}
-@media (max-width:820px){.l-art{transform:rotate(.6deg);padding:8px 8px 36px}.l-art::after{bottom:9px;font-size:14px}}
+@media (max-width:820px){.l-art{transform:rotate(.6deg)}.l-art .l-scene{inset:7px;width:calc(100% - 14px);height:calc(100% - 14px)}}
 @media (prefers-reduced-motion:reduce){.scrib path{animation:none;stroke-dashoffset:0}.l-h2::after{transition:none;transform:none}.scr.enter,.scr.enter *,.sheet,.toast{animation:none!important}.l-art,.v5-trip .v5-cov{transition:none}}
