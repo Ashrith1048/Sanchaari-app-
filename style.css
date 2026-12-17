@@ -916,6 +916,21 @@ h1,h2,h3,h4{font-family:var(--f-b);font-weight:700;letter-spacing:-.025em}
 .v8-qh:focus{outline:0}
 .scr.enter > *{animation-duration:var(--t-scr)}
 .scr.enter > *:nth-child(n+6){animation-delay:160ms}
+/* splash art */
+.v5-splash .v5-word{position:absolute;top:max(24px,env(safe-area-inset-top));left:24px}
+.v5-splash{position:relative}
+.v8-art{flex:1;display:grid;place-items:center;min-height:180px;max-height:380px;margin:40px 0 8px}
+.v8-art svg{width:min(100%,340px);height:auto}
+.v8-art .a1{stroke:var(--line);stroke-dasharray:2 6}.v8-art .a2{fill:var(--gold-soft)}
+.v8-art .rt{stroke:var(--gold);stroke-width:2.5;stroke-linecap:round;stroke-dasharray:5 8;animation:v8dash 1.6s linear infinite}
+.v8-art .pin circle:not(.in),.v8-art .pin path{fill:var(--gold)}.v8-art .pin .in{fill:var(--bg)}
+.v8-art .p2{transform-origin:266px 70px;animation:v8drop .9s var(--spring) .3s both}
+.v8-art .fc circle{stroke:var(--bg);stroke-width:3}
+.v8-art .f1{fill:#0B6A66}.v8-art .f2{fill:#E9A23B}.v8-art .f3{fill:#A8381C}
+[data-mode=dark] .v8-art .f1{fill:#46C2B7}[data-mode=dark] .v8-art .f3{fill:#F2825A}
+.v8-art .fc{animation:v8rise .8s var(--ease) .15s both}
+@keyframes v8dash{to{stroke-dashoffset:-26}}
+@keyframes v8drop{from{opacity:0;transform:translateY(-14px) scale(.8)}}
 
 /*L8*/
 /* ===== Landing v8 (lx-) ===== */
