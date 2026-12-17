@@ -594,3 +594,92 @@ body.l{background:var(--bg)}
 html,body{overflow-x:clip;max-width:100%}
 @media (max-width:820px){.l-hero{padding:32px 0 44px}}
 @media (max-width:480px){.l-hero h1{font-size:clamp(30px,9.4vw,42px)!important}}
+/* ===== v7 editorial layer: printed paper, serif display, hand-drawn marks, calmer motion ===== */
+:root{--f-s:"Fraunces",Georgia,"Times New Roman",serif;--mark:#C8442F;--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.3,1.5,.5,1);--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+[data-mode=dark]{--mark:#FF8A73;--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body,.shell,.sheet{background-image:var(--grain)}
+.card,.l-f,.l-card,.person,.nudge,.l-search,.dd-pop,.menu{background-image:var(--grain)}
+/* serif display type */
+h1,h2,.v5-title,.l-s h2,.l-end h2,.ah h2,.v5-splash h1,.splash h1{font-family:var(--f-s)!important;font-weight:500!important;letter-spacing:-.025em!important;font-optical-sizing:auto}
+h3,.l-f h3,.v5-tt,.l-card b,.v5-cov b,.v5-scov b,.sheet h3{font-family:var(--f-s)!important;font-weight:500!important;letter-spacing:-.015em!important}
+h1 em,h2 em{font-style:italic;font-weight:400}
+.l-hero h1{line-height:1.02;letter-spacing:-.035em!important}
+/* hand-drawn underline under the hero accent */
+.l-em{position:relative;display:inline-block;font-style:italic;font-weight:400;color:var(--gold)}
+.scrib{position:absolute;left:-2%;bottom:-.12em;width:104%;height:.32em;overflow:visible;pointer-events:none}
+.scrib path{fill:none;stroke:var(--mark);stroke-width:3.2;stroke-linecap:round;stroke-dasharray:260;stroke-dashoffset:260;animation:scribd .9s var(--ease) .55s forwards}
+.scrib path+path{stroke-width:2.2;opacity:.7;animation-delay:.95s;animation-duration:.6s}
+@keyframes scribd{to{stroke-dashoffset:0}}
+/* section headings get a pen stroke as they scroll in */
+.l-h2{position:relative;display:inline-block;padding-bottom:10px}
+.l-h2::after{content:"";position:absolute;left:0;bottom:0;width:min(160px,70%);height:9px;background:no-repeat center/100% 100% url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 160 9' preserveAspectRatio='none'%3E%3Cpath d='M2 6 C 40 2, 90 2, 158 5' fill='none' stroke='%23C8442F' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E");transform:scaleX(0);transform-origin:left;transition:transform .8s var(--ease) .25s}
+.l-h2.on::after{transform:scaleX(1)}
+.l-end h2 em{color:var(--gold)}
+/* hero picture becomes a printed photograph taped into a journal */
+.l-art{border-radius:4px!important;padding:12px 12px 44px;background:var(--card) var(--grain);box-shadow:0 1px 0 var(--line2),0 24px 50px -24px rgba(40,30,15,.35),0 2px 6px rgba(40,30,15,.08);transform:rotate(1.2deg);transition:transform .6s var(--ease)}
+.l-art:hover{transform:rotate(0deg) translateY(-4px)}
+.l-art .l-scene{border-radius:2px}
+.l-art::after{content:"Field notes";position:absolute;left:18px;bottom:12px;font-family:var(--f-s);font-style:italic;font-size:15px;color:var(--muted)}
+.l-card{border-radius:3px!important;box-shadow:0 18px 30px -16px rgba(40,30,15,.35),0 1px 0 var(--line2)!important;transform-origin:50% 0;rotate:-2deg}
+.l-card b{font-size:20px!important}
+.l-tape{position:absolute;top:-10px;left:50%;width:74px;height:20px;margin-left:-37px;background:color-mix(in srgb,var(--saffron) 38%,transparent);rotate:-3deg;box-shadow:0 1px 2px rgba(0,0,0,.06);-webkit-mask:linear-gradient(90deg,transparent 0 3px,#000 3px calc(100% - 3px),transparent calc(100% - 3px))}
+.l-ck{font-family:var(--f-s);font-style:italic;text-transform:none!important;letter-spacing:0!important;font-size:13px!important;color:var(--mark)!important;font-weight:400!important}
+.l-chip2{border-radius:4px!important;background:transparent!important;color:var(--mark)!important;border:1.5px dashed var(--mark)!important;font-family:var(--f-s);font-style:italic;font-weight:500!important;rotate:-6deg;backdrop-filter:none}
+[data-mode=light] .l-chip2{background:color-mix(in srgb,var(--card) 80%,transparent)!important}
+.l-tag{font-family:var(--f-s)!important;font-weight:500!important;border-radius:3px!important}
+/* search panel reads like a ticket */
+.l-search{border-radius:6px!important;box-shadow:0 18px 40px -28px rgba(40,30,15,.4)}
+.l-fld>span:first-child{font-family:var(--f-b);letter-spacing:.12em!important;font-size:10.5px!important}
+/* steps and features: numbered like magazine pages */
+.l-steps li::before{font-family:var(--f-s)!important;font-style:italic;font-weight:400!important;font-size:30px!important;color:var(--mark)!important;line-height:1}
+.l-steps b{font-family:var(--f-s);font-weight:500;font-size:20px}
+.l-f{border-radius:6px!important;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .25s,opacity .7s ease!important}
+.l-f:hover{border-color:var(--line2)!important;box-shadow:0 22px 40px -26px rgba(40,30,15,.4)}
+.l-f .l-fi{border-radius:50%!important}
+.l-faq summary{font-family:var(--f-s);font-weight:500!important;font-size:19px!important}
+.l-faq details[open] summary{color:var(--gold)}
+.l-faq p{animation:fq .4s var(--ease)}
+@keyframes fq{from{opacity:0;transform:translateY(-6px)}}
+/* buttons: one bold pill, springy press */
+.l-btn,.btn-gold,.l-go{border-radius:999px!important;transition:transform .35s var(--spring),background .2s,box-shadow .2s!important}
+.l-btn:active,.btn:active,.l-go:active{transform:scale(.96)!important}
+.l-ghost{border-radius:999px!important}
+/* chips grow a tick and widen when picked */
+.chip{transition:padding .35s var(--spring),background .2s,color .2s,border-color .2s!important}
+.chip::before{content:"";display:inline-block;vertical-align:-2px;width:0;height:13px;margin-right:0;background:currentColor;-webkit-mask:no-repeat center/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");mask:no-repeat center/13px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");transition:width .3s var(--spring),margin .3s var(--spring)}
+.chip[aria-pressed=true]{padding-left:16px!important;padding-right:18px!important}
+.chip[aria-pressed=true]::before{width:13px;margin-right:6px}
+/* segmented toggles: pressed half lifts like paper */
+.seg button,.v5-seg button,.v5-seg3 button{transition:background .3s var(--ease),color .2s,box-shadow .3s}
+/* trip cards: printed photos with a white margin, serif titles */
+.v5-trip{transition:transform .45s var(--ease)}
+.v5-trip .v5-cov{border-radius:3px!important;box-shadow:0 0 0 6px var(--card),0 0 0 7px var(--line),0 18px 30px -20px rgba(40,30,15,.45);margin:7px 7px 6px;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.v5-trip:hover .v5-cov{transform:rotate(-.8deg) translateY(-3px)}
+.v5-trip:active .v5-cov{transform:scale(.98)}
+.v5-tt{font-size:19px!important;line-height:1.2!important}
+.v5-route{letter-spacing:.14em!important;font-size:11px!important}
+.v5-price{font-family:var(--f-s);font-weight:600;font-size:17px}
+.v5-badge{border-radius:3px!important;font-family:var(--f-s);font-style:italic;font-weight:500}
+.v5-scov{border-radius:3px!important}
+/* screens slide up softly; lists arrive one by one */
+.scr.enter{animation:scrin7 .5s var(--ease)!important}
+@keyframes scrin7{from{opacity:0;transform:translateY(14px)}}
+.scr.enter .v5-trips>*,.scr.enter .stk>*,.scr.enter .v5-feed>*{animation:item7 .55s var(--ease) both}
+.scr.enter .v5-trips>:nth-child(2),.scr.enter .stk>:nth-child(2),.scr.enter .v5-feed>:nth-child(2){animation-delay:.06s}
+.scr.enter .v5-trips>:nth-child(3),.scr.enter .stk>:nth-child(3),.scr.enter .v5-feed>:nth-child(3){animation-delay:.12s}
+.scr.enter .v5-trips>:nth-child(4),.scr.enter .stk>:nth-child(4),.scr.enter .v5-feed>:nth-child(4){animation-delay:.18s}
+.scr.enter .v5-trips>:nth-child(n+5),.scr.enter .stk>:nth-child(n+5),.scr.enter .v5-feed>:nth-child(n+5){animation-delay:.24s}
+@keyframes item7{from{opacity:0;transform:translateY(16px)}}
+.sheet{animation:sheet7 .45s var(--ease)!important}
+@keyframes sheet7{from{transform:translateY(100%)}}
+.toast{animation:toast7 .45s var(--spring)!important;border-radius:999px!important;text-align:center}
+@keyframes toast7{from{opacity:0;transform:translateY(16px) scale(.96)}}
+/* tab bar: the picked tab nudges up */
+.v5-tabs .tab svg{transition:transform .35s var(--spring)}
+.v5-tabs .tab[aria-current=page] svg,.v5-tabs .tab.on svg,.v5-tabs .tab[aria-current=true] svg{transform:translateY(-2px) scale(1.08)}
+/* place suggestions: the picked row swells for a moment */
+.dd-pop{border-radius:8px!important}
+.dd-opt:active{transform:scale(.985)}
+.dd-t{font-family:var(--f-s);font-weight:500;font-size:16px}
+@media (max-width:820px){.l-art{transform:rotate(.6deg);padding:8px 8px 36px}.l-art::after{bottom:9px;font-size:14px}}
+@media (prefers-reduced-motion:reduce){.scrib path{animation:none;stroke-dashoffset:0}.l-h2::after{transition:none;transform:none}.scr.enter,.scr.enter *,.sheet,.toast{animation:none!important}.l-art,.v5-trip .v5-cov{transition:none}}
