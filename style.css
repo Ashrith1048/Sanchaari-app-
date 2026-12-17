@@ -905,6 +905,17 @@ h1,h2,h3,h4{font-family:var(--f-b);font-weight:700;letter-spacing:-.025em}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
  .v8-sk i{animation:none}
 }
+/* review fixes */
+.sheet .grab{touch-action:none}
+.sheet>.grab+*{touch-action:pan-y}
+.sheet.settled{animation:none!important;transition:transform var(--t-std) var(--drawer)}
+.sheet.settled.dragging{transition:none}
+.v8-cov::after{background:linear-gradient(180deg,rgba(10,6,4,.52) 0,rgba(10,6,4,.12) 38%,transparent 52%,rgba(10,6,4,.62) 100%)}
+.v8-opt[aria-pressed=true]{border-color:var(--gold);background:var(--gold-soft)}
+.v8-opt[aria-pressed=true] .v8-oi{background:var(--gold);color:var(--gold-ink);transform:scale(1.06) rotate(-4deg)}
+.v8-qh:focus{outline:0}
+.scr.enter > *{animation-duration:var(--t-scr)}
+.scr.enter > *:nth-child(n+6){animation-delay:160ms}
 
 /*L8*/
 /* ===== Landing v8 (lx-) ===== */

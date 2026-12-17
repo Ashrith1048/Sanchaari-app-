@@ -19,7 +19,7 @@ function apply(k){
  r.setAttribute('data-mode',k);st.colorScheme=k;
  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',c.bg);
  var l=document.querySelector('link[rel="icon"]');if(l)l.setAttribute('href',FAV);
- var bs=document.querySelectorAll('[data-mode-toggle]');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',String(k==='dark'));bs[i].setAttribute('aria-checked',String(k==='dark'))}
+ var bs=document.querySelectorAll('[data-mode-toggle]');for(var i=0;i<bs.length;i++){if(bs[i].getAttribute('role')!=='switch')bs[i].setAttribute('aria-pressed',String(k==='dark'));bs[i].setAttribute('aria-checked',String(k==='dark'))}
 }
 function set(k){try{localStorage.setItem(KEY,k)}catch(e){}apply(k)}
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-mode-toggle]');if(b){e.preventDefault();set(cur()==='dark'?'light':'dark')}});
