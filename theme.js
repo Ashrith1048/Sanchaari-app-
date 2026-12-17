@@ -1,15 +1,15 @@
 (function(){
 'use strict';
-/* Peacock and marigold: warm paper white, peacock teal for actions, marigold for highlights. */
+/* Ivory and sindoor: warm ivory surfaces, sindoor for the one main action, peacock for links, marigold in small doses. Dark is indigo night. */
 var M={
- light:{bg:'#F3EEE4',bg2:'#ECE5D7',card:'#FBF8F2',card2:'#EEE7DA',line:'#E0D7C6',line2:'#CFC3AD',ink:'#1A1F1C',muted:'#56635F',dim:'#8B938F',gold:'#0E5E63',gold2:'#167A80',goldInk:'#FFFFFF',saffron:'#E8961C',green:'#2E7D4F',teal:'#0E5E63',red:'#C8442F'},
- dark:{bg:'#0E1312',bg2:'#121918',card:'#161E1C',card2:'#1D2725',line:'#22393A',line2:'#2E4B4A',ink:'#F2EEE6',muted:'#A7B3AF',dim:'#76847F',gold:'#45BDB0',gold2:'#66CDC1',goldInk:'#0B1514',saffron:'#F4B13E',green:'#4CC38A',teal:'#45BDB0',red:'#FF7A66'}
+ light:{bg:'#FBF8F3',bg2:'#F3EEE6',card:'#FFFFFF',card2:'#F5F0E8',line:'#E6DED2',line2:'#D6CCBD',ink:'#1A1714',muted:'#544C44',dim:'#6B635A',gold:'#A8381C',gold2:'#8E2E16',goldInk:'#FFFFFF',saffron:'#E9A23B',green:'#1D7347',teal:'#0B6A66',red:'#B42318'},
+ dark:{bg:'#0E0C0A',bg2:'#141110',card:'#171411',card2:'#211D19',line:'#2E2822',line2:'#3A332B',ink:'#F4EEE5',muted:'#BDB3A7',dim:'#958B80',gold:'#F2825A',gold2:'#F59B78',goldInk:'#1C0B05',saffron:'#EBA640',green:'#4FC48C',teal:'#46C2B7',red:'#F47A69'}
 };
 var KEY='sc-mode';
 function rgba(h,a){h=h.replace('#','');return 'rgba('+parseInt(h.slice(0,2),16)+','+parseInt(h.slice(2,4),16)+','+parseInt(h.slice(4,6),16)+','+a+')'}
 function cur(){var k;try{k=localStorage.getItem(KEY)}catch(e){}return k==='dark'?'dark':'light'}
 var RD='M12.5 37 H28.5 C34.3 37 34.3 28 28.5 28 H19.5 C13.7 28 13.7 19 19.5 19 H31';
-function mk(attr){return '<svg '+attr+' viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#0E5E63"/><path d="'+RD+'" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="'+RD+'" fill="none" stroke="#0E5E63" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="1.8 2.2"/><g transform="translate(29.2 6.2)"><path d="M5 13.6C5 13.6 0 8.2 0 5.2A5 5 0 0 1 10 5.2C10 8.2 5 13.6 5 13.6z" fill="#F4A62A"/><circle cx="5" cy="5.1" r="1.9" fill="#0E5E63"/></g></svg>'}
+function mk(attr){return '<svg '+attr+' viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#A8381C"/><path d="'+RD+'" fill="none" stroke="#fff" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/><path d="'+RD+'" fill="none" stroke="#A8381C" stroke-width="1.1" stroke-linecap="round" stroke-dasharray="1.8 2.2"/><g transform="translate(29.2 6.2)"><path d="M5 13.6C5 13.6 0 8.2 0 5.2A5 5 0 0 1 10 5.2C10 8.2 5 13.6 5 13.6z" fill="#F4A62A"/><circle cx="5" cy="5.1" r="1.9" fill="#A8381C"/></g></svg>'}
 var MARK=mk('class="lg" aria-hidden="true"');
 var FAV='data:image/svg+xml,'+encodeURIComponent(mk('xmlns="http://www.w3.org/2000/svg"'));
 function apply(k){
