@@ -1511,8 +1511,9 @@ html.js .lx .rv.on{opacity:1;transform:none}
 .v9-entry::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,13,0) 30%,rgba(11,11,13,.85) 62%,#0B0B0D 80%)}
 .v9-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .v9-entry-lab{font:600 11px/1 'Inter Tight',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#FF6B2C;margin:0}
-.v9-entry-board .v9-flap{display:flex;gap:4px;flex-wrap:wrap}
-.v9-entry-board .v9-flap>span{font:700 clamp(22px,7vw,34px)/1 'JetBrains Mono',ui-monospace,monospace;color:#EFE8DC;background:linear-gradient(#1b1b1e 50%,#141416 50%);border:1px solid #26262A;border-radius:6px;min-width:1.2em;padding:.28em .1em;text-align:center;box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+#shell .v9-entry-board{width:100%}
+#shell .v9-entry-board .v9-flap{display:flex;gap:4px;flex-wrap:nowrap;width:auto}
+#shell .v9-entry-board .v9-flap>span{flex:0 0 auto;width:auto;max-width:none;margin:0;font:700 clamp(22px,7vw,34px)/1 'JetBrains Mono',ui-monospace,monospace;color:#EFE8DC;background:linear-gradient(#1b1b1e 50%,#141416 50%);border:1px solid #26262A;border-radius:6px;min-width:0;width:1.15em;padding:.28em 0;text-align:center;--flapc:#EFE8DC;box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
 .v9-entry h1{font:400 clamp(32px,9vw,44px)/1.05 'Instrument Serif',Georgia,serif;color:#EFE8DC;margin:6px 0 0}
 .v9-entry h1 em{color:#FF6B2C}
 .v9-entry .muted,.v9-entry .note{color:#B3AC9F}
