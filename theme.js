@@ -2,7 +2,7 @@
 'use strict';
 /* Night Departure: near-black night with bone text, ember as the single accent, brass for hairlines. Light is warm bone paper with ink. Light --gold is a deeper ember so accent text keeps 4.5:1; fills use --ember. */
 var M={
- light:{bg:'#F3EEE5',bg2:'#EAE3D7',card:'#FBF8F2',card2:'#EFE8DC',line:'#DDD4C5',line2:'#CBBFAD',ink:'#141416',muted:'#5A544C',dim:'#645E55',gold:'#B8410E',gold2:'#9E370B',goldInk:'#FFFFFF',ember:'#FF6B2C',emberInk:'#141416',brass:'#8A6A2E',saffron:'#C9A86A',green:'#1D6B4A',teal:'#1D6B4A',red:'#B42318'},
+ light:{bg:'#F3EEE5',bg2:'#EAE3D7',card:'#FBF8F2',card2:'#EFE8DC',line:'#DDD4C5',line2:'#CBBFAD',ink:'#141416',muted:'#5A544C',dim:'#645E55',gold:'#B8410E',gold2:'#9E370B',goldInk:'#FFFFFF',ember:'#FF6B2C',emberInk:'#141416',brass:'#76592A',saffron:'#C9A86A',green:'#1D6B4A',teal:'#1D6B4A',red:'#B42318'},
  dark:{bg:'#0B0B0D',bg2:'#141416',card:'#141416',card2:'#1C1C20',line:'#26262A',line2:'#34343A',ink:'#EFE8DC',muted:'#9A948A',dim:'#8C867D',gold:'#FF6B2C',gold2:'#FF8A55',goldInk:'#0B0B0D',ember:'#FF6B2C',emberInk:'#0B0B0D',brass:'#C9A86A',saffron:'#C9A86A',green:'#7BC6A4',teal:'#7BC6A4',red:'#F47A69'}
 };
 var KEY='sc-mode';
