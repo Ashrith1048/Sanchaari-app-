@@ -136,8 +136,8 @@ nav#nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; height: ca
 
 /* Cards */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--sh-1); }
-.sample { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--pill); background: var(--marigold-tint); color: var(--marigold-ink); font-size: 11px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; vertical-align: middle; margin-left: 6px; }
-html[data-lang="hi"] .sample { text-transform: none; font-size: 12px; }
+.sample { display: inline; margin-left: 6px; color: var(--ink-3, #8a8a8a); font-size: 12px; font-weight: 500; vertical-align: baseline; }
+html[data-lang="hi"] .sample { font-size: 12px; }
 .vt { display: inline-flex; vertical-align: -3px; margin-left: 4px; }
 .vt svg { width: 16px; height: 16px; }
 .pill-note { display: inline-flex; padding: 4px 10px; border-radius: var(--pill); background: var(--surface-2); font-size: var(--t-s); color: var(--ink-2); }
