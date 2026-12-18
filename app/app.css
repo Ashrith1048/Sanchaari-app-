@@ -470,7 +470,7 @@ body:has(nav#nav[hidden]) main#main { margin-left: 0; padding-bottom: 0; }
 @media (max-width: 899px) {
   .auth { align-content: start; }
   .auth-hero { display: block; height: 32dvh; min-height: 200px; max-height: 300px; }
-  .auth-hero-cap { padding: 48px 20px 16px; gap: 6px; }
+  .auth-hero-cap { padding: 48px 20px 32px; gap: 6px; }
   .auth-hero-cap p { font-size: var(--t-l); }
   .auth-panel { margin-top: -20px; position: relative; background: var(--bg); border-radius: 20px 20px 0 0; padding-top: 8px; max-width: none; }
   .auth-panel > * { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
