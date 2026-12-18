@@ -792,3 +792,7 @@ button.seat.free:active { transform: scale(.94); }
 .look-cta p { font-weight: 700; }
 .auth-card .look-link { margin-top: 0; }
 @media (min-width: 768px) { .look-col .feed > * + * { margin-top: 16px; } .look-col .feed > .card { border-radius: var(--r); border: 1px solid var(--line); } }
+
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.in.otp{font-size:24px;letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums}
+.auth-code{display:grid;gap:12px}
