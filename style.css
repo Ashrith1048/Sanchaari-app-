@@ -1504,6 +1504,20 @@ html.js .lx .rv.on{opacity:1;transform:none}
  #shell .btn,#shell .v9-rc,#shell .v8-opt{transition:none!important}
 }
 
+/* entry ritual */
+.v9-entry{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:flex-end;gap:12px;padding:24px 24px 28px;background:#0B0B0D;color:#EFE8DC;overflow:hidden;isolation:isolate}
+.v9-entry .v9-entry-art{position:absolute;inset:0;z-index:-1}
+.v9-entry .v9-entry-art svg{width:100%;height:100%;display:block}
+.v9-entry::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,13,0) 30%,rgba(11,11,13,.85) 62%,#0B0B0D 80%)}
+.v9-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.v9-entry-lab{font:600 11px/1 'Inter Tight',system-ui,sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#FF6B2C;margin:0}
+.v9-entry-board .v9-flap{display:flex;gap:4px;flex-wrap:wrap}
+.v9-entry-board .v9-flap>span{font:700 clamp(22px,7vw,34px)/1 'JetBrains Mono',ui-monospace,monospace;color:#EFE8DC;background:linear-gradient(#1b1b1e 50%,#141416 50%);border:1px solid #26262A;border-radius:6px;min-width:1.2em;padding:.28em .1em;text-align:center;box-shadow:inset 0 -1px 0 rgba(0,0,0,.6)}
+.v9-entry h1{font:400 clamp(32px,9vw,44px)/1.05 'Instrument Serif',Georgia,serif;color:#EFE8DC;margin:6px 0 0}
+.v9-entry h1 em{color:#FF6B2C}
+.v9-entry .muted,.v9-entry .note{color:#B3AC9F}
+.v9-entry .btn-soft{background:#141416;color:#EFE8DC;border-color:#26262A}
+
 /*L9*/
 /* ===== Landing v9 "Night Departure" (nd-) ===== */
 :root{--nd-night:#0B0B0D;--nd-night2:#141416;--nd-night3:#1C1C1F;--nd-line:#26262A;--nd-bone:#EFE8DC;--nd-mute:#9A948A;--nd-dim:#8C867D;--nd-ember:#FF6B2C;--nd-ember2:#FF8A52;--nd-brass:#C9A86A;--nd-ok:#7BC6A4;
