@@ -465,9 +465,19 @@ a.set-row:hover, button.set-row:hover { background: var(--surface-2); }
 .legal { font-size: 12px; color: var(--ink-3); text-align: center; }
 .legal a { text-decoration: underline; color: var(--ink-2); }
 .auth-sent { display: grid; gap: 12px; justify-items: center; text-align: center; padding-top: 24px; }
+nav#nav[hidden] { display: none !important; }
+body:has(nav#nav[hidden]) main#main { margin-left: 0; padding-bottom: 0; }
+@media (max-width: 899px) {
+  .auth { align-content: start; }
+  .auth-hero { display: block; height: 32dvh; min-height: 200px; max-height: 300px; }
+  .auth-hero-cap { padding: 48px 20px 16px; gap: 6px; }
+  .auth-hero-cap p { font-size: var(--t-l); }
+  .auth-panel { margin-top: -20px; position: relative; background: var(--bg); border-radius: 20px 20px 0 0; padding-top: 8px; max-width: none; }
+  .auth-panel > * { width: 100%; max-width: 440px; margin-left: auto; margin-right: auto; }
+}
 @media (min-width: 900px) {
   .auth { grid-template-columns: 1.1fr 1fr; }
-  .auth-hero { display: block; }
+  .auth-hero { display: block; min-height: 100dvh; }
   .auth-panel { justify-content: center; padding: 32px 48px; }
 }
 
@@ -768,3 +778,17 @@ button.seat.free:active { transform: scale(.94); }
   .sv-bars b.run { animation: bar 5s linear forwards !important; }
 }
 @media (forced-colors: active) { .seat, .chip, .btn { border: 1px solid CanvasText; } }
+
+/* Guest preview */
+.look-top { position: sticky; top: 0; z-index: 20; gap: 8px; padding: 0 16px; background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.look-col { margin: 0 auto !important; max-width: 560px; padding-bottom: 48px; }
+.look-intro { padding-top: 20px; padding-bottom: 8px; }
+.look-intro h1 { font-size: var(--t-xl); font-weight: 800; letter-spacing: -.01em; margin-bottom: 4px; }
+.look-h { font-size: var(--t-m); font-weight: 800; margin: 24px 0 12px; }
+.look-trips { display: grid; grid-auto-flow: column; grid-auto-columns: min(82%, 340px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 16px 4px; scrollbar-width: none; }
+.look-trips::-webkit-scrollbar { display: none; }
+.look-trips > * { scroll-snap-align: start; }
+.look-cta { margin-top: 32px; display: grid; gap: 12px; text-align: center; }
+.look-cta p { font-weight: 700; }
+.auth-card .look-link { margin-top: 0; }
+@media (min-width: 768px) { .look-col .feed > * + * { margin-top: 16px; } .look-col .feed > .card { border-radius: var(--r); border: 1px solid var(--line); } }
