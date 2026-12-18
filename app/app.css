@@ -985,7 +985,7 @@ body.tb-hidden .nt-pvwrap { top: 0; }
 .lk-intro p { margin-top: var(--s1); }
 .lk-sec { margin-top: var(--s5); }
 .lk-sec h2 { margin-bottom: var(--s3); }
-.lk-trips { display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(-1 * var(--gutter, 16px)); padding: 0 var(--gutter, 16px) var(--s2); scrollbar-width: none; }
+.lk-trips { display: flex; gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 16px); margin: 0 calc(-1 * var(--gutter, 16px)); padding: 0 var(--gutter, 16px) var(--s2); scrollbar-width: none; }
 .lk-trips::-webkit-scrollbar { display: none; }
 .lk-trip { flex: none; width: min(82vw, 320px); scroll-snap-align: start; }
 .lk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
@@ -1289,6 +1289,7 @@ button.seat.free.women:hover { background: var(--marigold-tint); border-color: v
   .au-tag { bottom: var(--s12); font-size: 36px; line-height: 42px; max-width: 18ch; left: var(--s10); }
   .au-hero-top { padding: var(--s6) var(--s10) 0; }
   .au-credit { right: var(--s6); bottom: var(--s4); }
+  .au-look { margin-top: var(--s2); }
   .au-card { flex: 0 0 480px; margin: 0; border-radius: 0; box-shadow: none; justify-content: center; padding: var(--s10) var(--s12); overflow-y: auto; }
 }
 
