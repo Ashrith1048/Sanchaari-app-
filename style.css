@@ -1287,7 +1287,7 @@ html.js .lx .rv.on{opacity:1;transform:none}
  --sh-card:0 1px 0 rgba(255,255,255,.04) inset,0 10px 30px -18px rgba(0,0,0,.7);
  font-family:var(--f-b);font-feature-settings:"ss01","cv11";letter-spacing:-.005em;
 }
-[data-mode=light] #shell{--ember-ink:#141416;--edge:#C4501A;--brass:#8A6A2E;--ok:#1D6B4A;--sh-card:0 1px 2px rgba(20,20,22,.05),0 10px 28px -18px rgba(20,20,22,.25)}
+[data-mode=light] #shell{--ember-ink:#141416;--edge:#C4501A;--brass:#76592A;--ok:#1D6B4A;--sh-card:0 1px 2px rgba(20,20,22,.05),0 10px 28px -18px rgba(20,20,22,.25)}
 #shell,#shell .sheet{color:var(--ink)}
 #shell ::selection{background:color-mix(in srgb,var(--ember) 35%,transparent);color:var(--ink)}
 
