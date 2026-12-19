@@ -44,6 +44,7 @@ export default function MapPage() {
   const [place, setPlace] = useState<MapPlace | null>(null)
   const [alert, setAlert] = useState<MapAlert | null>(null)
   const [report, setReport] = useState(false)
+  const [noGL, setNoGL] = useState(false)
   const dark = document.documentElement.classList.contains('dark')
 
   useEffect(() => { loadMapData().then(setData); loadCities().then(setCities) }, [])
@@ -66,11 +67,12 @@ export default function MapPage() {
 
   useEffect(() => {
     if (!box.current || map.current) return
-    const m = new maplibregl.Map({
+    let m: MLMap
+    try { m = new maplibregl.Map({
       container: box.current, style: `https://tiles.openfreemap.org/styles/${dark ? 'dark' : 'positron'}`,
       center: [79, 22.5], zoom: 3.6, minZoom: 3, maxZoom: 14, attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false,
       maxBounds: [[60, 4], [100, 38]],
-    })
+    }) } catch { setNoGL(true); return }
     m.touchZoomRotate.disableRotation()
     m.on('load', () => {
       // hide borders and place labels outside India from the base style
@@ -138,6 +140,7 @@ export default function MapPage() {
   const counts = useMemo(() => ({ scam: data?.alerts.filter((a) => a.kind === 'scam').length ?? 0, road: data?.alerts.filter((a) => a.kind === 'road').length ?? 0, weather: data?.alerts.filter((a) => a.kind === 'weather').length ?? 0 }), [data])
   const layerName: Record<LayerKey, string> = { travel: t('map_l_travel'), photos: t('map_l_photos'), trips: t('map_l_trips'), scam: t('map_l_scam'), road: t('map_l_road'), weather: t('map_l_weather') }
 
+  if (noGL) return <MapFallback data={data} onBack={() => (history.length > 1 ? nav(-1) : nav('/app'))} />
   return (
     <div className="fixed inset-0 z-40 bg-night-950 lg:static lg:h-dvh">
       <div ref={box} className="absolute inset-0" />
@@ -213,3 +216,21 @@ function BottomCard({ children, onClose }: { children: React.ReactNode; onClose:
   )
 }
 
+
+/** Shown on the rare device that cannot draw the map: the same places and alerts as a list. */
+function MapFallback({ data, onBack }: { data: MapData | null; onBack: () => void }) {
+  const { t, lang } = useT()
+  const places = [...(data?.places ?? [])].sort((a, b) => b.posts + b.trips + b.travellers - (a.posts + a.trips + a.travellers))
+  return (
+    <div className="min-h-dvh bg-night-950 pb-10 text-white">
+      <div className="safe-t flex h-14 items-center gap-2 px-3"><button onClick={onBack} className="grid size-10 place-items-center rounded-full bg-white/10" aria-label={t('back')}><ArrowLeft className="size-5" /></button><span className="font-display text-[22px]">{t('map_title')}</span></div>
+      {data && data.alerts.length > 0 && <div className="space-y-2 px-4">{data.alerts.map((a) => <div key={a.id} className="rounded-3xl bg-night-900 p-4"><AlertBody a={a} /></div>)}</div>}
+      <ul className="mt-4 divide-y divide-white/10 px-4">{places.map((p) => (
+        <li key={p.slug}><Link to={`/app/place/${p.slug}`} className="flex items-center gap-3 py-3">
+          <div className="size-12 shrink-0 overflow-hidden rounded-xl bg-night-800">{p.photo_url && <img src={img(p.photo_url, 200)} alt="" className="size-full object-cover" />}</div>
+          <div className="min-w-0 flex-1"><div className="font-semibold">{lang === 'hi' ? p.name_hi || p.name : p.name}</div><div className="text-xs text-white/55">{p.state} · {t('map_trips_n', { n: p.trips })} · {t('map_posts_n', { n: p.posts })}</div></div>
+          <ArrowRight className="size-4 text-white/40" />
+        </Link></li>))}</ul>
+    </div>
+  )
+}
