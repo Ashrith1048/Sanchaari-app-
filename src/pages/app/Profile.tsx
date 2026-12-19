@@ -119,7 +119,7 @@ export default function Profile() {
           <Link to={`/app/u/${p.handle}/passport`} className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl p-4 text-white" style={{ background: 'radial-gradient(120% 120% at 0% 0%, var(--brand-700), var(--night-950))' }}>
             <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-marigold-400/25" />
             <LogoMark size={44} foil />
-            <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{p.stamps.length} {t('pp_stamps').toLowerCase()}</div><div className="text-[12px] text-white/60">{t('pp_open')}</div></div>
+            <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{t('pp_open')}</div><div className="text-[12px] text-white/60">{t('pp_stamps')} · {t('pp_badges')}</div></div>
             <div className="relative flex -space-x-3">{p.stamps.slice(0, 3).map((s, i) => <span key={s.slug} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-marigold-400 bg-night-950/60 text-[8px] font-bold uppercase text-marigold-400" style={{ transform: `rotate(${(i - 1) * 10}deg)` }}>{(lang === 'hi' ? s.name_hi || s.name : s.name).slice(0, 7)}</span>)}</div>
           </Link>
           {mine && <Link to="/app/recap" className="card mt-3 flex items-center gap-3 p-4"><BarChart3 className="size-5" /><span className="flex-1 font-bold">{t('pp_recap', { year: new Date().getFullYear() })}</span><ArrowRight className="size-4" /></Link>}
