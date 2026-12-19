@@ -22,7 +22,7 @@ export function AppShell() {
   const { t } = useT()
   const { me } = useAuth()
   const loc = useLocation()
-  const hideNav = /^\/app\/(room|m\/|checkout)/.test(loc.pathname)
+  const hideNav = /^\/app\/(room|m\/|checkout|trip\/)/.test(loc.pathname)
   // New travellers get their passport (onboarding) before anything else.
   if (me && me.profile.account_type === 'traveller' && !me.profile.onboarded_at && !me.profile.is_sample) return <Navigate to="/app/passport" replace />
   const items = [

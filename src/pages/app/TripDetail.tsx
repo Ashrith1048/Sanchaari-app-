@@ -156,7 +156,7 @@ export default function TripDetail() {
           {trip.start_city && <span className="inline-flex items-center gap-1.5"><MapPin className="size-4 text-teal-700" />{t('from_city', { city: trip.start_city })}</span>}
           <span className="inline-flex items-center gap-1.5"><Users className="size-4 text-teal-700" />{s.total === 0 ? t('full') : t('seats_left', { n: s.total })}</span>
         </div>
-        {trip.seats_women > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-marigold-100 px-3.5 py-2.5 text-sm text-ink-900"><Sparkles className="size-4 text-marigold-600" />{t('women_seats_note', { n: trip.seats_women, total: trip.seats_total })} {s.women > 0 && `(${t('women_left', { n: s.women })})`}</p>}
+        {trip.seats_women > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-marigold-100 px-3.5 py-2.5 text-sm text-ink-900"><Sparkles className="size-4 text-marigold-600" />{t('women_seats_note', { n: trip.seats_women, total: trip.seats_total })} {s.women > 0 && s.women < trip.seats_women && `(${t('women_left', { n: s.women })})`}</p>}
         {trip.status === 'cancelled' && <p className="mt-3 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{t('cancelled_trip')}</p>}
         {notOpen && <p className="mt-3 rounded-xl bg-teal-50 px-3.5 py-2.5 text-sm text-teal-900 dark:bg-night-800 dark:text-teal-100"><Clock className="mr-1 inline size-4" />{t('opens_at', { when: fmtDateTime(trip.drop_at!, lang) })}{trip.followers_early && ` · ${t('early_access')}`}</p>}
 
