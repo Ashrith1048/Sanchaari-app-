@@ -1,0 +1,146 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { MapPin, MoreHorizontal, Settings, Lock, MessageCircle, Flag, Ban, Star, Grid3x3, Ticket, ArrowRight, BarChart3 } from 'lucide-react'
+import { LogoMark } from '../../components/Logo'
+import { completion, tasteLabel, vibeMatch, type Taste } from '../../lib/vibe'
+import { sb, TRIP_SELECT, POST_SELECT, seatCounts, type Counts, type Post, type Trip } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth'
+import { useT } from '../../lib/i18n'
+import { img, todayIST } from '../../lib/format'
+import { Avatar, Button, Sheet, Spinner, TopBar, useToast, Verified } from '../../components/ui'
+import { TripCard } from '../../components/cards'
+import { ReportSheet } from '../../components/ReportSheet'
+import { useGuestGate } from '../../components/AppShell'
+
+type P = {
+  id: string; handle: string; name: string; avatar_url: string | null; home_city: string; account_type: string; verified: boolean; is_sample: boolean
+  visibility: string; can_see: boolean; bio: string; travel_styles: string[]; prompts: { q: string; a: string }[]; followers: number; following: number; posts: number
+  is_following: boolean; follows_me: boolean; blocked: boolean; blocked_me: boolean; host: { brand_name: string; instagram: string; city: string } | null
+  stamps: { slug: string; name: string; name_hi: string }[]; trips_done: number; trips_hosted: number; rating: number | null; rating_count: number
+}
+
+export default function Profile() {
+  const { handle } = useParams(); const { t, lang } = useT(); const { me, refresh } = useAuth(); const nav = useNavigate(); const toast = useToast(); const gate = useGuestGate()
+  const [p, setP] = useState<P | null | undefined>(undefined)
+  const [posts, setPosts] = useState<Post[]>([]); const [trips, setTrips] = useState<Trip[]>([]); const [counts, setCounts] = useState<Record<string, Counts>>({})
+  const [taste, setTaste] = useState<Taste | null>(null)
+  const [tab, setTab] = useState<'posts' | 'trips'>('posts'); const [menu, setMenu] = useState(false); const [rep, setRep] = useState(false)
+  const load = async () => {
+    const { data } = await sb.rpc('sn_get_profile', { p_handle: handle })
+    setP((data as P) ?? null)
+    if (!data) return
+    const pr = data as P
+    const [ps, ts] = await Promise.all([
+      sb.from('sn_posts').select(POST_SELECT).eq('user_id', pr.id).is('removed_at', null).order('created_at', { ascending: false }).limit(60),
+      sb.from('sn_trips').select(TRIP_SELECT).eq('host_id', pr.id).in('status', ['published']).gte('end_date', todayIST()).order('start_date'),
+    ])
+    sb.from('sn_profiles').select('travel_styles,likes,dislikes,vibe').eq('id', pr.id).maybeSingle().then(({ data: x }) => setTaste((x as Taste) ?? null))
+    setPosts((ps.data ?? []) as Post[]); const tl = (ts.data ?? []) as Trip[]; setCounts(await seatCounts(tl.map((x) => x.id))); setTrips(tl)
+  }
+  useEffect(() => { load() }, [handle, me?.profile.id]) // eslint-disable-line
+
+  if (p === undefined) return <Spinner className="py-24" />
+  if (p === null) return <><TopBar /><p className="muted p-8 text-center">This profile is not available.</p></>
+  const mine = me?.profile.id === p.id
+
+  const follow = async () => {
+    if (!gate()) return
+    const was = p.is_following
+    setP({ ...p, is_following: !was, followers: p.followers + (was ? -1 : 1) })
+    const r = was ? await sb.from('sn_follows').delete().match({ follower: me!.profile.id, followee: p.id }) : await sb.from('sn_follows').insert({ follower: me!.profile.id, followee: p.id })
+    if (r.error) setP(p); else if (!was && p.visibility !== 'everyone') load()
+  }
+  const message = async (prompt?: string) => {
+    if (!gate()) return
+    const { data, error } = await sb.rpc('sn_start_thread', { p_other: p.id })
+    if (error) { toast(error.message.includes('request_limit') ? t('request_limit') : t('something_wrong')); return }
+    nav(`/app/m/${data}${prompt ? `?q=${encodeURIComponent(prompt)}` : ''}`)
+  }
+  const block = async () => {
+    if (!me) return
+    if (p.blocked) { await sb.from('sn_blocks').delete().match({ blocker: me.profile.id, blocked: p.id }); toast(t('unblocked_ok')) }
+    else {
+      if (!confirm(t('block_confirm', { name: p.name }))) return
+      await sb.from('sn_blocks').insert({ blocker: me.profile.id, blocked: p.id })
+      await sb.from('sn_follows').delete().match({ follower: me.profile.id, followee: p.id })
+      await sb.from('sn_follows').delete().match({ follower: p.id, followee: me.profile.id })
+      toast(t('blocked_ok'))
+    }
+    setMenu(false); load(); refresh()
+  }
+
+  return (
+    <div className="mx-auto max-w-3xl pb-10">
+      <TopBar back={!mine} title={<span>@{p.handle}</span>} right={mine
+        ? <Link to="/app/settings" className="grid size-10 place-items-center" aria-label={t('settings')}><Settings className="size-5" /></Link>
+        : <button onClick={() => (gate() ? setMenu(true) : null)} className="grid size-10 place-items-center" aria-label={t('more')}><MoreHorizontal className="size-5" /></button>} />
+      <div className="px-4 pt-5">
+        <div className="flex items-center gap-5">
+          <Avatar url={p.avatar_url} name={p.name || p.handle} size={84} />
+          <div className="flex flex-1 justify-around text-center">
+            <div><div className="text-lg font-bold">{p.posts}</div><div className="muted text-xs">{t('posts')}</div></div>
+            <div><div className="text-lg font-bold">{p.followers}</div><div className="muted text-xs">{t('followers')}</div></div>
+            <div><div className="text-lg font-bold">{p.account_type === 'host' ? p.trips_hosted : p.trips_done}</div><div className="muted text-xs">{p.account_type === 'host' ? t('trips_hosted') : t('trips_done')}</div></div>
+          </div>
+        </div>
+        <div className="mt-4">
+          <div className="flex flex-wrap items-center gap-1.5"><h1 className="text-lg font-semibold">{p.name}</h1>{p.verified && <Verified />}{p.account_type === 'host' && <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-800 dark:bg-night-800 dark:text-teal-500">Host</span>}</div>
+          {p.host?.brand_name && p.host.brand_name !== p.name && <div className="text-sm font-medium">{p.host.brand_name}</div>}
+          {p.home_city && <Link to={`/app/map?city=${encodeURIComponent(p.home_city)}`} viewTransition className="muted flex w-fit items-center gap-1 text-sm hover:underline"><MapPin className="size-3.5" />{p.home_city}</Link>}
+          {p.rating && <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-marigold-500 text-marigold-500" />{t('host_rating', { r: p.rating, n: p.rating_count })}</div>}
+          {p.can_see && p.bio && <p className="mt-2 whitespace-pre-line text-[15px]">{p.bio}</p>}
+          {p.can_see && p.travel_styles.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{p.travel_styles.map((s) => <span key={s} className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900 dark:bg-night-800 dark:text-teal-400">{t('v_' + s)}</span>)}</div>}
+        </div>
+        <div className="mt-4 flex gap-2">
+          {mine ? <Link to="/app/settings/profile" className="flex-1"><Button variant="outline" className="w-full">{t('edit_profile')}</Button></Link> : p.blocked ? <Button variant="outline" className="flex-1" onClick={block}>{t('unblock')}</Button> : !p.blocked_me && <>
+            <Button className="flex-1" variant={p.is_following ? 'outline' : 'primary'} onClick={follow}>{p.is_following ? t('following') : t('follow')}</Button>
+            <Button variant="outline" className="flex-1" onClick={() => message()}><MessageCircle className="size-4" />{t('message')}</Button>
+          </>}
+        </div>
+        {p.blocked && <p className="muted mt-3 text-sm">{t('blocked_note')}</p>}
+        {!p.can_see && <p className="mt-4 flex items-center gap-2 rounded-xl bg-sand-100 px-3.5 py-3 text-sm dark:bg-night-800"><Lock className="size-4" />{t('private_profile')}</p>}
+
+        {p.can_see && p.prompts.length > 0 && <section className="mt-6 space-y-2"><h3 className="text-sm font-semibold uppercase tracking-wide text-teal-800 dark:text-teal-500">{t('prompts')}</h3>
+          {p.prompts.map((x, i) => <div key={i} className="card p-4"><div className="muted text-sm">{x.q}</div><div className="mt-1 font-display text-lg leading-snug">{x.a}</div>
+            {!mine && !p.blocked && <button onClick={() => message(`${x.q}: ${x.a}`)} className="mt-2 text-sm font-semibold text-teal-800 dark:text-teal-500">{t('prompt_reply')} →</button>}</div>)}
+        </section>}
+
+        {p.account_type === 'traveller' && <>
+          {mine && me && (() => { const c = completion({ ...me.profile }, !!me.private?.emergency_phone); return c.pct < 100 && (
+            <Link to="/app/settings/profile" className="card mt-5 flex items-center gap-3 p-4">
+              <div className="relative grid size-12 place-items-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="3" /><circle cx="18" cy="18" r="15.5" fill="none" className="stroke-marigold-500" strokeWidth="3" strokeDasharray={`${c.pct * 0.974} 100`} strokeLinecap="round" /></svg><span className="text-[12px] font-extrabold">{c.pct}%</span></div>
+              <div className="min-w-0 flex-1"><div className="font-bold">{t('complete', { n: c.pct })}</div><div className="muted text-[13px]">{t('edit_profile')}</div></div><ArrowRight className="size-4" />
+            </Link>) })()}
+          {!mine && me && taste && (() => { const v = vibeMatch(me.profile as Taste, taste); return v != null && (
+            <div className="mt-5 flex items-center gap-3 rounded-3xl bg-night-900 p-4 text-white">
+              <div className="font-display text-[34px] leading-none text-marigold-400">{v}%</div>
+              <div className="min-w-0 flex-1"><div className="font-bold">{t('vibe_match', { n: v })}</div><div className="text-[12.5px] text-white/60">{(taste.likes ?? []).filter((x) => (me.profile.likes ?? []).includes(x)).slice(0, 3).map((x) => tasteLabel(lang, 'l_' + x)).join(' · ')}</div></div>
+            </div>) })()}
+          <Link to={`/app/u/${p.handle}/passport`} className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl p-4 text-white" style={{ background: 'radial-gradient(120% 120% at 0% 0%, var(--brand-700), var(--night-950))' }}>
+            <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-marigold-400/25" />
+            <LogoMark size={44} foil />
+            <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{p.stamps.length} {t('pp_stamps').toLowerCase()}</div><div className="text-[12px] text-white/60">{t('pp_open')}</div></div>
+            <div className="relative flex -space-x-3">{p.stamps.slice(0, 3).map((s, i) => <span key={s.slug} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-marigold-400 bg-night-950/60 text-[8px] font-bold uppercase text-marigold-400" style={{ transform: `rotate(${(i - 1) * 10}deg)` }}>{(lang === 'hi' ? s.name_hi || s.name : s.name).slice(0, 7)}</span>)}</div>
+          </Link>
+          {mine && <Link to="/app/recap" className="card mt-3 flex items-center gap-3 p-4"><BarChart3 className="size-5" /><span className="flex-1 font-bold">{t('pp_recap', { year: new Date().getFullYear() })}</span><ArrowRight className="size-4" /></Link>}
+        </>}
+      </div>
+
+      {p.can_see && <>
+        <div className="mt-6 flex border-b hairline">
+          <button onClick={() => setTab('posts')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'posts' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Grid3x3 className="size-4" />{t('posts')}</button>
+          <button onClick={() => setTab('trips')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'trips' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Ticket className="size-4" />{t('trips')} ({trips.length})</button>
+        </div>
+        {tab === 'posts' ? (posts.length === 0 ? <p className="muted p-8 text-center">{t('no_posts')}</p> : <div className="grid grid-cols-3 gap-0.5">{posts.map((x) => (
+          <Link key={x.id} to={`/app/p/${x.id}`} className="relative aspect-square bg-sand-100 dark:bg-night-800">{x.media[0]?.type === 'video' ? <video src={x.media[0].url} className="size-full object-cover" muted /> : <img src={img(x.media[0]?.url, 400)} alt="" loading="lazy" className="size-full object-cover" />}{x.media.length > 1 && <span className="absolute right-1.5 top-1.5 size-3 rounded-sm border-2 border-white" />}</Link>
+        ))}</div>) : (trips.length === 0 ? <p className="muted p-8 text-center">{t('no_trips_here')}</p> : <div className="grid gap-4 p-4 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>)}
+      </>}
+
+      <Sheet open={menu} onClose={() => setMenu(false)}>
+        <button onClick={() => { setMenu(false); setRep(true) }} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left hover:bg-sand-100 dark:hover:bg-night-800"><Flag className="size-5" />{t('report')}</button>
+        <button onClick={block} className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-red-600 hover:bg-sand-100 dark:hover:bg-night-800"><Ban className="size-5" />{p.blocked ? t('unblock') : t('block')}</button>
+      </Sheet>
+      <ReportSheet open={rep} onClose={() => setRep(false)} type="profile" id={p.id} />
+    </div>
+  )
+}

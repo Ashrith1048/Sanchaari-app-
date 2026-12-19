@@ -1,0 +1,20 @@
+/*
+  Sanchaari theme variables. NEUTRAL PLACEHOLDER (monochrome) until the brand direction is picked.
+  Swap the values below to apply a new theme; nothing else in the code needs to change.
+*/
+:root {
+  /* brand scale: links, chips, secondary buttons, map heat */
+  --brand-950: #0b0b0c; --brand-900: #17171a; --brand-800: #26262a; --brand-700: #3a3a40; --brand-600: #55555c;
+  --brand-500: #8a8a92; --brand-400: #c9c9cf; --brand-100: #e9e9ec; --brand-50: #f4f4f6;
+  /* accent: primary buttons and highlights */
+  --accent-700: #6f6a62; --accent-600: #cfcac0; --accent-500: #ece8e0; --accent-400: #f6f3ee; --accent-100: #f3f0ea;
+  /* light surfaces and dark text */
+  --paper-50: #f7f6f3; --paper-100: #eeece7; --paper-200: #dedbd4;
+  --ink-900: #111112; --ink-700: #34343a; --ink-500: #6b6b73;
+  /* dark surfaces */
+  --night-950: #070708; --night-900: #0f0f11; --night-800: #17171a; --night-700: #232327; --night-600: #2f2f34;
+  /* alerts on the map and SOS */
+  --alert: #e5484d;
+  /* the mascot/logo colours are set in the Logo component from these */
+  --logo-bg: var(--accent-500); --logo-fg: var(--ink-900);
+}

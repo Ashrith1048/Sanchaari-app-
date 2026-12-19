@@ -1,0 +1,155 @@
+import { useEffect, useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { ArrowLeft, Share2, Lock, Sparkles, BarChart3 } from 'lucide-react'
+import { sb } from '../../lib/supabase'
+import { useAuth } from '../../lib/auth'
+import { useT } from '../../lib/i18n'
+import { fmtDate, img, initials } from '../../lib/format'
+import { Button, Sheet, Spinner, useToast } from '../../components/ui'
+import { FlipBook } from '../../components/FlipBook'
+import { LogoMark } from '../../components/Logo'
+import { BADGES, ALL_BADGES, badgeCard } from '../../lib/badges'
+import { uploadMedia } from '../../lib/upload'
+import { openShare } from '../../components/ShareSheet'
+
+export type PassportData = {
+  member_no: number; issued_at: string | null; home_city: string
+  trips: { trip_id: string; title: string; start_city: string; start_date: string; end_date: string; place_slug: string | null; place: string | null; place_hi: string | null; state: string | null; lat: number | null; lng: number | null; vibes: string[]; photos: string[] }[]
+  journeys: { mode: string; from_city: string; to_city: string; travel_date: string; train_no: string | null }[]
+  places: { slug: string; name: string; name_hi: string; state: string; lat: number; lng: number; first: string; photos: string[] }[]
+  badges: { badge: string; earned_at: string }[]
+  reviewer: { level: number; points: number; next: number | null }
+  tips: number; alerts: number; co_travellers: number; posts: number
+}
+type Prof = { id: string; handle: string; name: string; avatar_url: string | null }
+
+const STAMP_TONES = ['#b4231f', '#1f5fb4', '#2f7a3d', '#7a2fb4', '#b46d1f']
+export default function PassportBook() {
+  const { handle } = useParams(); const { t, lang } = useT(); const { me } = useAuth(); const nav = useNavigate(); const toast = useToast()
+  const [p, setP] = useState<Prof | null>(null)
+  const [d, setD] = useState<PassportData | null | undefined>(undefined)
+  const [share, setShare] = useState<string | null>(null)
+  useEffect(() => {
+    sb.from('sn_profiles').select('id,handle,name,avatar_url').eq('handle', handle!).maybeSingle().then(async ({ data }) => {
+      if (!data) { setD(null); return }
+      setP(data as Prof)
+      const r = await sb.rpc('sn_passport', { p_user: data.id }); setD((r.data as PassportData) ?? null)
+    })
+  }, [handle])
+  if (d === undefined) return <div className="grid min-h-dvh place-items-center bg-night-950"><Spinner /></div>
+  if (!d || !p) return <div className="grid min-h-dvh place-items-center bg-night-950 p-8 text-center text-white"><div><Lock className="mx-auto size-8 opacity-60" /><p className="mt-3 text-white/70">{t('private_profile')}</p></div></div>
+  const mine = me?.profile.id === p.id
+  // stamps: every completed trip place, plus places they have posted from
+  const stamps: { key: string; slug: string | null; name: string; state: string | null; date: string; photos: string[]; via: string }[] = []
+  for (const x of d.trips) stamps.push({ key: 'trip' + x.trip_id, slug: x.place_slug, name: (lang === 'hi' && x.place_hi) || x.place || x.title, state: x.state, date: x.start_date, photos: x.photos, via: x.title })
+  for (const x of d.places) if (!stamps.some((s) => s.slug === x.slug)) stamps.push({ key: 'post' + x.slug, slug: x.slug, name: (lang === 'hi' && x.name_hi) || x.name, state: x.state, date: x.first, photos: x.photos.filter(Boolean), via: '' })
+  const earned = new Set(d.badges.map((b) => b.badge))
+
+  const pages = [
+    // identity page
+    <div key="id">
+      <div className="flex items-center justify-between"><span className="eyebrow text-ink-700">{t('pp_title')}</span><LogoMark size={28} /></div>
+      <div className="mt-5 flex gap-4">
+        {p.avatar_url ? <img src={img(p.avatar_url, 300)} alt="" className="h-32 w-24 shrink-0 rounded-xl object-cover grayscale-[.2]" /> : <div className="grid h-32 w-24 shrink-0 place-items-center rounded-xl bg-ink-900 font-display text-[40px] text-marigold-400">{initials(p.name)}</div>}
+        <div className="min-w-0 space-y-2">
+          <Row k={t('pp_name')} v={p.name} big />
+          <Row k={t('pp_member')} v={'№ ' + d.member_no} />
+          <Row k={t('pp_home')} v={d.home_city || '—'} />
+          {d.issued_at && <Row k={t('pp_issued')} v={fmtDate(d.issued_at, lang, { day: 'numeric', month: 'short', year: 'numeric' })} />}
+        </div>
+      </div>
+      <div className="mt-6 grid grid-cols-3 gap-2 text-center">
+        <Stat n={stamps.length} l={t('pp_stamps')} /><Stat n={d.badges.length} l={t('pp_badges')} /><Stat n={d.co_travellers} l={t('rc_people')} />
+      </div>
+      <div className="mt-4 rounded-2xl border border-ink-900/10 bg-white/50 p-3 text-[13px]"><b>{t('pp_reviewer')}:</b> {t('level_' + d.reviewer.level)} · {d.reviewer.points} pts</div>
+      <p className="mt-5 text-[11px] font-semibold text-ink-500">{t('pp_readonly')}</p>
+      <div className="mt-4 break-all font-mono text-[11px] tracking-[.12em] text-ink-700/60">{`SNCHR<<${p.name.toUpperCase().replace(/[^A-Z]/g, '<').padEnd(24, '<').slice(0, 24)}`}<br />{String(d.member_no).padStart(9, '0')}{'<IND<<TRAVEL'}</div>
+    </div>,
+    // stamp pages, two per page
+    ...(stamps.length === 0 ? [<div key="none" className="grid min-h-[470px] place-items-center text-center"><div><div className="mx-auto grid size-32 place-items-center rounded-full border-[3px] border-dashed border-ink-900/20 text-ink-500">{t('pp_stamps')}</div><p className="mt-5 text-sm text-ink-700">{t('pp_no_stamps')}</p></div></div>]
+      : chunk(stamps, 2).map((pair, i) => (
+        <div key={'s' + i} className="space-y-5">
+          <div className="eyebrow text-ink-500">{t('pp_stamps')} · {String(i + 1).padStart(2, '0')}</div>
+          {pair.map((s, k) => { const tone = STAMP_TONES[(i * 2 + k) % STAMP_TONES.length]; return (
+            <Link key={s.key} to={s.slug ? `/app/place/${s.slug}` : '#'} viewTransition className="flex items-center gap-4">
+              <div className="relative grid size-32 shrink-0 place-items-center rounded-full border-[4px] border-double text-center mix-blend-multiply" style={{ borderColor: tone, color: tone, transform: `rotate(${k ? 8 : -10}deg)` }}>
+                <div className="absolute inset-2 rounded-full border-2" style={{ borderColor: tone }} />
+                <div className="px-3"><div className="text-[8px] font-extrabold uppercase tracking-[.25em]">Sanchaari</div><div className="font-display text-[19px] leading-none">{s.name}</div><div className="mt-1 text-[8.5px] font-extrabold uppercase tracking-[.14em]">{fmtDate(s.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] font-bold">{s.name}</div><div className="truncate text-xs text-ink-500">{s.state}{s.via ? ' · ' + s.via : ''}</div>
+                {s.photos.length > 0 && <div className="mt-2 flex -space-x-3">{s.photos.slice(0, 4).map((u, j) => <img key={j} src={img(u, 160)} alt="" className="size-12 rounded-lg border-2 border-[#f3ecdf] object-cover shadow" style={{ transform: `rotate(${(j % 2 ? 1 : -1) * (4 + j)}deg)` }} />)}</div>}
+              </div>
+            </Link>) })}
+        </div>))),
+    // badges page
+    <div key="badges">
+      <div className="eyebrow text-ink-500">{t('pp_badges')}</div>
+      <div className="mt-4 grid grid-cols-3 gap-3">
+        {ALL_BADGES.map((b) => { const B = BADGES[b]; const got = earned.has(b); return (
+          <button key={b} type="button" disabled={!got || !mine} onClick={() => setShare(b)} className={`flex flex-col items-center gap-1.5 text-center ${got ? '' : 'opacity-35 grayscale'}`}>
+            <span className="grid size-16 place-items-center rounded-full border-4 border-double" style={{ borderColor: B.tone, color: B.tone }}><B.icon className="size-7" /></span>
+            <span className="text-[11px] font-bold leading-tight">{t('badge_' + b)}</span>
+          </button>) })}
+      </div>
+      {mine && earned.size > 0 && <p className="mt-5 text-center text-[12px] font-semibold text-ink-500">{t('pp_share_hint')}</p>}
+    </div>,
+  ]
+
+  return (
+    <div className="relative min-h-dvh overflow-hidden bg-night-950 px-4 pb-10 text-white">
+      <div className="glow pointer-events-none absolute -top-40 left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-marigold-500/10 blur-[120px]" />
+      <div className="safe-t relative flex h-14 items-center gap-2">
+        <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/5" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
+        <div className="flex-1 font-display text-[22px]">{t('pp_title')}</div>
+        {mine && <Link to="/app/recap" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-marigold-500 px-4 text-sm font-bold text-ink-900"><BarChart3 className="size-4" />{new Date().getFullYear()}</Link>}
+      </div>
+      <p className="relative mb-4 text-center text-[12px] text-white/50">{t('pp_swipe')}</p>
+      <div className="relative"><FlipBook pages={pages} /></div>
+      {share && <BadgeShare badge={share} prof={p} member={d.member_no} photo={d.trips.flatMap((x) => x.photos).at(-1) ?? p.avatar_url} onClose={() => setShare(null)} onPosted={() => { setShare(null); toast(t('share_sent')) }} />}
+    </div>
+  )
+}
+
+function BadgeShare({ badge, prof, member, photo, onClose, onPosted }: { badge: string; prof: Prof; member: number; photo: string | null; onClose: () => void; onPosted: () => void }) {
+  const { t } = useT(); const { me } = useAuth(); const toast = useToast()
+  const [url, setUrl] = useState<string | null>(null)
+  const [blob, setBlob] = useState<Blob | null>(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    badgeCard({ badge, title: t('badge_' + badge), sub: t('badge_d_' + badge), name: prof.name, handle: prof.handle, member, photo, tone: BADGES[badge].tone }).then((b) => { setBlob(b); setUrl(URL.createObjectURL(b)) })
+  }, [badge]) // eslint-disable-line
+  const file = () => new File([blob!], `sanchaari-${badge}.png`, { type: 'image/png' })
+  async function toFeed() {
+    if (!me || !blob) return
+    setBusy(true)
+    try {
+      const u = await uploadMedia(me.profile.id, file(), 'badges')
+      const { data, error } = await sb.from('sn_posts').insert({ user_id: me.profile.id, caption: `${t('badge_' + badge)}. ${t('badge_d_' + badge)}.`, media: [{ url: u, type: 'image' }] }).select('id').single()
+      if (error) throw error
+      onPosted(); return data
+    } catch { toast(t('something_wrong')) } finally { setBusy(false) }
+  }
+  async function outside() {
+    if (!blob) return
+    const f = file()
+    if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f], title: t('badge_' + badge) }).catch(() => {})
+    else openShare(`/app/u/${prof.handle}/passport`, `${t('badge_' + badge)} · Sanchaari`, { type: 'badge', id: badge })
+  }
+  return (
+    <Sheet open onClose={onClose} title={t('pp_share')}>
+      {!url ? <Spinner /> : <img src={url} alt={t('badge_' + badge)} className="mx-auto w-full max-w-[300px] rounded-2xl" />}
+      <div className="mt-4 grid gap-2">
+        <Button size="lg" busy={busy} onClick={toFeed} disabled={!blob}><Sparkles className="size-4" />{t('share_inside')}</Button>
+        <Button size="lg" variant="outline" onClick={outside} disabled={!blob}><Share2 className="size-4" />{t('share_outside')}</Button>
+        {url && <a href={url} download={`sanchaari-${badge}.png`} className="text-center text-sm font-semibold underline">PNG</a>}
+      </div>
+    </Sheet>
+  )
+}
+
+function chunk<T>(a: T[], n: number) { const out: T[][] = []; for (let i = 0; i < a.length; i += n) out.push(a.slice(i, i + n)); return out }
+function Row({ k, v, big }: { k: string; v: string; big?: boolean }) {
+  return <div><div className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-500">{k}</div><div className={`truncate ${big ? 'font-display text-[24px] leading-tight' : 'text-[14px] font-bold'}`}>{v}</div></div>
+}
+function Stat({ n, l }: { n: number; l: string }) { return <div className="rounded-2xl bg-ink-900 py-3 text-sand-50"><div className="font-display text-[28px] leading-none">{n}</div><div className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-70">{l}</div></div> }
