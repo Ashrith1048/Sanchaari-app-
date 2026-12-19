@@ -77,10 +77,22 @@ export default function MapPage() {
     m.on('load', () => {
       // hide borders and place labels outside India from the base style
       for (const l of m.getStyle().layers ?? []) if (/boundary|admin/i.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none')
+      if (dark) {
+        const paint = (id: string, k: string, v: unknown) => { if (m.getLayer(id)) m.setPaintProperty(id, k as never, v as never) }
+        paint('background', 'background-color', '#24262b')
+        paint('water', 'fill-color', '#0d1420')
+        paint('waterway', 'line-color', '#0d1420')
+        paint('landuse_park', 'fill-color', '#2a2d31')
+        paint('highway_major_subtle', 'line-color', '#3a3d44')
+        paint('highway_motorway_subtle', 'line-color', '#3a3d44')
+        for (const id of ['place_city', 'place_city_large', 'place_town', 'place_state', 'place_country_major', 'place_country_minor', 'place_country_other']) paint(id, 'text-color', '#9a9ca3')
+      }
+      m.resize()
       setReady(true)
     })
     map.current = m
-    return () => { m.remove(); map.current = null }
+    const ro = new ResizeObserver(() => m.resize()); if (box.current) ro.observe(box.current)
+    return () => { ro.disconnect(); m.remove(); map.current = null }
   }, []) // eslint-disable-line
 
   // data layers
@@ -91,11 +103,11 @@ export default function MapPage() {
     set('flows', geo.flows); set('places', geo.places); set('alerts', geo.alerts)
     if (!m.getLayer('heat')) {
       m.addLayer({ id: 'heat', type: 'heatmap', source: 'places', paint: {
-        'heatmap-weight': ['interpolate', ['linear'], ['get', 'w'], 0, 0, 40, 1],
-        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 1, 9, 3],
-        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 3, 22, 9, 60],
+        'heatmap-weight': ['interpolate', ['linear'], ['get', 'w'], 0, 0.35, 15, 1],
+        'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 1.6, 9, 3],
+        'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 3, 30, 9, 70],
         'heatmap-opacity': 0.85,
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.2, 'rgba(255,170,60,.25)', 0.5, 'rgba(255,120,40,.55)', 0.8, 'rgba(229,72,77,.8)', 1, 'rgba(255,240,210,.95)'],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.1, 'rgba(255,170,60,.35)', 0.3, 'rgba(255,120,40,.6)', 0.6, 'rgba(229,72,77,.85)', 1, 'rgba(255,240,210,1)'],
       } })
       m.addLayer({ id: 'flows', type: 'line', source: 'flows', layout: { 'line-cap': 'round' }, paint: { 'line-color': accent, 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['get', 'n'], 1, 1.2, 10, 4], 'line-dasharray': [0.5, 2] } })
       m.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 9, 9], 'circle-color': dark ? '#ffffff' : '#111112', 'circle-stroke-width': 2, 'circle-stroke-color': accent } })
@@ -142,8 +154,8 @@ export default function MapPage() {
 
   if (noGL) return <MapFallback data={data} onBack={() => (history.length > 1 ? nav(-1) : nav('/app'))} />
   return (
-    <div className="fixed inset-0 z-40 bg-night-950 lg:static lg:h-dvh">
-      <div ref={box} className="absolute inset-0" />
+    <div className="fixed inset-0 z-40 bg-night-950 lg:relative lg:h-dvh">
+      <div className="absolute inset-0"><div ref={box} className="h-full w-full" /></div>
       <style>{`.sn-pulse{width:18px;height:18px;border-radius:50%;background:var(--accent-500);box-shadow:0 0 0 0 rgba(255,255,255,.6);animation:snp 1.6s infinite}@keyframes snp{to{box-shadow:0 0 0 22px rgba(255,255,255,0)}}.maplibregl-ctrl-attrib{font-size:10px}`}</style>
 
       <div className="safe-t pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start gap-2 p-3">
