@@ -3,7 +3,7 @@
   --bg: #FAF8F3; --surface: #FFFFFF; --surface-2: #F2EEE6; --line: #E7E2D8;
   --ink: #14201F; --ink-2: #4A5654; --ink-3: #66716F;
   --teal: #0A6C74; --teal-deep: #07535A; --teal-tint: #E1F0EF; --marigold: #F2A900;
-  --font: "Satoshi", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font: "Switzer", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --pad: clamp(20px, 4vw, 40px);
 }
 *, *::before, *::after { box-sizing: border-box; }

@@ -490,7 +490,7 @@ body[data-screen="room"] .live-pill { display: none; }
 
   /* type */
   --f-display: 'Clash Display', 'Anek Devanagari', system-ui, sans-serif;
-  --f-body: 'Satoshi', 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --f-body: 'Switzer', 'Mukta', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --t-hero: 700 32px/36px var(--f-display);
   --t-title: 700 24px/28px var(--f-display);
   --t-head: 600 18px/24px var(--f-display);

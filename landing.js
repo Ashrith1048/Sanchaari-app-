@@ -321,7 +321,7 @@
     'float w=fb(q+vec2(t*.05,-t*.03));float s=fb(q*1.3+w*1.8+vec2(-t*.04,t*.02));' +
     'float band=smoothstep(.35,.95,sin((u.x*2.2+u.y*1.4+s*2.6)*3.1416)*.5+.5);' +
     'vec3 deep=vec3(.043,.231,.29),pea=vec3(.039,.424,.455),glow=vec3(.37,.72,.70),gold=vec3(.95,.66,0.);' +
-    'vec3 col=mix(deep,pea,s);col=mix(col,glow,band*.45);col+=gold*pow(band,6.)*.35*(u.x);' +
+    'vec3 col=mix(deep,pea,smoothstep(.2,.8,s));col=mix(col,glow,band*.6);col+=gold*pow(band,5.)*.45*u.x;' +
     'col+=(h(gl_FragCoord.xy+t)-.5)*.025;gl_FragColor=vec4(col,1.);}';
   function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
   var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
