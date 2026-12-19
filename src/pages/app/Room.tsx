@@ -166,6 +166,12 @@ export default function Room() {
 
       {tab === 'chat' && <>
         <div className="flex-1 space-y-3 overflow-y-auto p-4">
+          {msgs.length === 0 && (
+            <div className="mx-auto mt-16 max-w-xs text-center">
+              <div className="font-display text-[34px] leading-none">{lang === 'hi' ? 'नमस्ते कहें' : 'Say hello'}</div>
+              <p className="muted mt-3 text-[14px]">{lang === 'hi' ? 'यह सिर्फ़ इस ट्रिप के लोगों के लिए है। पिकअप, कमरे या प्लान की बात यहीं करें।' : 'Only people on this trip can see this. Sort out pickups, rooms and plans here.'}</p>
+            </div>
+          )}
           {msgs.map((m) => {
             const mine = m.user_id === me.profile.id
             if (m.kind === 'system') return <p key={m.id} className="muted text-center text-xs">{m.body === 'trip_cancelled' ? t('sys_trip_cancelled') : m.body}</p>

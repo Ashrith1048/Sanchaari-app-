@@ -109,7 +109,7 @@ function RequestList({ rows, onChange, compact }: { rows: HReq[]; onChange: () =
       <Avatar url={r.avatar_url} name={r.name} size={44} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5"><Link to={`/app/u/${r.handle}`} target="_blank" className="font-semibold">{r.name}</Link>{r.is_woman && <span className="rounded bg-marigold-100 px-1.5 text-[10px] font-bold text-marigold-600">Woman</span>}{r.is_sample && <span className="muted text-[10px] uppercase">sample</span>}</div>
-        <div className="muted text-sm">{r.home_city || '—'} · {r.trips_done} trips done{!compact && <> · {r.trip_title} ({fmtDate(r.start_date, lang)})</>}</div>
+        <div className="muted text-sm">{r.home_city || '—'} · {r.trips_done} {r.trips_done === 1 ? 'trip' : 'trips'} done{!compact && <> · {r.trip_title} ({fmtDate(r.start_date, lang)})</>}</div>
         {r.note && <p className="mt-1 text-sm">“{r.note}”</p>}
       </div>
       {r.status === 'requested' ? <div className="flex gap-2"><Button size="sm" onClick={() => decide(r.booking_id, true)}><Check className="size-4" />Approve</Button><Button size="sm" variant="outline" onClick={() => decide(r.booking_id, false)}><X className="size-4" />Decline</Button></div>

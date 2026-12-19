@@ -132,7 +132,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
     const { data, error } = await sb.functions.invoke('sn-demo-login', { body: { role } })
     if (error || !data?.token_hash) throw new Error(t('something_wrong'))
     // the demo traveller sees the passport onboarding first, in preview mode so the shared account is not changed
-    if (role === 'traveller') target.current = '/app/passport?preview=1'
+    if (role === 'traveller' && !localStorage.getItem('sn-demo-passport')) { localStorage.setItem('sn-demo-passport', '1'); target.current = '/app/passport?preview=1' }
     const { error: e2 } = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: 'email' })
     if (e2) throw e2
     await after()
