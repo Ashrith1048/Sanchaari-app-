@@ -7,9 +7,9 @@
   --ink: #14201F;
   --ink-2: #4A5654;
   --ink-3: #66716F; /* darkened from #7A8583 so small text passes 4.5:1 on --bg */
-  --teal: #0E7C7B;
-  --teal-deep: #0A5F5E;
-  --teal-tint: #E3F1F0;
+  --teal: #0A6C74;
+  --teal-deep: #07535A;
+  --teal-tint: #E1F0EF;
   --marigold: #F2A900;
   --marigold-ink: #7A4F00; /* text on marigold tint */
   --marigold-tint: #FFF4D6;
@@ -18,7 +18,8 @@
   --shadow: 0 1px 2px rgba(20, 32, 31, .06), 0 8px 24px rgba(20, 32, 31, .08);
   --shadow-lg: 0 2px 6px rgba(20, 32, 31, .06), 0 24px 60px rgba(20, 32, 31, .14);
   --r: 12px;
-  --font: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: "Clash Display", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font: "Satoshi", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --ease: cubic-bezier(.2, .7, .2, 1);
   --wrap: 1200px;
   --pad: clamp(20px, 4vw, 40px);
@@ -76,7 +77,7 @@ ul, ol { padding: 0; list-style: none; }
 .btn:active { transform: scale(.97); }
 .btn-lg { min-height: 54px; padding: 0 28px; font-size: 16px; }
 .btn-sm { min-height: 44px; padding: 0 18px; font-size: 14px; }
-.btn-primary { background: var(--teal); color: #fff; box-shadow: 0 6px 18px rgba(14, 124, 123, .28); }
+.btn-primary { background: var(--teal); color: #fff; box-shadow: 0 6px 18px rgba(10, 108, 116, .28); }
 .btn-primary:hover { background: var(--teal-deep); }
 .btn-glass {
   background: rgba(255, 255, 255, .16); color: #fff; border-color: rgba(255, 255, 255, .55);
@@ -418,7 +419,7 @@ html[lang="hi"] .h2 { letter-spacing: -0.005em; line-height: 1.3; }
 }
 .lang-big { background: var(--surface-2); border-color: var(--line); padding: 5px; flex: none; }
 .lang-big .lang-btn { min-height: 52px; min-width: 120px; font-size: 17px; padding: 0 22px; }
-.lang-big .lang-btn[aria-pressed="true"] { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(14, 124, 123, .25); }
+.lang-big .lang-btn[aria-pressed="true"] { background: var(--teal); color: #fff; box-shadow: 0 6px 16px rgba(10, 108, 116, .25); }
 
 /* ---------- FAQ ---------- */
 .faq-grid { display: grid; grid-template-columns: 0.8fr 1.4fr; gap: clamp(32px, 6vw, 88px); align-items: start; }
@@ -537,3 +538,26 @@ html[lang="hi"] .h2 { letter-spacing: -0.005em; line-height: 1.3; }
   .ph img, .place-card .ph img { transition: none; }
   .place-card:hover .ph img.in { transform: none; }
 }
+
+/* ---------- display type (Fontshare: Clash Display + Satoshi) ---------- */
+.hero-title, .h2, .closing h2 { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.015em; }
+html[lang="hi"] .hero-title, html[lang="hi"] .h2 { font-family: "Noto Sans Devanagari", var(--font-display); font-weight: 700; }
+
+/* ---------- language band with a live silk background ---------- */
+.lang-card { position: relative; overflow: hidden; isolation: isolate; background: #0B3B4A; border-color: transparent; color: #fff; box-shadow: var(--shadow-lg); }
+.lang-card .silk { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; display: block; }
+.lang-card::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(8 40 50 / .72), rgb(8 40 50 / .2) 70%); pointer-events: none; }
+.lang-card .h2 { color: #fff; }
+.lang-card .lead { color: rgb(255 255 255 / .88); }
+.lang-card .lang-big { background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .22); }
+.lang-card .lang-big .lang-btn { color: #fff; }
+.lang-card .lang-big .lang-btn[aria-pressed="true"] { background: #fff; color: var(--teal-deep); box-shadow: none; }
+
+/* ---------- scroll-linked hero depth, where the browser supports it ---------- */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-media { animation: hero-depth linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+    @keyframes hero-depth { to { transform: scale(1.08) translateY(4%); filter: saturate(1.1); } }
+  }
+}
+@media (max-width: 760px) { .lang-card::after { background: rgb(8 40 50 / .62); } }

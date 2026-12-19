@@ -2,8 +2,8 @@
 :root {
   --bg: #FAF8F3; --surface: #FFFFFF; --surface-2: #F2EEE6; --line: #E7E2D8;
   --ink: #14201F; --ink-2: #4A5654; --ink-3: #66716F;
-  --teal: #0E7C7B; --teal-deep: #0A5F5E; --teal-tint: #E3F1F0; --marigold: #F2A900;
-  --font: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --teal: #0A6C74; --teal-deep: #07535A; --teal-tint: #E1F0EF; --marigold: #F2A900;
+  --font: "Satoshi", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   --pad: clamp(20px, 4vw, 40px);
 }
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,3 +48,6 @@ strong { color: var(--ink); }
 .credit-meta { font-size: 13.5px; margin: 0 0 4px; }
 .credit-link { margin-top: auto; font-weight: 700; font-size: 14px; min-height: 44px; display: inline-flex; align-items: center; }
 @media (prefers-reduced-motion: reduce) { .ph img { transition: none; } }
+
+h1, h2 { font-family: "Clash Display", var(--font); font-weight: 600; letter-spacing: -0.015em; }
+html[lang="hi"] h1, html[lang="hi"] h2 { font-family: var(--font); }

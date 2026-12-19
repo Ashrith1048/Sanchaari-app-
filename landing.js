@@ -303,3 +303,54 @@
     });
   }
 })();
+
+/* Silk background for the language band: a small original WebGL shader in the
+   peacock and marigold colours. Draws one still frame for reduced motion and
+   pauses when off screen. */
+(function () {
+  var c = document.querySelector('.lang-card .silk');
+  if (!c) return;
+  var gl = c.getContext('webgl', { antialias: false, premultipliedAlpha: false });
+  if (!gl) return;
+  var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  var fs = 'precision mediump float;uniform vec2 r;uniform float t;' +
+    'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
+    'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}' +
+    'float fb(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*n(p);p*=2.02;a*=.5;}return v;}' +
+    'void main(){vec2 u=gl_FragCoord.xy/r;vec2 q=u*vec2(r.x/r.y,1.)*1.6;' +
+    'float w=fb(q+vec2(t*.05,-t*.03));float s=fb(q*1.3+w*1.8+vec2(-t*.04,t*.02));' +
+    'float band=smoothstep(.35,.95,sin((u.x*2.2+u.y*1.4+s*2.6)*3.1416)*.5+.5);' +
+    'vec3 deep=vec3(.043,.231,.29),pea=vec3(.039,.424,.455),glow=vec3(.37,.72,.70),gold=vec3(.95,.66,0.);' +
+    'vec3 col=mix(deep,pea,s);col=mix(col,glow,band*.45);col+=gold*pow(band,6.)*.35*(u.x);' +
+    'col+=(h(gl_FragCoord.xy+t)-.5)*.025;gl_FragColor=vec4(col,1.);}';
+  function sh(type, src) { var o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return gl.getShaderParameter(o, gl.COMPILE_STATUS) ? o : null; }
+  var v = sh(gl.VERTEX_SHADER, vs), f = sh(gl.FRAGMENT_SHADER, fs);
+  if (!v || !f) return;
+  var pr = gl.createProgram(); gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr);
+  if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+  gl.useProgram(pr);
+  var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  var uR = gl.getUniformLocation(pr, 'r'), uT = gl.getUniformLocation(pr, 't');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var on = false, raf = 0, t0 = performance.now();
+  function size() {
+    var d = Math.min(window.devicePixelRatio || 1, 1.5);
+    var w = Math.max(1, Math.round(c.clientWidth * d)), hh = Math.max(1, Math.round(c.clientHeight * d));
+    if (c.width !== w || c.height !== hh) { c.width = w; c.height = hh; gl.viewport(0, 0, w, hh); }
+  }
+  function draw(now) {
+    size(); gl.uniform2f(uR, c.width, c.height); gl.uniform1f(uT, (now - t0) / 1000 + 20);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (on && !reduce.matches) raf = requestAnimationFrame(draw);
+  }
+  function start() { if (on) return; on = true; raf = requestAnimationFrame(draw); }
+  function stop() { on = false; cancelAnimationFrame(raf); }
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { es[0].isIntersecting && !document.hidden ? start() : stop(); }).observe(c);
+  } else start();
+  document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); });
+  window.addEventListener('resize', function () { if (!on) draw(performance.now()); });
+  draw(performance.now());
+})();
