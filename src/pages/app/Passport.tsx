@@ -101,7 +101,7 @@ export default function Passport() {
       const { data } = await sb.rpc('sn_member_number'); no = (data as number) || 1
     } else {
       const { data, error } = await sb.rpc('sn_issue_passport_v13', { p_name: f.name, p_handle: f.handle, p_city: f.city, p_styles: f.styles, p_free: f.free, p_visibility: f.women ? 'women_followers' : 'everyone', p_em_name: f.em_name || null, p_em_phone: f.em_phone || null, p_likes: f.likes, p_dislikes: f.dislikes, p_vibe: f.vibe })
-      if (error) { setBusy(false); setErr(error.message.includes('handle_taken') ? s.handle_taken : error.message.includes('handle_bad') ? s.handle_bad : t('something_wrong')); setDir(-1); setStep(0); return }
+      if (error) { setBusy(false); const h = error.message.includes('handle_taken') ? s.handle_taken : error.message.includes('handle_bad') ? s.handle_bad : ''; setErr(h || t('something_wrong')); if (h) { setDir(-1); setStep(0) } return }
       no = (data as { member_no: number }).member_no
     }
     setBusy(false); buzz([12, 50, 40])
@@ -186,6 +186,7 @@ export default function Passport() {
                 </AnimatePresence>
               </div>
 
+              {err && step !== 0 && <p role="alert" className="mt-4 rounded-xl border border-red-400/30 bg-red-500/10 px-3 py-2 text-center text-sm font-semibold text-red-200">{err}</p>}
               <div className="mt-5 flex items-center gap-3">
                 {(step === 7 || step === 6) && <button onClick={() => go(step + 1)} className="px-2 text-sm font-semibold text-white/55">{s.skip}</button>}
                 <div className="flex-1" />
