@@ -18,7 +18,8 @@ export function Globe({ markers, className = '' }: { markers: { location: [numbe
     // India sits around 78°E; phi turns the globe, theta tilts it toward the north
     let phi = 4.6
     const target = 4.75
-    const g = createGlobe(c, {
+    let g: { destroy: () => void } | null = null
+    try { g = createGlobe(c, {
       devicePixelRatio: Math.min(2, devicePixelRatio), width: w * 2, height: w * 2, phi, theta: 0.32,
       dark: 1, diffuse: 1.15, mapSamples: 22000, mapBrightness: 5.5, mapBaseBrightness: 0.02,
       baseColor: hex('--night-700', '#232327'), markerColor: hex('--accent-500', '#ece8e0'), glowColor: hex('--brand-700', '#3a3a40'),
@@ -27,9 +28,9 @@ export function Globe({ markers, className = '' }: { markers: { location: [numbe
         if (drag.current == null && !reduce) phi += (target - phi) * 0.02 + 0.0009
         s.phi = phi + extra.current; s.width = w * 2; s.height = w * 2
       },
-    })
-    c.style.opacity = '1'
-    return () => { g.destroy(); removeEventListener('resize', onResize) }
+    }) } catch { /* no 3D graphics on this device: the page works without the globe */ }
+    if (g) c.style.opacity = '1'
+    return () => { g?.destroy(); removeEventListener('resize', onResize) }
   }, [markers.length]) // eslint-disable-line
   return (
     <canvas ref={ref} className={`aspect-square w-full cursor-grab touch-pan-y opacity-0 transition-opacity duration-1000 active:cursor-grabbing ${className}`}

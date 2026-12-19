@@ -10,6 +10,7 @@ import { LangSwitch } from '../components/LangSwitch'
 import { seatsLeft, priceNow } from '../components/cards'
 import { Reveal, Stagger, StaggerItem, WordReveal, useCountdown, EASE } from '../components/fx'
 import { Globe } from '../components/Globe'
+import { ErrorBoundary } from '../components/ErrorBoundary'
 
 const C = {
   en: {
@@ -101,7 +102,7 @@ export default function Landing() {
           <p className="mt-8 max-w-md text-[13px] text-white/40"><MapPin className="mr-1 inline size-3.5" />{c.cities}</p>
         </motion.div>
         <motion.div style={reduce ? undefined : { scale: globeScale }} className="relative mx-auto w-full max-w-[560px]">
-          <Globe markers={markers} />
+          <ErrorBoundary><Globe markers={markers} /></ErrorBoundary>
           <div className="pointer-events-none absolute inset-0 rounded-full shadow-[inset_0_0_120px_40px_var(--night-950)]" />
         </motion.div>
       </section>
