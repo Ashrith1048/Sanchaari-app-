@@ -28,7 +28,7 @@ export default function Explore() {
 
   useEffect(() => {
     sb.from('sn_trips').select(TRIP_SELECT).eq('status', 'published').gte('start_date', todayIST()).order('start_date').limit(100)
-      .then(async ({ data }) => { const l = (data ?? []) as Trip[]; setTrips(l); setCounts(await seatCounts(l.map((x) => x.id))) })
+      .then(async ({ data }) => { const l = (data ?? []) as Trip[]; setCounts(await seatCounts(l.map((x) => x.id))); setTrips(l) })
     sb.from('sn_places').select('*').order('sort').then(({ data }) => setPlaces((data ?? []) as Place[]))
   }, [])
   useEffect(() => {

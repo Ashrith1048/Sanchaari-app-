@@ -49,7 +49,7 @@ export default function Home() {
     sb.from('sn_trips').select(TRIP_SELECT).eq('status', 'published').gte('start_date', today).lte('start_date', addDays(sat, 8)).order('start_date').limit(20)
       .then(async ({ data }) => {
         const list = ((data ?? []) as Trip[]).sort((a, b) => Number(b.start_city === city) - Number(a.start_city === city))
-        setTrips(list); setCounts(await seatCounts(list.map((x) => x.id)))
+        setCounts(await seatCounts(list.map((x) => x.id))); setTrips(list)
       })
     sb.rpc('sn_upcoming_drops').then(({ data }) => setDrop(((data ?? []) as Drop[])[0] ?? null))
   }, [city])

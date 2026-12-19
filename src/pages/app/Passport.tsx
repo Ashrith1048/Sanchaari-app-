@@ -146,8 +146,8 @@ export default function Passport() {
                     <h1 className="mt-3 font-display text-[32px] leading-[1.05] text-ink-900">{[s.c1q, s.c2q, s.c3q, s.c4q, s.c5q, s.c6q][step]}</h1>
                     <div className="mt-6 flex-1">
                       {step === 0 && <div className="space-y-4">
-                        <PaperField label={s.name}><input autoFocus className="pp-input" value={f.name} maxLength={60} onChange={(e) => setF({ ...f, name: e.target.value, handle: f.handle && f.handle !== slug(f.name) ? f.handle : slug(e.target.value) })} /></PaperField>
-                        <PaperField label={s.handle}><div className="flex items-center"><span className="text-ink-500">@</span><input className="pp-input" value={f.handle} maxLength={24} onChange={(e) => setF({ ...f, handle: e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '') })} /></div></PaperField>
+                        <PaperField label={s.name}><input type="text" name="full-name" autoComplete="name" autoFocus className="pp-input" value={f.name} maxLength={60} onChange={(e) => setF({ ...f, name: e.target.value, handle: f.handle && f.handle !== slug(f.name) ? f.handle : slug(e.target.value) })} /></PaperField>
+                        <PaperField label={s.handle}><div className="flex items-center"><span className="text-ink-500">@</span><input type="text" name="handle" autoComplete="off" autoCapitalize="none" spellCheck={false} className="pp-input" value={f.handle} maxLength={24} onChange={(e) => setF({ ...f, handle: e.target.value.toLowerCase().replace(/[^a-z0-9_.]/g, '') })} /></div></PaperField>
                         {err && <p className="text-sm font-semibold text-red-700">{err}</p>}
                       </div>}
                       {step === 1 && <div className="grid grid-cols-2 gap-2.5">
@@ -183,8 +183,8 @@ export default function Passport() {
                           </motion.button>) })}
                       </div>}
                       {step === 4 && <div className="space-y-4">
-                        <PaperField label={s.em_name}><input className="pp-input" value={f.em_name} maxLength={60} onChange={(e) => setF({ ...f, em_name: e.target.value })} /></PaperField>
-                        <PaperField label={s.em_phone}><input className="pp-input" inputMode="tel" value={f.em_phone} maxLength={15} onChange={(e) => setF({ ...f, em_phone: e.target.value.replace(/[^0-9+ ]/g, '') })} /></PaperField>
+                        <PaperField label={s.em_name}><input type="text" name="emergency-name" autoComplete="off" className="pp-input" value={f.em_name} maxLength={60} onChange={(e) => setF({ ...f, em_name: e.target.value })} /></PaperField>
+                        <PaperField label={s.em_phone}><input type="tel" name="emergency-phone" autoComplete="off" className="pp-input" inputMode="tel" value={f.em_phone} maxLength={15} onChange={(e) => setF({ ...f, em_phone: e.target.value.replace(/[^0-9+ ]/g, '') })} /></PaperField>
                         <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-ink-900/15 bg-white/50 p-3.5">
                           <input type="checkbox" className="mt-0.5 size-5 accent-teal-800" checked={f.women} onChange={(e) => setF({ ...f, women: e.target.checked })} />
                           <span className="text-[14px] font-semibold text-ink-900"><ShieldCheck className="mr-1 inline size-4 text-teal-800" />{s.women_only}</span>

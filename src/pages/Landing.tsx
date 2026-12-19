@@ -72,7 +72,7 @@ export default function Landing() {
   const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0])
 
   useEffect(() => {
-    sb.from('sn_trips').select(TRIP_SELECT).eq('status', 'published').gte('start_date', todayIST()).order('start_date').limit(8).then(async ({ data }) => { const l = (data ?? []) as Trip[]; setTrips(l); setCounts(await seatCounts(l.map((x) => x.id))) })
+    sb.from('sn_trips').select(TRIP_SELECT).eq('status', 'published').gte('start_date', todayIST()).order('start_date').limit(8).then(async ({ data }) => { const l = (data ?? []) as Trip[]; setCounts(await seatCounts(l.map((x) => x.id))); setTrips(l) })
     sb.from('sn_places').select('*').not('photo_url', 'is', null).order('sort').then(({ data }) => setPlaces((data ?? []) as Place[]))
     sb.rpc('sn_upcoming_drops').then(({ data }) => setDrop(((data ?? []) as Drop[])[0] ?? null))
   }, [])

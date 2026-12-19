@@ -53,7 +53,7 @@ const en: Dict = {
   logout: 'Log out', need_adult: 'Sanchaari is for adults 18 and over.',
   // home
   stories: 'Stories', your_story: 'Your story', feed_empty: 'Follow a few travellers or post your first trip to fill your feed.',
-  drop_title: 'Friday drop', drop_sub: '{n} new {trips} go live {when}', drop_places: 'Including {places}',
+  drop_title: 'Friday drop', drop_sub: '{n} new {trips} going live {when}', drop_places: 'Including {places}',
   this_weekend: 'Leaving this weekend', from_city: 'From {city}', seats_left: '{n} seats left', women_left: '{n} women’s seats', full: 'Full',
   people_going: '{n} going', free_trip: 'Free · costs shared', per_head: 'per person', early_bird: 'Early bird',
   suggested_people: 'Travellers you might like',

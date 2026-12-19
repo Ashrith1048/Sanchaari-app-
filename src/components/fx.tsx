@@ -44,18 +44,19 @@ export function Tilt({ children, className = '', max = 8 }: { children: ReactNod
   const rx = useSpring(useTransform(y, [0, 1], [max, -max]), { stiffness: 200, damping: 20 })
   const ry = useSpring(useTransform(x, [0, 1], [-max, max]), { stiffness: 200, damping: 20 })
   const gx = useTransform(x, [0, 1], ['0%', '100%']), gy = useTransform(y, [0, 1], ['0%', '100%'])
-  const glare = useTransform([gx, gy], ([a, b]) => `radial-gradient(circle at ${a} ${b}, rgba(255,255,255,.18), transparent 55%)`)
+  const glare = useTransform([gx, gy], ([a, b]) => `radial-gradient(circle at ${a} ${b}, rgba(255,255,255,.16), transparent 55%)`)
+  const glareOn = useSpring(0, { stiffness: 200, damping: 30 })
   if (reduce) return <div className={className}>{children}</div>
   return (
     <motion.div
       className={`relative [transform-style:preserve-3d] ${className}`}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      onPointerMove={(e) => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); x.set((e.clientX - r.left) / r.width); y.set((e.clientY - r.top) / r.height) }}
-      onPointerLeave={() => { x.set(0.5); y.set(0.5) }}
+      onPointerMove={(e) => { if (e.pointerType !== 'mouse') return; const r = e.currentTarget.getBoundingClientRect(); x.set((e.clientX - r.left) / r.width); y.set((e.clientY - r.top) / r.height); glareOn.set(1) }}
+      onPointerLeave={() => { x.set(0.5); y.set(0.5); glareOn.set(0) }}
       whileTap={{ scale: 0.98 }}
     >
       {children}
-      <motion.div className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: glare }} />
+      <motion.div className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: glare, opacity: glareOn }} />
     </motion.div>
   )
 }

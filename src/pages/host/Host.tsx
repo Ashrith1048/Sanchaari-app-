@@ -91,7 +91,7 @@ function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: 
 function useMyTrips() {
   const { me } = useAuth()
   const [trips, setTrips] = useState<Trip[] | null>(null); const [counts, setCounts] = useState<Record<string, Counts>>({})
-  const load = async () => { if (!me) return; await sb.rpc('sn_expire_holds'); const { data } = await sb.from('sn_trips').select(TRIP_SELECT).eq('host_id', me.profile.id).order('start_date', { ascending: false }); const l = (data ?? []) as Trip[]; setTrips(l); setCounts(await seatCounts(l.map((x) => x.id))) }
+  const load = async () => { if (!me) return; await sb.rpc('sn_expire_holds'); const { data } = await sb.from('sn_trips').select(TRIP_SELECT).eq('host_id', me.profile.id).order('start_date', { ascending: false }); const l = (data ?? []) as Trip[]; setCounts(await seatCounts(l.map((x) => x.id))); setTrips(l) }
   useEffect(() => { load() }, [me?.profile.id]) // eslint-disable-line
   return { trips, counts, load }
 }

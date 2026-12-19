@@ -15,7 +15,7 @@ export default function Place() {
   const [posts, setPosts] = useState<Post[]>([]); const [stats, setStats] = useState<Record<string, PostStats>>({})
   useEffect(() => {
     sb.from('sn_places').select('*').eq('slug', slug!).maybeSingle().then(({ data }) => setP(data as P))
-    sb.from('sn_trips').select(TRIP_SELECT).eq('place_slug', slug!).eq('status', 'published').gte('start_date', todayIST()).order('start_date').then(async ({ data }) => { const l = (data ?? []) as Trip[]; setTrips(l); setCounts(await seatCounts(l.map((x) => x.id))) })
+    sb.from('sn_trips').select(TRIP_SELECT).eq('place_slug', slug!).eq('status', 'published').gte('start_date', todayIST()).order('start_date').then(async ({ data }) => { const l = (data ?? []) as Trip[]; setCounts(await seatCounts(l.map((x) => x.id))); setTrips(l) })
     sb.from('sn_posts').select(POST_SELECT).eq('place_slug', slug!).is('removed_at', null).order('created_at', { ascending: false }).limit(30).then(async ({ data }) => { const l = (data ?? []) as Post[]; setPosts(l); setStats(await loadPostStats(l.map((x) => x.id), me?.profile.id)) })
   }, [slug, me?.profile.id])
   if (!p) return <Spinner className="py-24" />

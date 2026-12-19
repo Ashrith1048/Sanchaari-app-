@@ -31,7 +31,7 @@ export default function Profile() {
       sb.from('sn_posts').select(POST_SELECT).eq('user_id', pr.id).is('removed_at', null).order('created_at', { ascending: false }).limit(60),
       sb.from('sn_trips').select(TRIP_SELECT).eq('host_id', pr.id).in('status', ['published']).gte('end_date', todayIST()).order('start_date'),
     ])
-    setPosts((ps.data ?? []) as Post[]); const tl = (ts.data ?? []) as Trip[]; setTrips(tl); setCounts(await seatCounts(tl.map((x) => x.id)))
+    setPosts((ps.data ?? []) as Post[]); const tl = (ts.data ?? []) as Trip[]; setCounts(await seatCounts(tl.map((x) => x.id))); setTrips(tl)
   }
   useEffect(() => { load() }, [handle, me?.profile.id]) // eslint-disable-line
 
