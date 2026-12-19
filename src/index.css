@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "DM Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
+  --color-teal-950: #052f33;
+  --color-teal-900: #08454a;
+  --color-teal-800: #0b5f66;
+  --color-teal-700: #0e7580;
+  --color-teal-600: #128d99;
+  --color-teal-500: #1ea6b0;
+  --color-teal-100: #d7efef;
+  --color-teal-50: #ecf7f6;
+  --color-marigold-600: #d98a12;
+  --color-marigold-500: #f2a93b;
+  --color-marigold-400: #f6bf63;
+  --color-marigold-100: #fdeed2;
+  --color-sand-50: #fbf7f0;
+  --color-sand-100: #f4eee3;
+  --color-sand-200: #e9e0d1;
+  --color-ink-900: #1c2423;
+  --color-ink-700: #3d4847;
+  --color-ink-500: #6b7574;
+  --color-night-950: #0c1213;
+  --color-night-900: #121a1b;
+  --color-night-800: #1a2526;
+  --color-night-700: #263435;
+}
+
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+html, body, #root { min-height: 100%; }
+body {
+  @apply bg-sand-50 text-ink-900 font-sans antialiased dark:bg-night-950 dark:text-sand-100;
+  -webkit-tap-highlight-color: transparent;
+}
+.font-display { font-family: var(--font-display); font-optical-sizing: auto; }
+@utility card { @apply bg-white dark:bg-night-900 rounded-2xl border border-sand-200 dark:border-night-700; }
+@utility muted { @apply text-ink-500 dark:text-sand-200/60; }
+@utility hairline { @apply border-sand-200 dark:border-night-700; }
+@utility field { @apply w-full rounded-xl border border-sand-200 bg-white px-3.5 py-2.5 text-[15px] outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-night-700 dark:bg-night-800 dark:focus:border-teal-500; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-ink-700 dark:text-sand-200/80; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition hairline; }
+@utility chip-on { @apply border-teal-800 bg-teal-800 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-night-950; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+.safe-b { padding-bottom: env(safe-area-inset-bottom); }
+.safe-t { padding-top: env(safe-area-inset-top); }
+@keyframes fadeup { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+.fadeup { animation: fadeup .35s ease both; }
+@keyframes sosfill { from { stroke-dashoffset: 283 } to { stroke-dashoffset: 0 } }
+.snap-x-mand { scroll-snap-type: x mandatory; }
+.snap-start { scroll-snap-align: start; }
+@media (prefers-reduced-motion: reduce) { .fadeup { animation: none } }
