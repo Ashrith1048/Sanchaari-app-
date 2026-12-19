@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { AccountCard } from '../../components/AccountCard'
 import { Link, useNavigate } from 'react-router-dom'
 import { Camera, ChevronRight, ShieldCheck } from 'lucide-react'
 import { sb, PROFILE_COLS, type Profile } from '../../lib/supabase'
@@ -63,6 +64,7 @@ export default function Settings() {
         </div>
         <div className="card flex items-center gap-3 p-4"><ShieldCheck className="size-6 text-teal-700" /><div className="flex-1"><div className="font-semibold">{t('digilocker')}</div><div className="muted text-sm">{t('digilocker_sub')}</div></div><span className="rounded-full bg-marigold-100 px-2.5 py-1 text-xs font-bold text-marigold-600">{t('coming_soon')}</span></div>
         {blocked.length > 0 && <div className={sec}><div className="font-semibold">{t('blocked_people')}</div>{blocked.map((b) => <div key={b.id} className="flex items-center gap-3"><Avatar url={b.avatar_url} name={b.name} size={32} /><span className="flex-1">{b.name}</span><Button size="sm" variant="outline" onClick={async () => { await sb.from('sn_blocks').delete().match({ blocker: p.id, blocked: b.id }); setBlocked(blocked.filter((x) => x.id !== b.id)); toast(t('unblocked_ok')) }}>{t('unblock')}</Button></div>)}</div>}
+        <AccountCard />
         <div className="card divide-y hairline">
           <Link to="/terms" className="flex items-center justify-between p-4">{t('legal')}<ChevronRight className="muted size-5" /></Link>
           <button onClick={async () => { await signOut(); nav('/') }} className="w-full p-4 text-left font-semibold text-red-600">{t('logout')}</button>
@@ -110,6 +112,7 @@ export function EditProfile({ after }: { after?: string }) {
           </div>)}
           {f.prompts.length < 3 && <button className="text-sm font-semibold text-teal-800 dark:text-teal-500" onClick={() => setF({ ...f, prompts: [...f.prompts, { q: opts[f.prompts.length] ?? opts[0], a: '' }] })}>+ {t('add')}</button>}
         </div>
+        {after?.startsWith('/host') && <AccountCard after="/host/login" />}
       </div>
     </div>
   )

@@ -46,7 +46,8 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const [adult, setAdult] = useState(false)
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
-  const [codeType, setCodeType] = useState<'email' | 'signup' | 'recovery'>('email')
+  const [codeType, setCodeType] = useState<'email' | 'signup'>('email')
+  const [loginWith, setLoginWith] = useState<'password' | 'code'>('password')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const [info, setInfo] = useState('')
@@ -89,6 +90,12 @@ export function AuthScreen({ portal }: { portal: Portal }) {
     try { await fn() } catch (e) { setErr(friendly((e as Error).message ?? '', t)) } finally { setBusy(false) }
   }
 
+  async function free() {
+    const { data } = await sb.rpc('sn_email_status', { p_email: email.trim() })
+    if (data && data !== 'none') { setErr(t('already_registered')); return false }
+    return true
+  }
+
   async function registered() {
     const { data } = await sb.rpc('sn_email_status', { p_email: email.trim() })
     if (data === 'none') { setNotReg(true); return false }
@@ -114,34 +121,33 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const onSignup = (e: FormEvent) => { e.preventDefault(); run(async () => {
     if (!adult) { setErr(t('need_adult')); return }
     if (password.length < 8) { setErr(t('pw_hint')); return }
+    if (!(await free())) return
     const { data, error } = await sb.auth.signUp({ email: email.trim(), password, options: {
-      emailRedirectTo: location.origin + home[portal],
       data: { sn_account: portal, name: name.trim(), home_city: city.trim(), gender: portal === 'traveller' ? gender : 'unsaid', adult: 'yes', lang: localStorage.getItem('sn-lang') ?? 'en' },
     } })
     if (error) throw error
     if (data.session) { await after(); return }
-    setCodeType('signup'); setCodeSent(true); setMode('code'); setInfo(t('check_email'))
+    setCodeType('signup'); setCode(''); setCodeSent(true); setMode('code'); setInfo(t('code_sent', { email: email.trim() }))
   }) }
 
   const sendCode = (e?: FormEvent) => { e?.preventDefault(); run(async () => {
-    if (!(await registered())) return
-    if (mode === 'reset') {
-      const { error } = await sb.auth.resetPasswordForEmail(email.trim(), { redirectTo: location.origin + home[portal] })
+    if (codeType === 'signup' && codeSent) {
+      const { error } = await sb.auth.resend({ type: 'signup', email: email.trim() })
       if (error) throw error
-      setCodeType('recovery')
-    } else {
-      const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false, emailRedirectTo: location.origin + home[portal] } })
-      if (error) throw error
-      setCodeType('email')
+      setInfo(t('code_sent', { email: email.trim() })); return
     }
-    setCodeSent(true); setInfo(t('code_sent', { email: email.trim() }))
+    if (!(await registered())) return
+    // a 6-digit code only, never a link: the same code signs in and lets you set a new password
+    const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } })
+    if (error) throw error
+    setCodeType('email'); setCode(''); setCodeSent(true); setInfo(t('code_sent', { email: email.trim() }))
   }) }
 
   const verify = (e: FormEvent) => { e.preventDefault(); run(async () => {
+    if (mode === 'reset' && password.length < 8) { setErr(t('pw_hint')); return }
     const { error } = await sb.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: codeType })
     if (error) throw error
-    if (codeType === 'recovery') {
-      if (password.length < 8) { setErr(t('pw_hint')); return }
+    if (mode === 'reset') {
       const { error: e2 } = await sb.auth.updateUser({ password })
       if (e2) throw e2
     }
@@ -207,15 +213,28 @@ export function AuthScreen({ portal }: { portal: Portal }) {
         {info && <p className="mt-5 rounded-xl bg-teal-50 px-3.5 py-2.5 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-100">{info}</p>}
 
         {mode === 'login' && (
-          <form onSubmit={onLogin} className="mt-5 space-y-4">
-            <Field label={t('email')}><input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-            <Field label={t('password')}><input className="field" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
-            <Button className="w-full" busy={busy}>{t('login_btn')}</Button>
-            <div className="flex justify-between text-sm">
-              <button type="button" className="font-medium text-teal-800 dark:text-teal-500" onClick={() => { setMode('code'); setCodeSent(false); setErr('') }}>{t('email_code')}</button>
-              <button type="button" className="muted" onClick={() => { setMode('reset'); setCodeSent(false); setErr('') }}>{t('forgot')}</button>
-            </div>
-          </form>
+          <div className="mt-5 space-y-4">
+            <Seg value={loginWith} onChange={(v) => { setLoginWith(v); setCodeSent(false); setCode(''); setErr(''); setInfo('') }} options={[{ v: 'password', l: t('with_password') }, { v: 'code', l: t('with_code') }]} />
+            {loginWith === 'password' ? (
+              <form onSubmit={onLogin} className="space-y-4">
+                <Field label={t('email')}><input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+                <Field label={t('password')}><input className="field" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+                <Button className="w-full" busy={busy}>{t('login_btn')}</Button>
+              </form>
+            ) : !codeSent ? (
+              <form onSubmit={sendCode} className="space-y-4">
+                <Field label={t('email')}><input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
+                <Button className="w-full" busy={busy}>{t('send_code')}</Button>
+              </form>
+            ) : (
+              <form onSubmit={verify} className="space-y-4">
+                <Field label={t('enter_code')}><input className="field text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></Field>
+                <Button className="w-full" busy={busy}>{t('login_btn')}</Button>
+                <div className="flex justify-between text-sm"><button type="button" className="muted" onClick={() => sendCode()}>{t('resend_code')}</button><button type="button" className="muted" onClick={() => { setCodeSent(false); setCode('') }}>{t('change_email')}</button></div>
+              </form>
+            )}
+            <div className="text-right text-sm"><button type="button" className="font-medium text-teal-800 dark:text-teal-500" onClick={() => { setMode('reset'); setCodeSent(false); setCode(''); setPassword(''); setErr(''); setInfo('') }}>{t('forgot')}</button></div>
+          </div>
         )}
 
         {mode === 'signup' && (
@@ -240,6 +259,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
         {(mode === 'code' || mode === 'reset') && (
           <div className="mt-6">
             {mode === 'reset' && <><h2 className="text-lg font-semibold">{t('reset_title')}</h2><p className="muted mb-4 text-sm">{t('reset_sub')}</p></>}
+            {mode === 'code' && codeType === 'signup' && <><h2 className="text-lg font-semibold">{t('confirm_email_title')}</h2><p className="muted mb-4 text-sm">{t('confirm_email_sub', { email: email.trim() })}</p></>}
             {!codeSent ? (
               <form onSubmit={sendCode} className="space-y-4">
                 <Field label={t('email')}><input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
@@ -247,13 +267,13 @@ export function AuthScreen({ portal }: { portal: Portal }) {
               </form>
             ) : (
               <form onSubmit={verify} className="space-y-4">
-                <Field label={t('enter_code')}><input className="field tracking-[.3em]" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\s/g, ''))} /></Field>
+                <Field label={t('enter_code')}><input className="field text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></Field>
                 {mode === 'reset' && <Field label={t('new_password')} hint={t('pw_hint')}><input className="field" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>}
                 <Button className="w-full" busy={busy}>{mode === 'reset' ? t('set_password') : t('verify')}</Button>
-                <button type="button" className="muted text-sm" onClick={() => sendCode()}>{t('send_code')}</button>
+                <button type="button" className="muted text-sm" onClick={() => sendCode()}>{t('resend_code')}</button>
               </form>
             )}
-            <button type="button" className="mt-4 text-sm font-medium text-teal-800 dark:text-teal-500" onClick={() => { setMode('login'); setErr(''); setInfo('') }}>{t('use_password')}</button>
+            <button type="button" className="mt-4 text-sm font-medium text-teal-800 dark:text-teal-500" onClick={() => { setMode('login'); setCodeSent(false); setCodeType('email'); setErr(''); setInfo('') }}>{t('back_to_login')}</button>
           </div>
         )}
 
