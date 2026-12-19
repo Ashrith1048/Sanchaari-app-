@@ -82,6 +82,7 @@ export const en2: Record<string, string> = {
   del_has_payments: 'You have a paid booking or payout on record. Please write to us to close your account.',
   del_has_trips: 'You are hosting an upcoming trip with travellers booked. Cancel it first, then delete your account.',
   del_admin: 'The admin account cannot be deleted from the app.',
+  del_demo: 'The shared demo account cannot be deleted.', acc_demo: 'This is a shared demo account, so password and deletion are switched off.',
 }
 export const hi2: Record<string, string> = {
   land_h1: 'अकेले घूमें, पर अकेले नहीं।',
@@ -142,4 +143,5 @@ export const hi2: Record<string, string> = {
   del_has_payments: 'आपके नाम पर भुगतान दर्ज है। अकाउंट बंद करने के लिए हमें लिखें।',
   del_has_trips: 'आप एक आने वाली ट्रिप होस्ट कर रहे हैं जिसमें लोग बुक हैं। पहले उसे रद्द करें।',
   del_admin: 'एडमिन अकाउंट ऐप से नहीं हटाया जा सकता।',
+  del_demo: 'साझा डेमो अकाउंट नहीं हटाया जा सकता।', acc_demo: 'यह साझा डेमो अकाउंट है, इसलिए पासवर्ड और हटाना बंद है।',
 }

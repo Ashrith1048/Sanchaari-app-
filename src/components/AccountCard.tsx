@@ -7,8 +7,9 @@ import { Button, Field, useToast } from './ui'
 
 // Account management: email shown, password change by emailed code, and permanent deletion.
 export function AccountCard({ after = '/' }: { after?: string }) {
-  const { t } = useT(); const { session, signOut } = useAuth(); const toast = useToast(); const nav = useNavigate()
+  const { t } = useT(); const { session, me, signOut } = useAuth(); const toast = useToast(); const nav = useNavigate()
   const email = session?.user?.email ?? ''
+  const demo = !!me?.profile.is_sample
   const [pw, setPw] = useState<'idle' | 'sent'>('idle'); const [code, setCode] = useState(''); const [np, setNp] = useState('')
   const [del, setDel] = useState(false); const [word, setWord] = useState('')
   const [busy, setBusy] = useState(false); const [err, setErr] = useState('')
@@ -37,7 +38,7 @@ export function AccountCard({ after = '/' }: { after?: string }) {
     if (error) {
       setBusy(false)
       const m = error.message
-      setErr(m.includes('has_payments') ? t('del_has_payments') : m.includes('has_upcoming_trips') ? t('del_has_trips') : m.includes('admin_account') ? t('del_admin') : t('something_wrong'))
+      setErr(m.includes('has_payments') ? t('del_has_payments') : m.includes('has_upcoming_trips') ? t('del_has_trips') : m.includes('admin_account') ? t('del_admin') : m.includes('demo_account') ? t('del_demo') : t('something_wrong'))
       return
     }
     await signOut().catch(() => {})
@@ -48,7 +49,9 @@ export function AccountCard({ after = '/' }: { after?: string }) {
     <div className="card space-y-4 p-4">
       <div className="font-semibold">{t('account')}</div>
       <div className="flex items-center justify-between text-sm"><span className="muted">{t('acc_email')}</span><span className="font-medium">{email}</span></div>
+      {demo && <p className="muted text-sm">{t('acc_demo')}</p>}
       {err && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{err}</p>}
+      {!demo && <>
       <div className="space-y-3 border-t border-black/5 pt-3 dark:border-white/10">
         <div className="font-medium">{t('change_pw')}</div>
         <p className="muted text-sm">{t('change_pw_sub')}</p>
@@ -73,6 +76,7 @@ export function AccountCard({ after = '/' }: { after?: string }) {
           </div>
         )}
       </div>
+      </>}
     </div>
   )
 }
