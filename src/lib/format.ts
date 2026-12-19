@@ -77,3 +77,10 @@ export function initials(name: string) {
   const p = name.trim().split(/\s+/)
   return ((p[0]?.[0] ?? '') + (p[1]?.[0] ?? '')).toUpperCase() || '·'
 }
+
+/** Credit line for a Pexels photo. Some photographers' names were not recorded, so those read 'Photo via Pexels'. */
+export function photoCredit(name: string | null | undefined, hi = false) {
+  const known = name && name.trim() && name !== 'Pexels photographer'
+  if (hi) return known ? `फ़ोटो: ${name} · Pexels` : 'फ़ोटो: Pexels'
+  return known ? `Photo: ${name} · Pexels` : 'Photo via Pexels'
+}

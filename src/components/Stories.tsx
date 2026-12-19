@@ -4,7 +4,7 @@ import { Plus, X, MapPin } from 'lucide-react'
 import { sb, PROFILE_COLS, type Profile } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
-import { ago, img } from '../lib/format'
+import { ago, img, photoCredit } from '../lib/format'
 import { Avatar } from './ui'
 
 type Story = { id: string; user_id: string; media_url: string; media_type: string; place_slug: string | null; credit: string | null; created_at: string; author: Profile; place: { name: string; name_hi: string } | null }
@@ -68,7 +68,7 @@ function StoryViewer({ groups, start, onClose, lang }: { groups: Group[]; start:
           </div>
         </div>
         {s.place_slug && <Link to={`/app/place/${s.place_slug}`} onClick={onClose} className="absolute bottom-16 left-4 flex items-center gap-1 rounded-full bg-white/90 px-3 py-1.5 text-sm font-semibold text-ink-900"><MapPin className="size-4" />{(lang === 'hi' && s.place?.name_hi) || s.place?.name || s.place_slug}</Link>}
-        {s.credit && <span className="absolute bottom-6 left-4 text-[11px] text-white/80">Photo: {s.credit} · Pexels</span>}
+        {s.credit && <span className="absolute bottom-6 left-4 text-[11px] text-white/80">{photoCredit(s.credit, lang === 'hi')}</span>}
         <button className="absolute inset-y-16 left-0 w-1/3" onClick={prev} aria-label="Previous" />
         <button className="absolute inset-y-16 right-0 w-1/3" onClick={next} aria-label="Next" />
       </div>

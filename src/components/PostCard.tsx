@@ -4,7 +4,7 @@ import { Bookmark, Heart, MapPin, MessageCircle, MoreHorizontal, Send, Trash2, F
 import { sb, type Post, PROFILE_COLS, type Profile } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
-import { ago, img } from '../lib/format'
+import { ago, img, photoCredit } from '../lib/format'
 import { Avatar, Button, NameLine, Sheet, useToast } from './ui'
 import { ReportSheet } from './ReportSheet'
 import { useGuestGate } from './AppShell'
@@ -44,7 +44,7 @@ function Carousel({ post }: { post: Post }) {
             {x.type === 'video'
               ? <video src={x.url} className="size-full object-cover" controls playsInline preload="metadata" />
               : <img src={img(x.url, 1080)} alt={x.alt ?? ''} loading="lazy" className="size-full object-cover" />}
-            {x.credit && <a href={x.link} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 left-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white">Photo: {x.credit} · Pexels</a>}
+            {x.credit && <a href={x.link} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 left-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] text-white">{photoCredit(x.credit)}</a>}
           </div>
         ))}
       </div>

@@ -4,7 +4,7 @@ import { ArrowLeft, CalendarDays, Check, Clock, Flag, MapPin, Share2, Star, User
 import { sb, TRIP_SELECT, seatCounts, type Booking, type Counts, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
-import { fmtDate, fmtDateTime, fmtRange, img, inr, left, nights, todayIST } from '../../lib/format'
+import { photoCredit, fmtDate, fmtDateTime, fmtRange, img, inr, left, nights, todayIST } from '../../lib/format'
 import { Avatar, Button, NameLine, Sheet, Spinner, useToast, Verified } from '../../components/ui'
 import { seatsLeft, priceNow } from '../../components/cards'
 import { ReportSheet } from '../../components/ReportSheet'
@@ -131,7 +131,7 @@ export default function TripDetail() {
             {me && !isHost && <button onClick={() => setRep(true)} className="grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur" aria-label={t('report_trip')}><Flag className="size-5" /></button>}
           </div>
         </div>
-        {trip.cover_credit && <a href={trip.cover_link ?? undefined} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 right-3 text-[11px] text-white/85">{t('photo_by', { name: trip.cover_credit })} · Pexels</a>}
+        {trip.cover_credit && <a href={trip.cover_link ?? undefined} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 right-3 text-[11px] text-white/85">{photoCredit(trip.cover_credit, lang === 'hi')}</a>}
       </div>
 
       <div className="px-4 pt-5">

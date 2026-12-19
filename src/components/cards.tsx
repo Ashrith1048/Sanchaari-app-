@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CalendarDays, MapPin, Users, Sparkles } from 'lucide-react'
 import type { Counts, Trip } from '../lib/supabase'
-import { fmtRange, img, inr } from '../lib/format'
+import { fmtRange, img, inr, photoCredit } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { Avatar, SampleTag } from './ui'
 
@@ -29,7 +29,7 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
           {trip.is_sample && <SampleTag />}
           {eb && <span className="rounded-md bg-marigold-500 px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink-900">{t('early_bird')}</span>}
         </div>
-        {trip.cover_credit && <span className="absolute bottom-1.5 right-2 text-[10px] text-white/85 drop-shadow">{t('photo_by', { name: trip.cover_credit })}</span>}
+        {trip.cover_credit && <span className="absolute bottom-1.5 right-2 text-[10px] text-white/85 drop-shadow">{photoCredit(trip.cover_credit, lang === 'hi')}</span>}
       </div>
       <div className="p-3.5">
         <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-teal-800 dark:text-teal-500"><MapPin className="size-3.5" />{(lang === 'hi' && trip.place?.name_hi) || trip.place?.name || trip.start_city}</div>

@@ -3,15 +3,15 @@ import { Link } from 'react-router-dom'
 import { ShieldCheck, Users, CalendarDays, Sparkles, ArrowRight } from 'lucide-react'
 import { sb, TRIP_SELECT, seatCounts, type Counts, type Trip } from '../lib/supabase'
 import { useT } from '../lib/i18n'
-import { img, todayIST } from '../lib/format'
+import { img, photoCredit, todayIST } from '../lib/format'
 import { Logo } from '../components/Logo'
 import { LangSwitch } from '../components/LangSwitch'
 import { TripCard } from '../components/cards'
 
-const HERO = { url: 'https://images.pexels.com/photos/30121290/pexels-photo-30121290.jpeg', credit: 'Pexels photographer', link: 'https://www.pexels.com/photo/scenic-tea-plantation-hills-in-munnar-30121290/', place: 'Munnar' }
+const HERO = { url: 'https://images.pexels.com/photos/30121290/pexels-photo-30121290.jpeg', credit: '', link: 'https://www.pexels.com/photo/scenic-tea-plantation-hills-in-munnar-30121290/', place: 'Munnar' }
 
 export default function Landing() {
-  const { t } = useT()
+  const { t, lang } = useT()
   const [trips, setTrips] = useState<Trip[]>([]); const [counts, setCounts] = useState<Record<string, Counts>>({})
   useEffect(() => { sb.from('sn_trips').select(TRIP_SELECT).eq('status', 'published').gte('start_date', todayIST()).order('start_date').limit(6).then(async ({ data }) => { const l = (data ?? []) as Trip[]; setTrips(l); setCounts(await seatCounts(l.map((x) => x.id))) }) }, [])
   const feats = [
@@ -38,7 +38,7 @@ export default function Landing() {
           </div>
           <p className="mt-6 text-sm text-white/75">{t('land_cities')}</p>
         </div>
-        <a href={HERO.link} target="_blank" rel="noopener noreferrer" className="absolute bottom-3 right-4 z-10 text-[11px] text-white/70">{HERO.place} · {t('land_photo')}: {HERO.credit} · Pexels</a>
+        <a href={HERO.link} target="_blank" rel="noopener noreferrer" className="absolute bottom-3 right-4 z-10 text-[11px] text-white/70">{HERO.place} · {photoCredit(HERO.credit, lang === 'hi')}</a>
       </section>
 
       <section className="mx-auto grid max-w-6xl gap-6 px-5 py-16 md:grid-cols-3">
@@ -53,7 +53,7 @@ export default function Landing() {
 
       <section className="bg-teal-900 py-16 text-white">
         <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 px-5 md:flex-row md:items-center md:justify-between">
-          <div><Sparkles className="size-7 text-marigold-400" /><h2 className="mt-3 font-display text-3xl font-semibold">{t('land_host')}</h2><p className="mt-2 max-w-xl text-white/80">{t('land_p2')}</p></div>
+          <div><Sparkles className="size-7 text-marigold-400" /><h2 className="mt-3 font-display text-3xl font-semibold">{t('land_host')}</h2><p className="mt-2 max-w-xl text-white/80">{t('land_host_p')}</p></div>
           <Link to="/host/login" className="inline-flex h-12 items-center rounded-xl bg-marigold-500 px-6 font-bold text-ink-900">{t('auth_title_host')}</Link>
         </div>
       </section>

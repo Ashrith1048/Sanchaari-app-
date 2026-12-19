@@ -79,7 +79,7 @@ export default function Home() {
       {drop && (
         <div className="mx-4 mb-4 overflow-hidden rounded-2xl bg-gradient-to-br from-teal-900 to-teal-700 p-4 text-white">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-marigold-400"><Clock className="size-4" />{t('drop_title')}</div>
-          <p className="mt-1 font-display text-xl">{t('drop_sub', { n: drop.trips, when: fmtDateTime(drop.drop_at, lang) })}</p>
+          <p className="mt-1 font-display text-xl">{t('drop_sub', { n: drop.trips, trips: drop.trips === 1 ? 'trip' : 'trips', when: fmtDateTime(drop.drop_at, lang) })}</p>
           <p className="mt-0.5 text-sm text-white/80">{t('drop_places', { places: drop.places.join(', ') })} · {t('early_access')}</p>
         </div>
       )}

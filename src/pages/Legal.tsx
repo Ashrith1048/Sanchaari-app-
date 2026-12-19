@@ -1,3 +1,4 @@
+import { photoCredit } from '../lib/format'
 import { useEffect, useState } from 'react'
 import { sb } from '../lib/supabase'
 import { TopBar } from '../components/ui'
@@ -24,6 +25,6 @@ export function Credits() {
   const [rows, setRows] = useState<{ name: string; photo_credit: string; photo_link: string }[]>([])
   useEffect(() => { sb.from('sn_places').select('name,photo_credit,photo_link').not('photo_url', 'is', null).order('sort').then(({ data }) => setRows((data ?? []) as typeof rows)) }, [])
   return <div className="mx-auto max-w-2xl pb-16"><TopBar title="Photo credits" />
-    <div className="p-5"><p className="muted text-sm">Photos of places come from Pexels and are used under the Pexels licence. We credit each photographer.</p>
-      <ul className="mt-4 divide-y hairline">{rows.map((r) => <li key={r.name} className="flex justify-between py-2.5 text-[15px]"><span>{r.name}</span><a className="text-teal-800 underline" href={r.photo_link} target="_blank" rel="noopener noreferrer">{r.photo_credit} · Pexels</a></li>)}</ul></div></div>
+    <div className="p-5"><p className="muted text-sm">Photos of places come from Pexels and are used under the Pexels licence. We link every photo to its page on Pexels and name the photographer where we have it.</p>
+      <ul className="mt-4 divide-y hairline">{rows.map((r) => <li key={r.name} className="flex justify-between py-2.5 text-[15px]"><span>{r.name}</span><a className="text-teal-800 underline" href={r.photo_link} target="_blank" rel="noopener noreferrer">{photoCredit(r.photo_credit).replace(/^Photo(: | via )/, '')}</a></li>)}</ul></div></div>
 }
