@@ -13,6 +13,7 @@ import TripDetail from './pages/app/TripDetail'
 const Place = lazy(() => import('./pages/app/Place'))
 const PostView = lazy(() => import('./pages/app/Place').then((m) => ({ default: m.PostView })))
 const Checkout = lazy(() => import('./pages/app/Checkout'))
+const Passport = lazy(() => import('./pages/app/Passport'))
 const Room = lazy(() => import('./pages/app/Room'))
 const Create = lazy(() => import('./pages/app/Create'))
 const Trips = lazy(() => import('./pages/app/Trips'))
@@ -58,6 +59,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/app/login" element={<AuthScreen portal="traveller" />} />
+          <Route path="/app/passport" element={<Passport />} />
           <Route path="/app" element={<AppShell />}>
             <Route index element={<Home />} />
             <Route path="explore" element={<Explore />} />

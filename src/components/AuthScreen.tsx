@@ -1,5 +1,8 @@
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { motion } from 'motion/react'
+import { img } from '../lib/format'
+import { WordReveal } from './fx'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { sb } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
@@ -10,6 +13,12 @@ import { LangSwitch } from './LangSwitch'
 export type Portal = 'traveller' | 'host' | 'admin'
 type Mode = 'login' | 'signup' | 'code' | 'reset'
 const home: Record<Portal, string> = { traveller: '/app', host: '/host', admin: '/admin' }
+// Real, credited Pexels photos (see /credits).
+const BG: Record<Portal, string | null> = {
+  traveller: 'https://images.pexels.com/photos/30121290/pexels-photo-30121290.jpeg',
+  host: 'https://images.pexels.com/photos/28656073/pexels-photo-28656073.jpeg',
+  admin: null,
+}
 
 function friendly(msg: string, t: (k: string) => string) {
   const m = msg.toLowerCase()
@@ -26,7 +35,8 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const { t } = useT()
   const nav = useNavigate()
   const { refresh, session, me } = useAuth()
-  const [mode, setMode] = useState<Mode>('login')
+  const [qs] = useSearchParams()
+  const [mode, setMode] = useState<Mode>(qs.get('signup') === '1' && portal !== 'admin' ? 'signup' : 'login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
@@ -41,6 +51,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const [info, setInfo] = useState('')
   const [wrong, setWrong] = useState<'' | 'host' | 'traveller' | 'admin'>('')
   const [demo, setDemo] = useState(false)
+  const target = useRef<string | null>(null)
 
   useEffect(() => {
     if (portal === 'admin') return
@@ -50,7 +61,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   // already signed in with the right kind of account: go straight in
   useEffect(() => {
     if (!session || !me) return
-    if (check(me.profile.account_type, me.is_admin)) nav(home[portal], { replace: true })
+    if (check(me.profile.account_type, me.is_admin)) nav(target.current ?? home[portal], { replace: true })
   }, [session, me]) // eslint-disable-line
 
   function check(type: string, isAdmin: boolean) {
@@ -67,7 +78,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
       return
     }
     if (portal === 'host' && !m.host) nav('/host/apply', { replace: true })
-    else nav(home[portal], { replace: true })
+    else nav(target.current ?? home[portal], { replace: true })
   }
 
   async function run(fn: () => Promise<void>) {
@@ -120,6 +131,8 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const tryDemo = (role: 'traveller' | 'host') => run(async () => {
     const { data, error } = await sb.functions.invoke('sn-demo-login', { body: { role } })
     if (error || !data?.token_hash) throw new Error(t('something_wrong'))
+    // the demo traveller sees the passport onboarding first, in preview mode so the shared account is not changed
+    if (role === 'traveller') target.current = '/app/passport?preview=1'
     const { error: e2 } = await sb.auth.verifyOtp({ token_hash: data.token_hash, type: 'email' })
     if (e2) throw e2
     await after()
@@ -129,11 +142,20 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const canSignup = portal !== 'admin'
 
   return (
-    <div className="flex min-h-dvh flex-col bg-sand-50 dark:bg-night-950">
-      <div className="flex items-center justify-between p-4"><Link to="/"><Logo /></Link><LangSwitch /></div>
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-5 pb-12">
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{title}</h1>
-        <p className="muted mt-1.5">{t(`auth_sub_${portal}`)}</p>
+    <div className="flex min-h-dvh flex-col bg-night-950 lg:flex-row">
+      <div className="relative h-[36dvh] min-h-[260px] shrink-0 overflow-hidden text-white lg:h-auto lg:min-h-dvh lg:flex-1">
+        {BG[portal] ? <motion.img initial={{ scale: 1.15 }} animate={{ scale: 1 }} transition={{ duration: 2.4, ease: [0.16, 1, 0.3, 1] }} src={img(BG[portal]!, 1400)} alt="" className="absolute inset-0 size-full object-cover" />
+          : <div className="absolute inset-0 bg-[radial-gradient(80%_60%_at_30%_20%,#0d7680_0%,#04272a_55%,#050a0a_100%)]" />}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/20 to-night-950 lg:bg-gradient-to-r lg:from-black/30 lg:via-black/20 lg:to-black/60" />
+        <div className="safe-t relative flex items-center justify-between p-4"><Link to="/"><Logo light /></Link><LangSwitch className="border-white/30 text-white" /></div>
+        <div className="absolute inset-x-0 bottom-10 px-6 lg:bottom-16 lg:px-12">
+          <h1 className="max-w-lg font-display text-[44px] leading-[1] lg:text-[72px]"><WordReveal text={title} /></h1>
+          <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5, duration: 0.8 }} className="mt-3 max-w-md text-[15px] text-white/75">{t(`auth_sub_${portal}`)}</motion.p>
+        </div>
+      </div>
+      <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+        className="relative z-10 -mt-6 flex flex-1 flex-col rounded-t-[32px] bg-sand-50 dark:bg-night-950 lg:mt-0 lg:max-w-[520px] lg:rounded-none lg:justify-center">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col px-6 pb-12 pt-7 lg:flex-none">
 
         {canSignup && (mode === 'login' || mode === 'signup') && (
           <div className="mt-6"><Seg value={mode} onChange={(v) => { setMode(v); setErr(''); setInfo('') }} options={[{ v: 'login', l: t('tab_login') }, { v: 'signup', l: t('tab_signup') }]} /></div>
@@ -202,14 +224,15 @@ export function AuthScreen({ portal }: { portal: Portal }) {
         )}
 
         {demo && portal !== 'admin' && (mode === 'login' || mode === 'signup') && (
-          <div className="mt-8 rounded-2xl border border-dashed hairline p-4">
-            <Button variant="outline" className="w-full" busy={busy} onClick={() => tryDemo(portal === 'host' ? 'host' : 'traveller')}>{portal === 'host' ? t('demo_host') : t('demo_traveller')}</Button>
+          <div className="mt-8 rounded-3xl border border-dashed border-marigold-500/40 bg-marigold-500/[.06] p-4">
+            <Button variant="accent" className="w-full" busy={busy} onClick={() => tryDemo(portal === 'host' ? 'host' : 'traveller')}>{portal === 'host' ? t('demo_host') : t('demo_traveller')}</Button>
             <p className="muted mt-2 text-center text-xs">{t('demo_note')}</p>
           </div>
         )}
         {portal === 'traveller' && <Link to="/app" className="mt-6 text-center text-sm font-medium text-teal-800 dark:text-teal-500">{t('land_look')}</Link>}
         {portal === 'traveller' && <Link to="/host/login" className="muted mt-3 text-center text-sm">{t('land_host')}</Link>}
       </div>
+      </motion.div>
     </div>
   )
 }

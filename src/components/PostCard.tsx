@@ -4,6 +4,8 @@ import { Bookmark, Heart, MapPin, MessageCircle, MoreHorizontal, Send, Trash2, F
 import { sb, type Post, PROFILE_COLS, type Profile } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
+import { AnimatePresence, motion } from 'motion/react'
+import { EASE } from './fx'
 import { ago, img, photoCredit } from '../lib/format'
 import { Avatar, Button, NameLine, Sheet, useToast } from './ui'
 import { ReportSheet } from './ReportSheet'
@@ -132,7 +134,7 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
   }
 
   return (
-    <article className="border-b hairline pb-3 sm:card sm:mb-5 sm:overflow-hidden sm:pb-3">
+    <article className="card mx-3 mb-4 overflow-hidden pb-3 shadow-[0_20px_40px_-30px_rgba(0,0,0,.5)] sm:mx-0 sm:mb-5">
       <header className="flex items-center gap-3 px-4 py-3">
         {a && <Link to={`/app/u/${a.handle}`}><Avatar url={a.avatar_url} name={a.name} size={38} /></Link>}
         <div className="min-w-0 flex-1">
@@ -144,10 +146,10 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
       </header>
       <div className="relative" onDoubleClick={dbl}>
         <Carousel post={post} />
-        {burst && <Heart className="pointer-events-none absolute inset-0 m-auto size-24 fill-white text-white opacity-90 drop-shadow-lg fadeup" />}
+        <AnimatePresence>{burst && <motion.span initial={{ scale: 0.2, opacity: 0, rotate: -15 }} animate={{ scale: [0.2, 1.25, 1], opacity: 1, rotate: 0 }} exit={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="pointer-events-none absolute inset-0 m-auto grid size-28 place-items-center"><Heart className="size-24 fill-white text-white drop-shadow-xl" /></motion.span>}</AnimatePresence>
       </div>
       <div className="flex items-center gap-1 px-2 pt-2">
-        <button onClick={like} className="grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><Heart className={`size-6 transition ${s.liked ? 'scale-110 fill-red-500 text-red-500' : ''}`} /></button>
+        <motion.button whileTap={{ scale: 0.75 }} onClick={like} className="grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><motion.span key={String(s.liked)} initial={s.liked ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }}><Heart className={`size-6 ${s.liked ? 'fill-red-500 text-red-500' : ''}`} /></motion.span></motion.button>
         <button onClick={() => setCm(true)} className="grid size-10 place-items-center rounded-full" aria-label={t('comment')}><MessageCircle className="size-6" /></button>
         <button onClick={() => share(`${location.origin}/app/p/${post.id}`, post.caption.slice(0, 60) || 'Sanchaari', toast, t)} className="grid size-10 place-items-center rounded-full" aria-label={t('share')}><Send className="size-6" /></button>
         <button onClick={save} className="ml-auto grid size-10 place-items-center rounded-full" aria-label={t('save_post')} aria-pressed={s.saved}><Bookmark className={`size-6 ${s.saved ? 'fill-current' : ''}`} /></button>

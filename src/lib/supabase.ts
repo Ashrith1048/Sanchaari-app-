@@ -14,7 +14,7 @@ export type Profile = {
   id: string; account_type: 'traveller' | 'host' | 'admin'; handle: string; name: string; avatar_url: string | null
   home_city: string; visibility: 'everyone' | 'women_followers'; verified_at: string | null; is_sample: boolean; created_at: string
 }
-export type FullProfile = Profile & { bio: string; travel_styles: string[]; prompts: { q: string; a: string }[]; snoozed_until: string | null; free_weekends: string[]; lang: 'en' | 'hi'; suspended: boolean }
+export type FullProfile = Profile & { bio: string; travel_styles: string[]; prompts: { q: string; a: string }[]; snoozed_until: string | null; free_weekends: string[]; lang: 'en' | 'hi'; suspended: boolean; onboarded_at: string | null }
 export type Me = {
   profile: FullProfile
   private: { gender: string; emergency_name: string; emergency_phone: string; adult: boolean }

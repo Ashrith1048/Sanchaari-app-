@@ -5,7 +5,9 @@ import { sb, TRIP_SELECT, seatCounts, type Booking, type Counts, type Trip } fro
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
 import { photoCredit, fmtDate, fmtDateTime, fmtRange, img, inr, left, nights, todayIST } from '../../lib/format'
-import { Avatar, Button, NameLine, Sheet, Spinner, useToast, Verified } from '../../components/ui'
+import { Avatar, Button, NameLine, SampleTag, Sheet, Spinner, useToast, Verified } from '../../components/ui'
+import { motion, useScroll, useTransform } from 'motion/react'
+import { EASE, SeatMeter, WordReveal } from '../../components/fx'
 import { seatsLeft, priceNow } from '../../components/cards'
 import { ReportSheet } from '../../components/ReportSheet'
 import { share } from '../../components/PostCard'
@@ -26,6 +28,7 @@ export function List({ title, items, icon }: { title: string; items: string[]; i
 export default function TripDetail() {
   const { id } = useParams(); const nav = useNavigate()
   const { t, lang } = useT(); const { me } = useAuth(); const toast = useToast()
+  const { scrollY } = useScroll(); const heroY = useTransform(scrollY, [0, 600], [0, 140])
   const [trip, setTrip] = useState<Trip | null | undefined>(undefined)
   const [counts, setCounts] = useState<Counts | undefined>()
   const [days, setDays] = useState<{ day_no: number; title: string; details: string }[]>([])
@@ -117,26 +120,36 @@ export default function TripDetail() {
   else if (booking?.status === 'declined') cta = <p className="muted text-sm">{t('req_declined')}</p>
   else if (notOpen) cta = <p className="text-sm font-medium"><Clock className="mr-1 inline size-4" />{t('not_open', { when: fmtDateTime(trip.drop_at!, lang) })}</p>
   else if (s.total === 0) cta = <p className="font-semibold text-red-600">{t('full')}</p>
-  else cta = <Button className="flex-1" onClick={() => setAsk(true)}>{t('ask_seat')}</Button>
+  else cta = <Button variant="accent" className="flex-1" onClick={() => setAsk(true)}>{t('ask_seat')}</Button>
 
   return (
     <div className="mx-auto max-w-3xl pb-28">
-      <div className="relative aspect-[4/3] max-h-[460px] w-full overflow-hidden bg-teal-100 sm:rounded-b-3xl">
-        {cover && <img src={img(cover, 1400)} alt="" className="size-full object-cover" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30" />
+      <div className="relative h-[68svh] max-h-[620px] min-h-[420px] w-full overflow-hidden bg-night-800 text-white sm:rounded-b-[36px]">
+        {cover && <motion.img initial={{ scale: 1.18 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: EASE }} style={{ y: heroY }} src={img(cover, 1400)} alt="" className="size-full object-cover" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-night-950 via-black/30 to-black/40" />
+        <div className="absolute inset-x-0 bottom-0 px-5 pb-7">
+          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: EASE }} className="flex flex-wrap items-center gap-2">
+            {trip.is_sample && <SampleTag />}
+            <span className="eyebrow text-marigold-400">{(lang === 'hi' && trip.place?.name_hi) || trip.place?.name}{trip.place?.state ? ` · ${trip.place.state}` : ''}</span>
+          </motion.div>
+          <h1 className="mt-2 font-display text-[44px] leading-[.98] sm:text-[60px]"><WordReveal text={trip.title} delay={0.25} /></h1>
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7, duration: 0.8 }} className="mt-4">
+            <div className="flex items-center justify-between text-[13px] font-semibold text-white/80"><span>{s.total === 0 ? t('full') : t('seats_left', { n: s.total })}</span><span>{trip.seats_total - s.total}/{trip.seats_total}</span></div>
+            <SeatMeter taken={trip.seats_total - s.total} total={trip.seats_total} className="mt-2 !h-1.5" />
+          </motion.div>
+        </div>
         <div className="safe-t absolute inset-x-0 top-0 flex justify-between p-3">
-          <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app/explore'))} className="grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
+          <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app/explore'))} className="glass grid size-10 place-items-center rounded-full text-white transition active:scale-90" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
           <div className="flex gap-2">
-            <button onClick={() => share(location.href, trip.title, toast, t)} className="grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur" aria-label={t('share_trip')}><Share2 className="size-5" /></button>
-            {me && !isHost && <button onClick={() => setRep(true)} className="grid size-10 place-items-center rounded-full bg-black/35 text-white backdrop-blur" aria-label={t('report_trip')}><Flag className="size-5" /></button>}
+            <button onClick={() => share(location.href, trip.title, toast, t)} className="glass grid size-10 place-items-center rounded-full text-white transition active:scale-90" aria-label={t('share_trip')}><Share2 className="size-5" /></button>
+            {me && !isHost && <button onClick={() => setRep(true)} className="glass grid size-10 place-items-center rounded-full text-white transition active:scale-90" aria-label={t('report_trip')}><Flag className="size-5" /></button>}
           </div>
         </div>
         {trip.cover_credit && <a href={trip.cover_link ?? undefined} target="_blank" rel="noopener noreferrer" className="absolute bottom-2 right-3 text-[11px] text-white/85">{photoCredit(trip.cover_credit, lang === 'hi')}</a>}
       </div>
 
       <div className="px-4 pt-5">
-        <Link to={trip.place ? `/app/place/${trip.place.slug}` : '#'} className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wide text-teal-800 dark:text-teal-500"><MapPin className="size-4" />{(lang === 'hi' && trip.place?.name_hi) || trip.place?.name}{trip.place?.state && <span className="muted normal-case">· {trip.place.state}</span>}</Link>
-        <h1 className="mt-1.5 font-display text-[28px] font-semibold leading-tight tracking-tight">{trip.title}</h1>
+        <Link to={trip.place ? `/app/place/${trip.place.slug}` : '#'} className="inline-flex items-center gap-1.5 text-[13px] font-bold text-teal-800 dark:text-teal-400"><MapPin className="size-4" />{(lang === 'hi' && trip.place?.name_hi) || trip.place?.name}</Link>
         {trip.is_sample && <p className="muted mt-1 text-xs">{t('land_sample_note')}</p>}
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[15px]">
           <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4 text-teal-700" />{fmtRange(trip.start_date, trip.end_date, lang)} · {nights(trip.start_date, trip.end_date)}N</span>
@@ -195,23 +208,23 @@ export default function TripDetail() {
         </section>}
       </div>
 
-      <div className="safe-b fixed inset-x-0 bottom-0 z-40 border-t hairline bg-sand-50/95 backdrop-blur dark:bg-night-950/95 lg:left-64">
-        <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-3">
+      <div className="safe-b pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:left-72">
+        <motion.div initial={{ y: 100 }} animate={{ y: 0 }} transition={{ delay: 0.5, type: 'spring', stiffness: 260, damping: 28 }} className="pointer-events-auto mx-auto flex max-w-3xl items-center gap-3 rounded-[26px] border border-black/5 bg-white/80 px-4 py-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/80">
           {trip.status === 'published' && !ended && <div className="shrink-0">
             {trip.kind === 'free' ? <div className="font-semibold text-teal-800 dark:text-teal-500">{t('free_trip')}</div> : <>
-              <div className="text-lg font-bold leading-tight">{inr(price)}{price !== trip.price_per_head && <span className="muted ml-1.5 text-sm font-normal line-through">{inr(trip.price_per_head)}</span>}</div>
+              <div className="text-[20px] font-extrabold leading-tight tracking-tight">{inr(price)}{price !== trip.price_per_head && <span className="muted ml-1.5 text-sm font-normal line-through">{inr(trip.price_per_head)}</span>}</div>
               <div className="muted text-xs">{t('per_head')}</div>
             </>}
           </div>}
           <div className="flex flex-1 items-center justify-end gap-2">{cta}</div>
-        </div>
+        </motion.div>
       </div>
 
       <Sheet open={ask} onClose={() => setAsk(false)} title={t('ask_seat')}>
         <p className="muted text-sm">{trip.title} · {fmtRange(trip.start_date, trip.end_date, lang)}</p>
         <label className="mt-4 block"><span className="label">{t('ask_note')}</span><textarea className="field min-h-24" placeholder={t('ask_note_ph')} maxLength={400} value={note} onChange={(e) => setNote(e.target.value)} /></label>
         {trip.kind === 'paid' && <p className="muted mt-3 text-sm">{t('pay_held')}</p>}
-        <Button className="mt-4 w-full" busy={busy} onClick={requestSeat}>{t('send')}</Button>
+        <Button variant="accent" className="mt-4 w-full" busy={busy} onClick={requestSeat}>{t('send')}</Button>
       </Sheet>
       <Sheet open={cancelOpen} onClose={() => setCancelOpen(false)} title={t('cancel_confirm')}>
         <p className="text-[15px]">{t('cancel_refund_rule')}</p>

@@ -2,20 +2,22 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, Loader2, X } from 'lucide-react'
 import { img, initials } from '../lib/format'
+import { motion } from 'motion/react'
 import { useT } from '../lib/i18n'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'accent' | 'ghost' | 'outline' | 'danger'; busy?: boolean; size?: 'sm' | 'md' | 'lg' }
 export function Button({ variant = 'primary', busy, size = 'md', className = '', children, disabled, ...p }: BtnProps) {
+  // Primary and accent are the NeoPOP-style "plunk" buttons that sink into their edge when pressed.
   const v = {
-    primary: 'bg-teal-800 text-white hover:bg-teal-900 dark:bg-teal-500 dark:text-night-950 dark:hover:bg-teal-600',
-    accent: 'bg-marigold-500 text-ink-900 hover:bg-marigold-400',
-    ghost: 'hover:bg-sand-100 dark:hover:bg-night-800',
-    outline: 'border border-sand-200 bg-white hover:bg-sand-100 dark:border-night-700 dark:bg-night-900 dark:hover:bg-night-800',
-    danger: 'bg-red-600 text-white hover:bg-red-700',
+    primary: 'plunk plunk-teal bg-teal-800 text-white hover:bg-teal-700 dark:bg-teal-400 dark:text-night-950 dark:hover:bg-teal-500',
+    accent: 'plunk bg-marigold-500 text-ink-900 hover:bg-marigold-400',
+    ghost: 'hover:bg-sand-100 active:scale-[.97] dark:hover:bg-white/[.06]',
+    outline: 'border border-sand-200 bg-white hover:bg-sand-100 active:scale-[.97] dark:border-white/12 dark:bg-white/[.03] dark:hover:bg-white/[.07]',
+    danger: 'plunk bg-red-600 text-white [--edge:#7f1d1d] hover:bg-red-700',
   }[variant]
-  const s = { sm: 'h-9 px-3 text-sm', md: 'h-11 px-4 text-[15px]', lg: 'h-12 px-5 text-base' }[size]
+  const s = { sm: 'h-9 px-3.5 text-sm', md: 'h-12 px-5 text-[15px]', lg: 'h-14 px-6 text-base' }[size]
   return (
-    <button {...p} disabled={disabled || busy} className={`inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition active:scale-[.98] disabled:opacity-50 disabled:active:scale-100 ${v} ${s} ${className}`}>
+    <button {...p} disabled={disabled || busy} className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold tracking-tight transition disabled:opacity-45 ${v} ${s} ${className}`}>
       {busy && <Loader2 className="size-4 animate-spin" />}{children}
     </button>
   )
@@ -24,7 +26,8 @@ export function Button({ variant = 'primary', busy, size = 'md', className = '',
 export function Avatar({ url, name, size = 40, ring }: { url?: string | null; name: string; size?: number; ring?: boolean }) {
   const hues = ['bg-teal-700', 'bg-marigold-600', 'bg-teal-900', 'bg-[#8a5a44]', 'bg-[#5b6b3a]', 'bg-[#6d4f7a]']
   const h = hues[(name.charCodeAt(0) || 0) % hues.length]
-  const r = ring ? 'ring-2 ring-marigold-500 ring-offset-2 ring-offset-sand-50 dark:ring-offset-night-950' : ''
+  const r = ''
+  if (ring) return <span className="story-ring grid shrink-0 place-items-center rounded-full p-[2.5px]" style={{ width: size + 6, height: size + 6 }}><span className="grid place-items-center rounded-full bg-sand-50 p-[2px] dark:bg-night-950"><Avatar url={url} name={name} size={size - 2} /></span></span>
   return url
     ? <img src={img(url, size * 3)} alt="" width={size} height={size} className={`shrink-0 rounded-full object-cover ${r}`} style={{ width: size, height: size }} />
     : <span className={`grid shrink-0 place-items-center rounded-full font-semibold text-white ${h} ${r}`} style={{ width: size, height: size, fontSize: size * 0.38 }}>{initials(name)}</span>
@@ -32,12 +35,12 @@ export function Avatar({ url, name, size = 40, ring }: { url?: string | null; na
 
 export function SampleTag() {
   const { t } = useT()
-  return <span className="rounded-md bg-sand-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-ink-500 dark:bg-night-700 dark:text-sand-200/70">{t('sample')}</span>
+  return <span className="rounded-full border border-black/5 bg-white/80 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[.14em] text-ink-700 backdrop-blur dark:border-white/10 dark:bg-black/45 dark:text-white/75">{t('sample')}</span>
 }
-export function Verified() { return <BadgeCheck className="size-4 text-teal-600" aria-label="verified" /> }
+export function Verified() { return <BadgeCheck className="size-4 text-teal-600 dark:text-teal-400" aria-label="verified" /> }
 
 export function Spinner({ className = '' }: { className?: string }) {
-  return <div className={`grid place-items-center py-10 ${className}`}><Loader2 className="size-6 animate-spin text-teal-700" /></div>
+  return <div className={`grid place-items-center py-10 ${className}`}><Loader2 className="size-6 animate-spin text-teal-700 dark:text-teal-400" /></div>
 }
 export function Empty({ icon, text, action }: { icon?: ReactNode; text: string; action?: ReactNode }) {
   return <div className="flex flex-col items-center gap-3 px-6 py-12 text-center"><div className="text-teal-700/70">{icon}</div><p className="muted max-w-xs text-[15px]">{text}</p>{action}</div>
@@ -46,10 +49,10 @@ export function Empty({ icon, text, action }: { icon?: ReactNode; text: string; 
 export function TopBar({ title, back = true, right }: { title?: ReactNode; back?: boolean; right?: ReactNode }) {
   const nav = useNavigate()
   return (
-    <div className="safe-t sticky top-0 z-30 border-b hairline bg-sand-50/90 backdrop-blur dark:bg-night-950/90">
+    <div className="safe-t sticky top-0 z-30 border-b hairline bg-sand-50/80 backdrop-blur-xl dark:bg-night-950/75">
       <div className="flex h-14 items-center gap-2 px-2">
-        {back && <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} className="grid size-10 place-items-center rounded-full hover:bg-sand-100 dark:hover:bg-night-800" aria-label="Back"><ArrowLeft className="size-5" /></button>}
-        <div className="min-w-0 flex-1 truncate px-1 text-[17px] font-semibold">{title}</div>
+        {back && <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} className="grid size-10 place-items-center rounded-full transition hover:bg-sand-100 active:scale-90 dark:hover:bg-white/[.07]" aria-label="Back"><ArrowLeft className="size-5" /></button>}
+        <div className="min-w-0 flex-1 truncate px-1 text-[17px] font-bold tracking-tight">{title}</div>
         {right}
       </div>
     </div>
@@ -66,15 +69,16 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   }, [open, onClose])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
-      <div ref={ref} role="dialog" aria-modal className="fadeup safe-b max-h-[88vh] w-full overflow-y-auto rounded-t-3xl bg-sand-50 dark:bg-night-900 sm:max-w-lg sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
-        <div className="sticky top-0 z-10 flex items-center justify-between bg-sand-50 px-5 pb-2 pt-4 dark:bg-night-900">
-          <div className="text-lg font-semibold">{title}</div>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center" onClick={onClose}>
+      <motion.div ref={ref} role="dialog" aria-modal initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 36 }} className="safe-b max-h-[88vh] w-full overflow-y-auto rounded-t-[2rem] border-t border-white/10 bg-sand-50 dark:bg-night-900 sm:max-w-lg sm:rounded-[2rem] sm:border" onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
+        <div className="sticky top-0 z-10 flex items-center justify-between bg-sand-50 px-5 pb-2 pt-3 dark:bg-night-900">
+          <div className="text-lg font-bold tracking-tight">{title}</div>
           <button onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-sand-100 dark:hover:bg-night-800" aria-label="Close"><X className="size-5" /></button>
         </div>
         <div className="px-5 pb-6">{children}</div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   )
 }
 
@@ -83,7 +87,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [msg, setMsg] = useState<string | null>(null)
   const timer = useRef<number>(0)
   const show = useCallback((m: string) => { setMsg(m); clearTimeout(timer.current); timer.current = window.setTimeout(() => setMsg(null), 2800) }, [])
-  return <ToastCtx.Provider value={show}>{children}{msg && <div role="status" className="fadeup fixed inset-x-0 bottom-24 z-[60] mx-auto w-fit max-w-[90vw] rounded-full bg-ink-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg dark:bg-sand-100 dark:text-night-950 lg:bottom-8">{msg}</div>}</ToastCtx.Provider>
+  return <ToastCtx.Provider value={show}>{children}{msg && <div role="status" className="fadeup fixed inset-x-0 bottom-28 z-[60] mx-auto w-fit max-w-[90vw] rounded-full bg-ink-900 px-5 py-3 text-sm font-semibold text-white shadow-2xl dark:bg-sand-50 dark:text-night-950 lg:bottom-8">{msg}</div>}</ToastCtx.Provider>
 }
 export const useToast = () => useContext(ToastCtx)
 
@@ -93,9 +97,9 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 export function Seg<T extends string>({ value, options, onChange }: { value: T; options: { v: T; l: string }[]; onChange: (v: T) => void }) {
   return (
-    <div className="flex rounded-xl bg-sand-100 p-1 dark:bg-night-800">
+    <div className="flex rounded-2xl bg-sand-100 p-1 dark:bg-white/[.06]">
       {options.map((o) => (
-        <button key={o.v} type="button" onClick={() => onChange(o.v)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${value === o.v ? 'bg-white shadow-sm dark:bg-night-700' : 'text-ink-500 dark:text-sand-200/60'}`}>{o.l}</button>
+        <button key={o.v} type="button" onClick={() => onChange(o.v)} className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition ${value === o.v ? 'bg-white shadow-sm dark:bg-sand-50 dark:text-night-950' : 'text-ink-500 dark:text-sand-100/55'}`}>{o.l}</button>
       ))}
     </div>
   )
@@ -104,7 +108,7 @@ export function Seg<T extends string>({ value, options, onChange }: { value: T; 
 export function NameLine({ p, small }: { p: { name: string; handle: string; is_sample?: boolean; verified_at?: string | null }; small?: boolean }) {
   return (
     <Link to={`/app/u/${p.handle}`} className="flex min-w-0 items-center gap-1.5">
-      <span className={`truncate font-semibold ${small ? 'text-sm' : ''}`}>{p.name || '@' + p.handle}</span>
+      <span className={`truncate font-bold tracking-tight ${small ? 'text-sm' : ''}`}>{p.name || '@' + p.handle}</span>
       {p.verified_at && <Verified />}{p.is_sample && <SampleTag />}
     </Link>
   )

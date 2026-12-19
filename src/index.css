@@ -2,30 +2,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-sans: "DM Sans", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-display: "Fraunces", "Noto Sans Devanagari", Georgia, serif;
-  --color-teal-950: #052f33;
-  --color-teal-900: #08454a;
-  --color-teal-800: #0b5f66;
-  --color-teal-700: #0e7580;
-  --color-teal-600: #128d99;
-  --color-teal-500: #1ea6b0;
-  --color-teal-100: #d7efef;
-  --color-teal-50: #ecf7f6;
+  --font-sans: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-display: "Instrument Serif", "Tiro Devanagari Hindi", Georgia, serif;
+  --color-teal-950: #04272a;
+  --color-teal-900: #073d42;
+  --color-teal-800: #0a5a61;
+  --color-teal-700: #0d7680;
+  --color-teal-600: #118f9a;
+  --color-teal-500: #26b3b8;
+  --color-teal-400: #4fd1cc;
+  --color-teal-100: #d5efee;
+  --color-teal-50: #eaf6f5;
+  --color-marigold-700: #a8670c;
   --color-marigold-600: #d98a12;
-  --color-marigold-500: #f2a93b;
-  --color-marigold-400: #f6bf63;
+  --color-marigold-500: #f6b23e;
+  --color-marigold-400: #ffc764;
   --color-marigold-100: #fdeed2;
-  --color-sand-50: #fbf7f0;
-  --color-sand-100: #f4eee3;
-  --color-sand-200: #e9e0d1;
-  --color-ink-900: #1c2423;
-  --color-ink-700: #3d4847;
-  --color-ink-500: #6b7574;
-  --color-night-950: #0c1213;
-  --color-night-900: #121a1b;
-  --color-night-800: #1a2526;
-  --color-night-700: #263435;
+  --color-sand-50: #faf6ef;
+  --color-sand-100: #f2ece1;
+  --color-sand-200: #e6dccb;
+  --color-ink-900: #121817;
+  --color-ink-700: #333d3c;
+  --color-ink-500: #66706f;
+  --color-night-950: #050a0a;
+  --color-night-900: #0b1313;
+  --color-night-800: #121c1c;
+  --color-night-700: #1d2929;
+  --color-night-600: #2a3838;
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);
 }
 
 :root { color-scheme: light; }
@@ -34,22 +38,60 @@ html, body, #root { min-height: 100%; }
 body {
   @apply bg-sand-50 text-ink-900 font-sans antialiased dark:bg-night-950 dark:text-sand-100;
   -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "ss01", "cv11";
 }
-.font-display { font-family: var(--font-display); font-optical-sizing: auto; }
-@utility card { @apply bg-white dark:bg-night-900 rounded-2xl border border-sand-200 dark:border-night-700; }
-@utility muted { @apply text-ink-500 dark:text-sand-200/60; }
-@utility hairline { @apply border-sand-200 dark:border-night-700; }
-@utility field { @apply w-full rounded-xl border border-sand-200 bg-white px-3.5 py-2.5 text-[15px] outline-none transition focus:border-teal-600 focus:ring-2 focus:ring-teal-600/20 dark:border-night-700 dark:bg-night-800 dark:focus:border-teal-500; }
-@utility label { @apply mb-1.5 block text-sm font-medium text-ink-700 dark:text-sand-200/80; }
-@utility chip { @apply inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-sm font-medium transition hairline; }
-@utility chip-on { @apply border-teal-800 bg-teal-800 text-white dark:border-teal-500 dark:bg-teal-500 dark:text-night-950; }
+/* Film grain: a faint texture over everything so flat colours feel printed, not plastic. */
+body::after {
+  content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.dark body::after { opacity: .07; }
+
+/* Instrument Serif has one weight. Never let the browser fake a bold. */
+.font-display { font-family: var(--font-display); font-weight: 400 !important; font-synthesis: none; letter-spacing: -0.015em; }
+.italic-accent { font-style: italic; color: var(--color-marigold-500); }
+h1, h2, h3 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+@utility card { @apply rounded-3xl border border-sand-200/80 bg-white dark:border-white/[.07] dark:bg-night-900; }
+@utility glass { @apply border border-white/10 bg-white/[.06] backdrop-blur-2xl; }
+@utility muted { @apply text-ink-500 dark:text-sand-100/55; }
+@utility hairline { @apply border-sand-200 dark:border-white/[.07]; }
+@utility field { @apply w-full rounded-2xl border border-sand-200 bg-white px-4 py-3 text-[15px] outline-none transition placeholder:text-ink-500/60 focus:border-teal-600 focus:ring-4 focus:ring-teal-600/15 dark:border-white/10 dark:bg-night-800 dark:placeholder:text-sand-100/30 dark:focus:border-teal-400 dark:focus:ring-teal-400/15; }
+@utility label { @apply mb-1.5 block text-[13px] font-semibold tracking-wide text-ink-700 dark:text-sand-100/70; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition hairline active:scale-95; }
+@utility chip-on { @apply border-ink-900 bg-ink-900 text-sand-50 dark:border-sand-100 dark:bg-sand-100 dark:text-night-950; }
+@utility eyebrow { @apply text-[11px] font-bold uppercase tracking-[.22em]; }
+
+/* NeoPOP-style button: a solid face with a hard edge below and to the right. It sinks into the edge when pressed. */
+.plunk {
+  --edge: var(--color-marigold-700);
+  position: relative; box-shadow: 4px 4px 0 0 var(--edge);
+  transition: transform .12s var(--ease-out-expo), box-shadow .12s var(--ease-out-expo), background-color .2s;
+}
+.plunk:active:not(:disabled) { transform: translate(4px, 4px); box-shadow: 0 0 0 0 var(--edge); }
+.plunk-teal { --edge: var(--color-teal-950); }
+.dark .plunk-teal { --edge: #021a1c; }
+.plunk-ink { --edge: var(--color-marigold-500); }
+.dark .plunk-ink { --edge: var(--color-marigold-600); }
+
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { scrollbar-width: none; }
 .safe-b { padding-bottom: env(safe-area-inset-bottom); }
 .safe-t { padding-top: env(safe-area-inset-top); }
-@keyframes fadeup { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
-.fadeup { animation: fadeup .35s ease both; }
+@keyframes fadeup { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.fadeup { animation: fadeup .5s var(--ease-out-expo) both; }
 @keyframes sosfill { from { stroke-dashoffset: 283 } to { stroke-dashoffset: 0 } }
+@keyframes marquee { from { transform: translateX(0) } to { transform: translateX(-50%) } }
+.marquee { animation: marquee 40s linear infinite; }
+.marquee:hover { animation-play-state: paused; }
+@keyframes glow { 0%, 100% { opacity: .55 } 50% { opacity: 1 } }
+.glow { animation: glow 3s ease-in-out infinite; }
+@keyframes ringspin { to { transform: rotate(360deg) } }
+.story-ring { background: conic-gradient(from 180deg, var(--color-marigold-500), var(--color-teal-400), var(--color-marigold-400), var(--color-marigold-500)); }
 .snap-x-mand { scroll-snap-type: x mandatory; }
 .snap-start { scroll-snap-align: start; }
-@media (prefers-reduced-motion: reduce) { .fadeup { animation: none } }
+.snap-center { scroll-snap-align: center; }
+.mask-fade-x { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+.text-gradient { background: linear-gradient(100deg, var(--color-marigold-400), #ffe3b0 45%, var(--color-teal-400)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (prefers-reduced-motion: reduce) { .fadeup, .marquee, .glow { animation: none } }
