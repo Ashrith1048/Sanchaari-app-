@@ -272,7 +272,7 @@ function BookLeaf({ children, dir, reduce, canNext, canBack, onNext, onBack, ref
   const curl = useTransform(x, [-220, 0], [0.35, 0])
   const start = (e: React.PointerEvent) => {
     const el = e.target as HTMLElement
-    if (el.closest('input,textarea,select,[role=listbox],.pp-city')) return
+    if (el.closest('input,textarea,select,[role=listbox],.pp-city,[data-nodrag]')) return
     controls.start(e)
   }
   const end = (_: unknown, i: PanInfo) => {
@@ -330,7 +330,7 @@ function VibeCheck({ value, onAnswer, lang, s, reduce }: { value: VibeAnswers; o
         <motion.div key={q.k} initial={reduce ? false : { opacity: 0, y: 16, rotate: -2 }} animate={{ opacity: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, x: -60, rotate: -6 }} transition={{ duration: 0.3, ease: EASE }}
           drag={q.a.length === 2 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.6}
           onDragEnd={(_, i) => { if (i.offset.x < -70) answer(q.a[0]); else if (i.offset.x > 70) answer(q.a[1]) }}
-          className="mt-2 rounded-3xl bg-ink-900 p-5 text-sand-50 shadow-[0_18px_30px_-18px_rgba(0,0,0,.6)]">
+          data-nodrag className="mt-2 rounded-3xl bg-ink-900 p-5 text-sand-50 shadow-[0_18px_30px_-18px_rgba(0,0,0,.6)]">
           <p className="font-display text-[26px] leading-tight">{tasteLabel(lang, 'q_' + q.k)}</p>
           <div className={`mt-5 grid gap-2 ${q.a.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
             {q.a.map((a, i) => { const sel = value[q.k] === a; return (

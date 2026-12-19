@@ -33,7 +33,7 @@ export function CityInput({ value, onChange, placeholder, id, className = '', on
           else if (e.key === 'Escape') setOpen(false)
         }} />
       {open && value.trim().length >= 2 && (
-        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border hairline bg-sand-50 p-1.5 shadow-2xl dark:bg-night-900">
+        <ul id={listId} role="listbox" className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-y-auto rounded-2xl border hairline bg-sand-50 p-1.5 text-ink-900 shadow-2xl dark:bg-night-900 dark:text-sand-50">
           {list.length === 0 ? <li className="muted px-3 py-2.5 text-sm">{all.length ? t('city_none') : '…'}</li> : list.map((c, i) => (
             <li key={c.name + c.state} role="option" aria-selected={i === hi}>
               <button type="button" onMouseEnter={() => setHi(i)} onClick={() => pick(c)}

@@ -68,6 +68,7 @@ export const en2: Record<string, string> = {
   n_tip_approved: 'Your tip "{title}" is now live', n_tip_rejected: 'Your tip "{title}" was not published', n_alert_approved: 'Your alert "{title}" is now on the map', n_alert_rejected: 'Your alert "{title}" was not published',
   n_badge: 'You earned a new badge: {badge}',
   // misc
+  c_woman: 'woman', c_women: 'women', c_man: 'man', c_men: 'men', women_open: '{n} of them still open.',
   room: 'Trip group', use_location: 'Use my location',
   sample_mode: 'Demo content', sample_mode_sub: 'Show sample trips, people and posts. Turn this off before inviting real members.',
   mod_title: 'Tips and alerts to review', mod_empty: 'Nothing waiting for review.', mod_approve: 'Approve', mod_reject: 'Reject',
@@ -118,6 +119,7 @@ export const hi2: Record<string, string> = {
   n_tip_helpful: '{name} को आपका सुझाव मददगार लगा', n_alert_confirmed: '{name} ने पुष्टि की कि आपका अलर्ट अब भी सही है',
   n_tip_approved: 'आपका सुझाव "{title}" लाइव है', n_tip_rejected: 'आपका सुझाव "{title}" प्रकाशित नहीं हुआ', n_alert_approved: 'आपका अलर्ट "{title}" नक्शे पर है', n_alert_rejected: 'आपका अलर्ट "{title}" प्रकाशित नहीं हुआ',
   n_badge: 'आपको नया बैज मिला: {badge}',
+  c_woman: 'महिला', c_women: 'महिलाएँ', c_man: 'पुरुष', c_men: 'पुरुष', women_open: 'इनमें से {n} अभी खाली हैं।',
   room: 'ट्रिप ग्रुप', use_location: 'मेरी लोकेशन लें',
   mod_title: 'जाँच के लिए सुझाव और अलर्ट', mod_empty: 'कुछ बाकी नहीं।', mod_approve: 'मंज़ूर', mod_reject: 'अस्वीकार',
 }
