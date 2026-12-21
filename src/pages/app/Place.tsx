@@ -56,34 +56,34 @@ export default function Place() {
         </div>
       </div>
 
-      {pd && pd.alerts.length > 0 && <section className="mx-4 mt-4 space-y-2">
+      {pd && pd.alerts.length > 0 && <section className="mx-5 mt-4 space-y-2">
         <h2 className="eyebrow muted">{t('place_alerts')}</h2>
-        {pd.alerts.map((a) => <div key={a.id} className="rounded-3xl bg-night-900 p-4 text-white"><AlertBody a={a} onVoted={() => load()} /></div>)}
+        {pd.alerts.map((a) => <div key={a.id} className="rounded-3xl bg-night-900 p-5 text-white"><AlertBody a={a} onVoted={() => load()} /></div>)}
       </section>}
 
-      <div className="safe-t sticky top-0 z-20 mt-4 bg-sand-50/90 px-4 py-2 backdrop-blur dark:bg-night-950/90"><Seg value={tab} onChange={setTab} options={tabs} /></div>
+      <div className="safe-t sticky top-0 z-20 mt-4 bg-sand-50/90 px-5 py-2 backdrop-blur dark:bg-night-950/90"><Seg value={tab} onChange={setTab} options={tabs} /></div>
 
       {tab === 'photos' && (!pd ? <Spinner /> : pd.photos.length === 0 && !p.photo_url ? <Empty text={t('no_posts')} /> : (
-        <div className="grid grid-cols-3 gap-0.5 px-0.5 pt-2 sm:px-4">
+        <div className="grid grid-cols-3 gap-0.5 px-0.5 pt-2 sm:px-5">
           {p.photo_url && <div className="relative col-span-2 row-span-2 aspect-square overflow-hidden"><img src={img(p.photo_url, 800)} alt="" className="size-full object-cover" /></div>}
           {pd.photos.map((x, i) => <Link key={x.post_id + i} to={`/app/p/${x.post_id}`} className="relative aspect-square overflow-hidden bg-night-800">
             {x.type === 'video' ? <video src={x.url} muted playsInline className="size-full object-cover" /> : <img src={img(x.url, 400)} alt="" loading="lazy" className="size-full object-cover transition hover:scale-105" />}
           </Link>)}
         </div>))}
 
-      {tab === 'tips' && <section className="px-4 pt-3">
+      {tab === 'tips' && <section className="px-5 pt-3">
         <div className="flex gap-2">
           <Button className="flex-1" onClick={() => (me ? setTipOpen(true) : nav('/app/login'))}><Lightbulb className="size-4" />{t('tip_new')}</Button>
           <Button variant="outline" onClick={() => (me ? setAlertOpen(true) : nav('/app/login'))}><ShieldAlert className="size-4" />{t('alert_new')}</Button>
         </div>
-        {!pd ? <Spinner /> : pd.tips.length === 0 ? <Empty text={t('no_posts')} /> : <ul className="mt-4 space-y-3">{pd.tips.map((x) => <TipCard key={x.id} tip={x} onChange={load} />)}</ul>}
+        {!pd ? <Spinner /> : pd.tips.length === 0 ? <Empty text={t('no_posts')} /> : <ul className="mt-4 space-y-4">{pd.tips.map((x) => <TipCard key={x.id} tip={x} onChange={load} />)}</ul>}
       </section>}
 
       {tab === 'trips' && <section className="pt-3">
-        {!trips ? <Spinner /> : trips.length === 0 ? <Empty text={t('no_trips_here')} action={me?.profile.account_type === 'traveller' ? <Link to="/app/create?mode=trip"><Button>{t('new_trip')}</Button></Link> : undefined} /> : <div className="grid gap-4 px-4 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>}
+        {!trips ? <Spinner /> : trips.length === 0 ? <Empty text={t('no_trips_here')} action={me?.profile.account_type === 'traveller' ? <Link to="/app/create?mode=trip"><Button>{t('new_trip')}</Button></Link> : undefined} /> : <div className="grid gap-4 px-5 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>}
       </section>}
 
-      {tab === 'posts' && <section className="pt-3 sm:px-4">{posts.length === 0 ? <p className="muted px-4">{t('no_posts')}</p> : posts.map((x) => <PostCard key={x.id} post={x} stats={stats[x.id]} onRemoved={(id) => setPosts((l) => l.filter((y) => y.id !== id))} />)}</section>}
+      {tab === 'posts' && <section className="pt-3 sm:px-5">{posts.length === 0 ? <p className="muted px-5">{t('no_posts')}</p> : posts.map((x) => <PostCard key={x.id} post={x} stats={stats[x.id]} onRemoved={(id) => setPosts((l) => l.filter((y) => y.id !== id))} />)}</section>}
 
       {tipOpen && <TipForm slug={p.slug} onClose={() => setTipOpen(false)} />}
       {alertOpen && <ReportAlert onClose={() => setAlertOpen(false)} places={p.lat != null ? [{ slug: p.slug, name: p.name, lat: p.lat as number, lng: p.lng as number }] : []} defaultPlace={p.slug} />}
@@ -99,7 +99,7 @@ function TipCard({ tip, onChange }: { tip: PlaceData['tips'][number]; onChange: 
   const vote = async () => { if (!me) { toast(t('guest_join')); return } const { error } = await sb.rpc('sn_vote_tip', { p_tip: tip.id }); if (error) toast(error.message.includes('own_tip') ? t('something_wrong') : t('something_wrong')); else onChange() }
   const reveal = async () => { if (!me) { toast(t('tip_signin')); return } const { data } = await sb.rpc('sn_tip_contact', { p_tip: tip.id }); setPhone((data as string) || '—') }
   return (
-    <li className="card p-4">
+    <li className="card p-5">
       <div className="flex items-center gap-2"><span className={`grid size-8 place-items-center rounded-full ${tip.kind === 'dont' ? 'bg-red-500/15 text-red-600' : 'bg-marigold-500/20 text-marigold-700 dark:text-marigold-400'}`}><KIcon className="size-4" /></span><span className="eyebrow muted">{t('tip_' + tip.kind)}</span><span className="muted ml-auto text-xs">{ago(tip.created_at, lang)}</span></div>
       <div className="mt-2 text-[16px] font-bold leading-snug">{tip.title}</div>
       <p className="mt-1 text-[14.5px] leading-relaxed text-ink-700 dark:text-white/75">{tip.body}</p>

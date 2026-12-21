@@ -1,5 +1,6 @@
-import { lazy, Suspense } from 'react'
-import { BrowserRouter, Link, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useState } from 'react'
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Intro, shouldShowIntro } from './components/Intro'
 import { AuthProvider } from './lib/auth'
 import { I18nProvider } from './lib/i18n'
 import { Spinner, ToastProvider } from './components/ui'
@@ -57,9 +58,17 @@ function NotFound() {
   return <div className="grid min-h-dvh place-items-center p-8 text-center"><div><p className="font-display text-3xl">This page wandered off.</p><Link to="/" className="mt-4 inline-block font-semibold text-teal-800">Go home</Link></div></div>
 }
 
+/** Plays the opening animation once per visit, on the website and the traveller app. */
+function IntroGate() {
+  const loc = useLocation()
+  const [show, setShow] = useState(() => shouldShowIntro(loc.pathname))
+  return show ? <Intro onDone={() => setShow(false)} /> : null
+}
+
 export default function App() {
   return (
     <I18nProvider><AuthProvider><ToastProvider><BrowserRouter>
+      <IntroGate />
       <Suspense fallback={<Spinner className="py-24" />}>
         <Routes>
           <Route path="/" element={<Landing />} />

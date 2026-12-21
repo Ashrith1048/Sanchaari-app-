@@ -47,7 +47,7 @@ function SosButton({ tripId }: { tripId: string }) {
           {holding && <circle cx="50" cy="50" r="45" fill="none" stroke="white" strokeWidth="5" strokeDasharray="283" style={{ animation: 'sosfill 2s linear forwards' }} />}</svg>
         <span className="flex flex-col items-center"><Siren className="size-9" /><span className="mt-1 text-sm font-bold">{t('sos_hold')}</span></span>
       </button>
-      {sent && <div className="fadeup mt-5 space-y-3">
+      {sent && <div className="fadeup mt-5 space-y-4">
         <p className="font-medium text-teal-800 dark:text-teal-500">{noLoc ? t('loc_denied') : t('sos_sent')}</p>
         <a href="tel:112" className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-red-600 text-lg font-bold text-white"><Phone className="size-5" />{t('call_112')}</a>
       </div>}
@@ -165,7 +165,7 @@ export default function Room() {
       <div className="border-b hairline p-2"><Seg value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
 
       {tab === 'chat' && <>
-        <div className="flex-1 space-y-3 overflow-y-auto p-4">
+        <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {msgs.length === 0 && (
             <div className="mx-auto mt-16 max-w-xs text-center">
               <div className="font-display text-[34px] leading-none">{lang === 'hi' ? 'नमस्ते कहें' : 'Say hello'}</div>
@@ -201,16 +201,16 @@ export default function Room() {
         </div>
       </>}
 
-      {tab === 'plan' && <div className="flex-1 overflow-y-auto p-4">
+      {tab === 'plan' && <div className="flex-1 overflow-y-auto p-5">
         {trip.pickup_points?.length > 0 && <section><h3 className="mb-2 font-semibold">{t('pickup')}</h3><ul className="space-y-2">{trip.pickup_points.map((p, i) => <li key={i} className="flex justify-between rounded-xl bg-white px-3.5 py-2.5 dark:bg-night-800"><span>{p.place}</span><span className="muted">{p.time}</span></li>)}</ul></section>}
-        {days.length > 0 && <section className="mt-6"><h3 className="mb-3 font-semibold">{t('trip_plan')}</h3><ol className="space-y-3">{days.map((d) => <li key={d.day_no} className="card p-3.5"><div className="text-sm font-semibold text-teal-800 dark:text-teal-500">{t('t_day', { n: d.day_no })}</div><p className="text-[15px]">{d.details}</p></li>)}</ol></section>}
+        {days.length > 0 && <section className="mt-6"><h3 className="mb-3 font-semibold">{t('trip_plan')}</h3><ol className="space-y-4">{days.map((d) => <li key={d.day_no} className="card p-3.5"><div className="text-sm font-semibold text-teal-800 dark:text-teal-500">{t('t_day', { n: d.day_no })}</div><p className="text-[15px]">{d.details}</p></li>)}</ol></section>}
         {trip.stay && <p className="mt-6"><b>{t('stay')}:</b> {trip.stay}</p>}
         {trip.transport && <p className="mt-1"><b>{t('transport')}:</b> {trip.transport}</p>}
         <List title={t('included')} items={trip.inclusions} /><List title={t('excluded')} items={trip.exclusions} icon="x" />
         <List title={t('dos')} items={trip.dos} /><List title={t('donts')} items={trip.donts} icon="x" />
       </div>}
 
-      {tab === 'safety' && <div className="flex-1 space-y-4 overflow-y-auto p-4">
+      {tab === 'safety' && <div className="flex-1 space-y-4 overflow-y-auto p-5">
         <SosButton tripId={trip.id} />
         <div className="card p-5">
           <h3 className="flex items-center gap-2 font-semibold"><MapPin className="size-5 text-teal-700" />{t('share_location')}</h3>
@@ -223,7 +223,7 @@ export default function Room() {
         </div>
       </div>}
 
-      {tab === 'album' && <div className="flex-1 overflow-y-auto p-4">
+      {tab === 'album' && <div className="flex-1 overflow-y-auto p-5">
         <div className="flex gap-2">
           <label className="flex-1"><input type="file" accept="image/*" multiple hidden onChange={(e) => addPhotos(e.target.files)} /><span className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border hairline font-semibold"><ImagePlus className="size-5" />{up ? t('posting') : t('add_photos')}</span></label>
           <label className="flex-1"><input type="file" accept="image/*" hidden onChange={(e) => addPhotos(e.target.files, true)} /><span className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marigold-500 font-semibold text-ink-900"><Camera className="size-5" />{t('group_photo')}</span></label>

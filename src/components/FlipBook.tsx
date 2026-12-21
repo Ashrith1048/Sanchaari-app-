@@ -2,13 +2,14 @@ import { useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useMotionValue, useTransform, animate, useReducedMotion, type PanInfo } from 'motion/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { EASE } from './fx'
+import { play } from '../lib/sfx'
 
 /** A read-only book. Drag a page left to turn it, right to go back. The leaf lifts and curls with your finger. */
 export function FlipBook({ pages, label }: { pages: ReactNode[]; label?: string }) {
   const [i, setI] = useState(0)
   const [dir, setDir] = useState(1)
   const reduce = useReducedMotion()
-  const go = (n: number) => { if (n < 0 || n >= pages.length) return; setDir(n > i ? 1 : -1); setI(n); try { navigator.vibrate?.(7) } catch { /* ignore */ } }
+  const go = (n: number) => { if (n < 0 || n >= pages.length) return; setDir(n > i ? 1 : -1); setI(n); play('page'); try { navigator.vibrate?.(7) } catch { /* ignore */ } }
   return (
     <div className="[perspective:1800px]">
       <div className="relative mx-auto w-full max-w-[380px]">

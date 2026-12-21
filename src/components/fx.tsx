@@ -101,4 +101,13 @@ export function SeatMeter({ taken, total, className = '' }: { taken: number; tot
   )
 }
 
+/** Rises in with a spring, one after another by index. Used for rows of cards. */
+export function Rise({ children, i = 0, className = '' }: { children: ReactNode; i?: number; className?: string }) {
+  const reduce = useReducedMotion()
+  return (
+    <motion.div className={className} initial={reduce ? false : { opacity: 0, y: 30, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ type: 'spring', stiffness: 260, damping: 26, delay: Math.min(i, 6) * 0.07 }}>{children}</motion.div>
+  )
+}
+
 export { motion, EASE }

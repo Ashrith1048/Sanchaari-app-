@@ -22,7 +22,7 @@ export default function Messages() {
       <TopBar title={t('inbox')} />
       <div className="p-3"><Seg value={tab} onChange={setTab} options={[{ v: 'inbox', l: t('inbox') }, { v: 'req', l: `${t('requests_tab')}${reqN ? ` (${reqN})` : ''}` }]} /></div>
       {!rows ? <Spinner /> : list.length === 0 ? <Empty text={t('no_msgs')} /> : <ul>{list.map((r) => (
-        <li key={r.thread_id}><Link to={`/app/m/${r.thread_id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-sand-100 dark:hover:bg-night-900">
+        <li key={r.thread_id}><Link to={`/app/m/${r.thread_id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-sand-100 dark:hover:bg-night-900">
           <Avatar url={r.avatar_url} name={r.name} size={48} />
           <div className="min-w-0 flex-1"><div className="flex justify-between gap-2"><span className="truncate font-semibold">{r.name}</span><span className="muted shrink-0 text-xs">{ago(r.last_at, lang)}</span></div>
             <div className={`truncate text-sm ${r.unread ? 'font-semibold' : 'muted'}`}>{r.last_body}</div></div>
@@ -79,7 +79,7 @@ export function Thread() {
   return (
     <div className="mx-auto flex h-dvh max-w-xl flex-col">
       <TopBar title={other ? <div className="flex items-center gap-2"><Avatar url={other.avatar_url} name={other.name} size={32} /><NameLine p={other} small /></div> : ''} />
-      <div className="flex-1 space-y-2 overflow-y-auto p-4">
+      <div className="flex-1 space-y-2 overflow-y-auto p-5">
         {msgs.map((m) => { const mine = m.sender === me.profile.id; return (
           <div key={m.id} className={`flex ${mine ? 'justify-end' : ''}`}><div className={`max-w-[78%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-teal-800 text-white dark:bg-teal-600' : 'rounded-bl-md bg-white dark:bg-night-800'}`}>
             <p className="whitespace-pre-line text-[15px]">{m.body}</p><div className={`text-right text-[10px] ${mine ? 'text-white/70' : 'muted'}`}>{fmtTime(m.created_at, lang)}</div></div></div>
@@ -87,7 +87,7 @@ export function Thread() {
         <div ref={end} />
       </div>
       {incomingRequest ? (
-        <div className="safe-b space-y-3 border-t hairline p-4"><p className="text-sm">{t('req_from', { name: other?.name ?? '' })}</p><div className="flex gap-2"><Button className="flex-1" onClick={() => decide(true)}>{t('accept')}</Button><Button variant="outline" className="flex-1" onClick={() => decide(false)}>{t('decline')}</Button></div></div>
+        <div className="safe-b space-y-4 border-t hairline p-5"><p className="text-sm">{t('req_from', { name: other?.name ?? '' })}</p><div className="flex gap-2"><Button className="flex-1" onClick={() => decide(true)}>{t('accept')}</Button><Button variant="outline" className="flex-1" onClick={() => decide(false)}>{t('decline')}</Button></div></div>
       ) : (
         <div className="safe-b border-t hairline p-3">
           {!th.accepted && <p className="muted mb-2 text-xs">{t('msg_request_note')}</p>}

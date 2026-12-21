@@ -11,6 +11,31 @@ import { LogoMark } from '../../components/Logo'
 import { BADGES, ALL_BADGES, badgeCard } from '../../lib/badges'
 import { uploadMedia } from '../../lib/upload'
 import { openShare } from '../../components/ShareSheet'
+import { motion, useReducedMotion } from 'motion/react'
+import { play, buzz } from '../../lib/sfx'
+
+/** A city stamp that slams onto the page with a thud each time its page is opened. */
+function StampSeal({ tone, rot, delay, children }: { tone: string; rot: number; delay: number; children: React.ReactNode }) {
+  const reduce = useReducedMotion()
+  useEffect(() => {
+    if (reduce) return
+    const t = window.setTimeout(() => { play('stamp'); buzz(16) }, (delay + 0.2) * 1000)
+    return () => clearTimeout(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="relative size-32 shrink-0">
+      {!reduce && <motion.span className="absolute inset-0 rounded-full border-2" style={{ borderColor: tone }}
+        initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: [0.9, 1.6], opacity: [0, 0.5, 0] }} transition={{ delay: delay + 0.2, duration: 0.6, ease: 'easeOut' }} />}
+      <motion.div className="relative grid size-32 place-items-center rounded-full border-[4px] border-double text-center mix-blend-multiply" style={{ borderColor: tone, color: tone }}
+        initial={reduce ? false : { scale: 2.3, opacity: 0, rotate: rot - 24, y: -30 }}
+        animate={{ scale: 1, opacity: 1, rotate: rot, y: 0 }}
+        transition={{ delay, type: 'spring', stiffness: 700, damping: 24, mass: 1.1 }}>
+        <div className="absolute inset-2 rounded-full border-2" style={{ borderColor: tone }} />
+        {children}
+      </motion.div>
+    </div>
+  )
+}
 
 export type PassportData = {
   member_no: number; issued_at: string | null; home_city: string
@@ -72,10 +97,9 @@ export default function PassportBook() {
           <div className="eyebrow text-ink-500">{t('pp_stamps')} · {String(i + 1).padStart(2, '0')}</div>
           {pair.map((s, k) => { const tone = STAMP_TONES[(i * 2 + k) % STAMP_TONES.length]; return (
             <Link key={s.key} to={s.slug ? `/app/place/${s.slug}` : '#'} viewTransition className="flex items-center gap-4">
-              <div className="relative grid size-32 shrink-0 place-items-center rounded-full border-[4px] border-double text-center mix-blend-multiply" style={{ borderColor: tone, color: tone, transform: `rotate(${k ? 8 : -10}deg)` }}>
-                <div className="absolute inset-2 rounded-full border-2" style={{ borderColor: tone }} />
+              <StampSeal tone={tone} rot={k ? 8 : -10} delay={0.5 + k * 0.55}>
                 <div className="px-3"><div className="text-[8px] font-extrabold uppercase tracking-[.25em]">Sanchaari</div><div className="font-display text-[19px] leading-none">{s.name}</div><div className="mt-1 text-[8.5px] font-extrabold uppercase tracking-[.14em]">{fmtDate(s.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
-              </div>
+              </StampSeal>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[15px] font-bold">{s.name}</div><div className="truncate text-xs text-ink-500">{s.state}{s.via ? ' · ' + s.via : ''}</div>
                 {s.photos.length > 0 && <div className="mt-2 flex -space-x-3">{s.photos.slice(0, 4).map((u, j) => <img key={j} src={img(u, 160)} alt="" className="size-12 rounded-lg border-2 border-[#f4f1ea] object-cover shadow" style={{ transform: `rotate(${(j % 2 ? 1 : -1) * (4 + j)}deg)` }} />)}</div>}

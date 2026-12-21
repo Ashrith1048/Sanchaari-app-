@@ -19,11 +19,11 @@ export default function Connect() {
   return (
     <div className="mx-auto max-w-xl pb-10">
       <TopBar title={t('nav_connect')} />
-      <div className="px-4 pt-4">
+      <div className="px-5 pt-4">
         <div className="flex items-start gap-3"><span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-marigold-500 text-ink-900"><TrainFront className="size-6" /></span><div><h1 className="font-display text-[26px] leading-tight">{t('cn_title')}</h1><p className="muted mt-1 text-sm">{t('cn_sub')}</p></div></div>
         <div className="mt-4"><Seg value={tab} onChange={setTab} options={[{ v: 'find', l: t('cn_search') }, { v: 'post', l: t('cn_post') }, { v: 'mine', l: t('cn_requests') }]} /></div>
       </div>
-      <div className="px-4 pt-4">{tab === 'find' ? <Find /> : tab === 'post' ? <PostJourney onDone={() => setTab('mine')} /> : <Mine />}</div>
+      <div className="px-5 pt-4">{tab === 'find' ? <Find /> : tab === 'post' ? <PostJourney onDone={() => setTab('mine')} /> : <Mine />}</div>
     </div>
   )
 }
@@ -52,7 +52,7 @@ function Find() {
   }
   useEffect(() => { search() }, [mode]) // eslint-disable-line
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <ModeSwitch mode={mode} set={(m) => { setMode(m); setList(null) }} />
       {mode === 'train'
         ? <div className="grid grid-cols-2 gap-2"><Field label={t('cn_train_no')}><input className="field font-mono" inputMode="numeric" maxLength={5} placeholder="12627" value={no} onChange={(e) => setNo(e.target.value.replace(/\D/g, ''))} /></Field><Field label={t('cn_date')}><input type="date" className="field" min={todayIST()} max={addDays(todayIST(), 120)} value={date} onChange={(e) => setDate(e.target.value)} /></Field></div>
@@ -76,7 +76,7 @@ function JourneyRow({ j, sent, onSent }: { j: Journey; sent?: boolean; onSent?: 
     onSent?.()
   }
   return (
-    <li className="card p-4">
+    <li className="card p-5">
       <div className="flex items-center gap-3">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-ink-900 text-marigold-400 dark:bg-white/10"><I className="size-5" /></span>
         <div className="min-w-0 flex-1">

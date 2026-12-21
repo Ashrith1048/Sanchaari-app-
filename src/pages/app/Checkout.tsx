@@ -39,12 +39,12 @@ export default function Checkout() {
   return (
     <div className="mx-auto max-w-lg pb-10">
       <TopBar title={t('checkout')} />
-      <div className="space-y-4 p-4">
+      <div className="space-y-4 p-5">
         <div className="card flex gap-3 overflow-hidden p-3">
           <img src={img(trip.cover_url || trip.place?.photo_url, 300)} alt="" className="size-20 rounded-xl object-cover" />
           <div className="min-w-0"><div className="font-semibold leading-snug">{trip.title}</div><div className="muted text-sm">{fmtRange(trip.start_date, trip.end_date, lang)} · {trip.host?.name}</div></div>
         </div>
-        <div className="card p-4">
+        <div className="card p-5">
           <div className="mb-2 font-semibold">{t('price_breakdown')}</div>
           <div className="flex justify-between py-1 text-[15px]"><span>{t('trip_price')}</span><span>{inr(b.price)}</span></div>
           <div className="flex justify-between py-1 text-[15px]"><span>{t('platform_fee')}</span><span>{inr(b.fee)}</span></div>

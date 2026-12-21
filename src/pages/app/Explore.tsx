@@ -63,31 +63,31 @@ export default function Explore() {
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="safe-t sticky top-0 z-30 space-y-3 border-b hairline bg-sand-50/95 px-4 pb-3 pt-3 backdrop-blur dark:bg-night-950/95">
+      <div className="safe-t sticky top-0 z-30 space-y-4 border-b hairline bg-sand-50/95 px-5 pb-3 pt-3 backdrop-blur dark:bg-night-950/95">
         <div className="relative"><Search className="muted absolute left-3.5 top-3 size-5" /><input className="field pl-11" placeholder={t('explore_search')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('explore_search')} /></div>
         <Seg value={tab} onChange={setTab} options={[{ v: 'trips', l: t('trips') }, { v: 'places', l: t('places') }, { v: 'people', l: t('people') }]} />
-        {tab !== 'people' && <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        {tab !== 'people' && <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
           <button className={`chip shrink-0 ${!vibe ? 'chip-on' : ''}`} aria-pressed={!vibe} onClick={() => setVibe('')}>{t('vibe')}: {lang === 'hi' ? 'सब' : 'All'}</button>
           {VIBES.map((v) => <button key={v} className={`chip shrink-0 ${vibe === v ? 'chip-on' : ''}`} onClick={() => setVibe(vibe === v ? '' : v)}>{t('v_' + v)}</button>)}
         </div>}
-        {tab === 'trips' && <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        {tab === 'trips' && <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
           {[['any', t('any_time')], ['wk1', t('this_wknd')], ['wk2', t('next_wknd')], ['30', t('this_month')], ['free', t('my_free')]].map(([v, l]) => <button key={v} className={`chip shrink-0 ${when === v ? 'chip-on' : ''}`} onClick={() => setWhen(when === v ? 'any' : v)}>{l}</button>)}
         </div>}
-        {tab === 'trips' && <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+        {tab === 'trips' && <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
           {[['free', t('b_free')], ['u3', t('b_u3')], ['3to6', t('b_3to6')], ['o6', t('b_o6')]].map(([v, l]) => <button key={v} className={`chip shrink-0 ${budget === v ? 'chip-on' : ''}`} aria-pressed={budget === v} onClick={() => setBudget(budget === v ? '' : v)}>{l}</button>)}
         </div>}
       </div>
       <GuestBanner />
-      <div className="grid grid-cols-2 gap-3 px-4 pt-4">
-        <Link to="/app/map" viewTransition className="group relative overflow-hidden rounded-3xl bg-night-900 p-4 text-white">
+      <div className="grid grid-cols-2 gap-3 px-5 pt-4">
+        <Link to="/app/map" viewTransition className="group relative overflow-hidden rounded-3xl bg-night-900 p-5 text-white">
           <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-marigold-500/30 blur-2xl transition group-hover:scale-125" />
           <MapIcon className="relative size-6 text-marigold-400" /><div className="relative mt-3 font-display text-[20px] leading-tight">{t('map_title')}</div><div className="relative text-[12px] text-white/60">{t('map_l_photos')} · {t('map_l_scam')}</div>
         </Link>
-        <Link to="/app/connect" className="group relative overflow-hidden rounded-3xl border hairline bg-white/60 p-4 dark:bg-white/[.04]">
+        <Link to="/app/connect" className="group relative overflow-hidden rounded-3xl border hairline bg-white/60 p-5 dark:bg-white/[.04]">
           <TrainFront className="size-6" /><div className="mt-3 font-display text-[20px] leading-tight">{t('nav_connect')}</div><div className="muted text-[12px]">{t('cn_train')} · {t('cn_bus')}</div>
         </Link>
       </div>
-      <div className="p-4">
+      <div className="p-5">
         {tab === 'trips' && (when === 'free' && freeSats.length === 0
           ? <Empty text={t('free_wknd_none')} action={<Link to={me ? '/app/settings#weekends' : '/app/login'} className="font-semibold text-teal-800 underline dark:text-teal-500">{t('set_free')}</Link>} />
           : !filtered ? <Spinner /> : filtered.length === 0 ? <Empty text={t('no_results')} />

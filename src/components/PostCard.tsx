@@ -11,6 +11,7 @@ import { Avatar, Button, NameLine, Sheet, useToast } from './ui'
 import { ReportSheet } from './ReportSheet'
 import { useGuestGate } from './AppShell'
 import { openShare, type ShareRef } from './ShareSheet'
+import { play } from '../lib/sfx'
 
 export type PostStats = { likes: number; liked: boolean; saved: boolean; comments: number }
 
@@ -109,6 +110,7 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
   const like = async () => {
     if (!gate()) return
     const was = s.liked
+    if (!was) play('pop', { pitch: 1.5 })
     setS({ ...s, liked: !was, likes: s.likes + (was ? -1 : 1) })
     const r = was ? await sb.from('sn_likes').delete().match({ post_id: post.id, user_id: me!.profile.id }) : await sb.from('sn_likes').insert({ post_id: post.id, user_id: me!.profile.id })
     if (r.error) setS(s)
@@ -134,8 +136,8 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
   }
 
   return (
-    <article className="card mx-3 mb-4 overflow-hidden pb-3 shadow-[0_20px_40px_-30px_rgba(0,0,0,.5)] sm:mx-0 sm:mb-5">
-      <header className="flex items-center gap-3 px-4 py-3">
+    <article className="card overflow-hidden pb-4 shadow-[0_20px_40px_-30px_rgba(0,0,0,.5)]">
+      <header className="flex items-center gap-3 py-3.5 pl-4 pr-2">
         {a && <Link to={`/app/u/${a.handle}`}><Avatar url={a.avatar_url} name={a.name} size={38} /></Link>}
         <div className="min-w-0 flex-1">
           {a && <NameLine p={a} />}
@@ -148,7 +150,7 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
         <Carousel post={post} />
         <AnimatePresence>{burst && <motion.span initial={{ scale: 0.2, opacity: 0, rotate: -15 }} animate={{ scale: [0.2, 1.25, 1], opacity: 1, rotate: 0 }} exit={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="pointer-events-none absolute inset-0 m-auto grid size-28 place-items-center"><Heart className="size-24 fill-white text-white drop-shadow-xl" /></motion.span>}</AnimatePresence>
       </div>
-      <div className="flex items-center gap-1 px-2 pt-2">
+      <div className="flex items-center gap-0.5 px-2 pt-2.5">
         <motion.button whileTap={{ scale: 0.75 }} onClick={like} className="grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><motion.span key={String(s.liked)} initial={s.liked ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }}><Heart className={`size-6 ${s.liked ? 'fill-red-500 text-red-500' : ''}`} /></motion.span></motion.button>
         <button onClick={() => setCm(true)} className="grid size-10 place-items-center rounded-full" aria-label={t('comment')}><MessageCircle className="size-6" /></button>
         <button onClick={() => share(`/app/p/${post.id}`, post.caption.slice(0, 60) || 'Sanchaari', toast, t, { type: 'post', id: post.id })} className="grid size-10 place-items-center rounded-full" aria-label={t('share')}><Send className="size-6" /></button>

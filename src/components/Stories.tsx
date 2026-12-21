@@ -27,7 +27,7 @@ export function StoryBar() {
   const mineHas = groups.some((g) => g.user.id === me?.profile.id)
   return (
     <>
-      <div className="no-scrollbar flex gap-4 overflow-x-auto px-4 py-3">
+      <div className="no-scrollbar flex gap-4 overflow-x-auto px-5 py-3">
         {me && !mineHas && (
           <Link to="/app/create?mode=story" className="flex w-16 shrink-0 flex-col items-center gap-1">
             <span className="relative"><Avatar url={me.profile.avatar_url} name={me.profile.name || me.profile.handle} size={60} /><span className="absolute -bottom-0.5 -right-0.5 grid size-5 place-items-center rounded-full border-2 border-sand-50 bg-teal-800 text-white dark:border-night-950"><Plus className="size-3" /></span></span>

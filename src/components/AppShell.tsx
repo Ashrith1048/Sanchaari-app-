@@ -1,11 +1,13 @@
-import { Navigate, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
+import { useEffect } from 'react'
 import { Bell, Compass, Home, MessageCircle, Plus, Settings, Ticket, User, Bookmark, Map as MapIcon, TrainFront } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
 import { Logo } from './Logo'
 import { Avatar } from './ui'
 import { LangSwitch } from './LangSwitch'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
+import { play } from '../lib/sfx'
 import { REFRESH_EVENT } from './PullToRefresh'
 import { ShareHost } from './ShareSheet'
 
@@ -24,6 +26,10 @@ export function AppShell() {
   const { t } = useT()
   const { me } = useAuth()
   const loc = useLocation()
+  const navType = useNavigationType()
+  const reduce = useReducedMotion()
+  // A new screen starts at the top; going back keeps where you were.
+  useEffect(() => { if (navType !== 'POP') scrollTo(0, 0) }, [loc.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   const hideNav = /^\/app\/(room|m\/|checkout|trip\/|map)/.test(loc.pathname)
   // New travellers get their passport (onboarding) before anything else.
   if (me && me.profile.account_type === 'traveller' && !me.profile.onboarded_at && !me.profile.is_sample) return <Navigate to="/app/passport" replace />
@@ -62,7 +68,12 @@ export function AppShell() {
         </div>
       </aside>
       <ShareHost />
-      <main className={`min-w-0 flex-1 ${hideNav ? '' : 'pb-28 lg:pb-0'}`}><Outlet /></main>
+      <main className={`min-w-0 flex-1 ${hideNav ? '' : 'pb-32 lg:pb-0'}`}>
+        {/* Screens slide in from the side you are going: from the right going forward, from the left going back. */}
+        <motion.div key={loc.pathname} initial={reduce ? false : { opacity: 0, x: navType === 'POP' ? -22 : 22 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}>
+          <Outlet />
+        </motion.div>
+      </main>
       {!hideNav && (
         <nav className="safe-b pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-3 lg:hidden" aria-label="Main">
           <div className="pointer-events-auto mx-auto flex h-[68px] max-w-md items-center justify-around rounded-[28px] border border-black/5 bg-white/75 px-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/70">
@@ -73,10 +84,11 @@ export function AppShell() {
                 // A second tap on Home scrolls to the top and loads new posts.
                 if (i.to === '/app' && loc.pathname === '/app') { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); dispatchEvent(new Event(REFRESH_EVENT)); try { navigator.vibrate?.(6) } catch { /* ignore */ } }
                 else if (loc.pathname === i.to) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }
+                else play('tap')
               }} className={({ isActive }) => `relative flex h-14 w-14 flex-col items-center justify-center gap-1 text-[10px] font-bold tracking-wide transition active:scale-90 ${isActive ? 'text-ink-900 dark:text-white' : 'text-ink-500 dark:text-sand-100/45'}`}>
                 {({ isActive }) => <>
                   {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-2xl bg-black/[.05] dark:bg-white/[.08]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
-                  <i.icon className="relative size-[22px]" strokeWidth={isActive ? 2.4 : 1.8} /><span className="relative">{i.label}</span>
+                  <motion.span className="relative" animate={isActive && !reduce ? { y: [0, -4, 0], scale: [1, 1.12, 1] } : { y: 0, scale: 1 }} transition={{ duration: 0.4, ease: [0.34, 1.56, 0.64, 1] }}><i.icon className="size-[22px]" strokeWidth={isActive ? 2.4 : 1.8} /></motion.span><span className="relative">{i.label}</span>
                 </>}
               </NavLink>
             ))}

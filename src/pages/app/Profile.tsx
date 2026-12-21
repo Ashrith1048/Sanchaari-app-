@@ -75,7 +75,7 @@ export default function Profile() {
       <TopBar back={!mine} title={<span>@{p.handle}</span>} right={mine
         ? <Link to="/app/settings" className="grid size-10 place-items-center" aria-label={t('settings')}><Settings className="size-5" /></Link>
         : <button onClick={() => (gate() ? setMenu(true) : null)} className="grid size-10 place-items-center" aria-label={t('more')}><MoreHorizontal className="size-5" /></button>} />
-      <div className="px-4 pt-5">
+      <div className="px-5 pt-5">
         <div className="flex items-center gap-5">
           <Avatar url={p.avatar_url} name={p.name || p.handle} size={84} />
           <div className="flex flex-1 justify-around text-center">
@@ -102,28 +102,28 @@ export default function Profile() {
         {!p.can_see && <p className="mt-4 flex items-center gap-2 rounded-xl bg-sand-100 px-3.5 py-3 text-sm dark:bg-night-800"><Lock className="size-4" />{t('private_profile')}</p>}
 
         {p.can_see && p.prompts.length > 0 && <section className="mt-6 space-y-2"><h3 className="text-sm font-semibold uppercase tracking-wide text-teal-800 dark:text-teal-500">{t('prompts')}</h3>
-          {p.prompts.map((x, i) => <div key={i} className="card p-4"><div className="muted text-sm">{x.q}</div><div className="mt-1 font-display text-lg leading-snug">{x.a}</div>
+          {p.prompts.map((x, i) => <div key={i} className="card p-5"><div className="muted text-sm">{x.q}</div><div className="mt-1 font-display text-lg leading-snug">{x.a}</div>
             {!mine && !p.blocked && <button onClick={() => message(`${x.q}: ${x.a}`)} className="mt-2 text-sm font-semibold text-teal-800 dark:text-teal-500">{t('prompt_reply')} →</button>}</div>)}
         </section>}
 
         {p.account_type === 'traveller' && <>
           {mine && me && (() => { const c = completion({ ...me.profile }, !!me.private?.emergency_phone); return c.pct < 100 && (
-            <Link to="/app/settings/profile" className="card mt-5 flex items-center gap-3 p-4">
+            <Link to="/app/settings/profile" className="card mt-5 flex items-center gap-3 p-5">
               <div className="relative grid size-12 place-items-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="3" /><circle cx="18" cy="18" r="15.5" fill="none" className="stroke-marigold-500" strokeWidth="3" strokeDasharray={`${c.pct * 0.974} 100`} strokeLinecap="round" /></svg><span className="text-[12px] font-extrabold">{c.pct}%</span></div>
               <div className="min-w-0 flex-1"><div className="font-bold">{t('complete', { n: c.pct })}</div><div className="muted text-[13px]">{t('edit_profile')}</div></div><ArrowRight className="size-4" />
             </Link>) })()}
           {!mine && me && taste && (() => { const v = vibeMatch(me.profile as Taste, taste); return v != null && (
-            <div className="mt-5 flex items-center gap-3 rounded-3xl bg-night-900 p-4 text-white">
+            <div className="mt-5 flex items-center gap-3 rounded-3xl bg-night-900 p-5 text-white">
               <Meelu size={58} plate={`${v}%`} bob={false} label={`Vibe match ${v} percent`} />
               <div className="min-w-0 flex-1"><div className="font-bold">{t('vibe_match', { n: v })}</div><div className="text-[12.5px] text-white/60">{(taste.likes ?? []).filter((x) => (me.profile.likes ?? []).includes(x)).slice(0, 3).map((x) => tasteLabel(lang, 'l_' + x)).join(' · ')}</div></div>
             </div>) })()}
-          <Link to={`/app/u/${p.handle}/passport`} className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl p-4 text-white" style={{ background: 'radial-gradient(120% 120% at 0% 0%, var(--brand-700), var(--night-950))' }}>
+          <Link to={`/app/u/${p.handle}/passport`} className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl p-5 text-white" style={{ background: 'radial-gradient(120% 120% at 0% 0%, var(--brand-700), var(--night-950))' }}>
             <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-marigold-400/25" />
             <LogoMark size={44} tone="light" />
             <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{t('pp_open')}</div><div className="text-[12px] text-white/60">{t('pp_stamps')} · {t('pp_badges')}</div></div>
             <div className="relative flex -space-x-3">{p.stamps.slice(0, 3).map((s, i) => <span key={s.slug} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-marigold-400 bg-night-950/60 text-[8px] font-bold uppercase text-marigold-400" style={{ transform: `rotate(${(i - 1) * 10}deg)` }}>{(lang === 'hi' ? s.name_hi || s.name : s.name).slice(0, 7)}</span>)}</div>
           </Link>
-          {mine && <Link to="/app/recap" className="card mt-3 flex items-center gap-3 p-4"><BarChart3 className="size-5" /><span className="flex-1 font-bold">{t('pp_recap', { year: new Date().getFullYear() })}</span><ArrowRight className="size-4" /></Link>}
+          {mine && <Link to="/app/recap" className="card mt-3 flex items-center gap-3 p-5"><BarChart3 className="size-5" /><span className="flex-1 font-bold">{t('pp_recap', { year: new Date().getFullYear() })}</span><ArrowRight className="size-4" /></Link>}
         </>}
       </div>
 
@@ -134,7 +134,7 @@ export default function Profile() {
         </div>
         {tab === 'posts' ? (posts.length === 0 ? <p className="muted p-8 text-center">{t('no_posts')}</p> : <div className="grid grid-cols-3 gap-0.5">{posts.map((x) => (
           <Link key={x.id} to={`/app/p/${x.id}`} className="relative aspect-square bg-sand-100 dark:bg-night-800">{x.media[0]?.type === 'video' ? <video src={x.media[0].url} className="size-full object-cover" muted /> : <img src={img(x.media[0]?.url, 400)} alt="" loading="lazy" className="size-full object-cover" />}{x.media.length > 1 && <span className="absolute right-1.5 top-1.5 size-3 rounded-sm border-2 border-white" />}</Link>
-        ))}</div>) : (trips.length === 0 ? <p className="muted p-8 text-center">{t('no_trips_here')}</p> : <div className="grid gap-4 p-4 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>)}
+        ))}</div>) : (trips.length === 0 ? <p className="muted p-8 text-center">{t('no_trips_here')}</p> : <div className="grid gap-4 p-5 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>)}
       </>}
 
       <Sheet open={menu} onClose={() => setMenu(false)}>

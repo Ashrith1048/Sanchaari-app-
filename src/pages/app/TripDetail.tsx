@@ -149,7 +149,7 @@ export default function TripDetail() {
         </div>
       </div>
 
-      <div className="px-4 pt-5">
+      <div className="px-5 pt-5">
         <Link to={trip.place ? `/app/place/${trip.place.slug}` : '#'} className="inline-flex items-center gap-1.5 text-[13px] font-bold text-teal-800 dark:text-teal-400"><MapPin className="size-4" />{(lang === 'hi' && trip.place?.name_hi) || trip.place?.name}</Link>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[15px]">
           <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4 text-teal-700" />{fmtRange(trip.start_date, trip.end_date, lang)} · {nights(trip.start_date, trip.end_date)}N</span>
@@ -161,7 +161,7 @@ export default function TripDetail() {
         {notOpen && <p className="mt-3 rounded-xl bg-teal-50 px-3.5 py-2.5 text-sm text-teal-900 dark:bg-night-800 dark:text-teal-100"><Clock className="mr-1 inline size-4" />{t('opens_at', { when: fmtDateTime(trip.drop_at!, lang) })}{trip.followers_early && ` · ${t('early_access')}`}</p>}
 
         {trip.host && (
-          <div className="card mt-5 flex items-center gap-3 p-4">
+          <div className="card mt-5 flex items-center gap-3 p-5">
             <Link to={`/app/u/${trip.host.handle}`}><Avatar url={trip.host.avatar_url} name={trip.host.name} size={52} /></Link>
             <div className="min-w-0 flex-1">
               <div className="muted text-xs">{t('trip_host')}</div>
@@ -173,7 +173,7 @@ export default function TripDetail() {
         )}
 
         {/* Outside the group people see only how many are going and the mix. Names are for members. */}
-        <section className="card mt-6 p-4">
+        <section className="card mt-6 p-5">
           <h3 className="font-semibold">{t('crowd_title')}</h3>
           {crowd && crowd.going > 0 ? <>
             <div className="mt-2 flex items-baseline gap-2"><span className="font-display text-[34px] leading-none">{crowd.going}</span><span className="muted text-sm">{crowd.women} {t(crowd.women === 1 ? 'c_woman' : 'c_women')} · {crowd.men} {t(crowd.men === 1 ? 'c_man' : 'c_men')}{crowd.other > 0 ? t('crowd_other', { o: crowd.other }) : ''}</span></div>
@@ -204,13 +204,13 @@ export default function TripDetail() {
         <div className="grid gap-x-8 sm:grid-cols-2"><List title={t('included')} items={trip.inclusions} /><List title={t('excluded')} items={trip.exclusions} icon="x" /></div>
         <div className="grid gap-x-8 sm:grid-cols-2"><List title={t('dos')} items={trip.dos} /><List title={t('donts')} items={trip.donts} icon="x" /></div>
         {(trip.stay || trip.transport) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {trip.stay && <div className="card p-4"><BedDouble className="mb-1 size-5 text-teal-700" /><div className="muted text-xs">{t('stay')}</div><div className="font-medium">{trip.stay}</div></div>}
-          {trip.transport && <div className="card p-4"><Bus className="mb-1 size-5 text-teal-700" /><div className="muted text-xs">{t('transport')}</div><div className="font-medium">{trip.transport}</div></div>}
+          {trip.stay && <div className="card p-5"><BedDouble className="mb-1 size-5 text-teal-700" /><div className="muted text-xs">{t('stay')}</div><div className="font-medium">{trip.stay}</div></div>}
+          {trip.transport && <div className="card p-5"><Bus className="mb-1 size-5 text-teal-700" /><div className="muted text-xs">{t('transport')}</div><div className="font-medium">{trip.transport}</div></div>}
         </div>}
         {trip.cancel_policy && <section className="mt-6"><h3 className="mb-1 font-semibold">{t('policy')}</h3><p className="muted text-[15px]">{trip.cancel_policy}</p></section>}
 
         {(reviews.length > 0 || canReview) && <section className="mt-8"><h3 className="mb-3 font-semibold">{t('reviews')}</h3>
-          {canReview && <div className="card mb-4 p-4">
+          {canReview && <div className="card mb-4 p-5">
             <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => setRv({ ...rv, rating: n })} aria-label={`${n}`}><Star className={`size-7 ${n <= rv.rating ? 'fill-marigold-500 text-marigold-500' : 'text-sand-200'}`} /></button>)}</div>
             <textarea className="field mt-3 min-h-20" placeholder={t('review_ph')} maxLength={600} value={rv.body} onChange={(e) => setRv({ ...rv, body: e.target.value })} />
             <Button className="mt-3" onClick={review}>{t('write_review')}</Button>
@@ -220,7 +220,7 @@ export default function TripDetail() {
       </div>
 
       <div className="safe-b pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:left-72">
-        <motion.div initial={{ y: 100 }} animate={{ y: 0 }} transition={{ delay: 0.5, type: 'spring', stiffness: 260, damping: 28 }} className="pointer-events-auto mx-auto flex max-w-3xl items-center gap-3 rounded-[26px] border border-black/5 bg-white/80 px-4 py-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/80">
+        <motion.div initial={{ y: 100 }} animate={{ y: 0 }} transition={{ delay: 0.5, type: 'spring', stiffness: 260, damping: 28 }} className="pointer-events-auto mx-auto flex max-w-3xl items-center gap-3 rounded-[26px] border border-black/5 bg-white/80 px-5 py-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/80">
           {trip.status === 'published' && !ended && <div className="shrink-0">
             {trip.kind === 'free' ? <div className="font-semibold text-teal-800 dark:text-teal-500">{t('free_trip')}</div> : <>
               <div className="text-[20px] font-extrabold leading-tight tracking-tight">{inr(price)}{price !== trip.price_per_head && <span className="muted ml-1.5 text-sm font-normal line-through">{inr(trip.price_per_head)}</span>}</div>

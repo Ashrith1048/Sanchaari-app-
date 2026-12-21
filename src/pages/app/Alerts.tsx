@@ -54,16 +54,16 @@ export default function Alerts({ host = false }: { host?: boolean }) {
     <div className="mx-auto max-w-xl pb-8">
       {!host && <TopBar title={t('act_title')} right={<Button size="sm" variant="ghost" onClick={readAll}>{t('mark_read')}</Button>} />}
       {host && <div className="flex justify-end p-2"><Button size="sm" variant="ghost" onClick={readAll}>{t('mark_read')}</Button></div>}
-      {push && push !== 'on' && <div className="card mx-4 mt-3 flex items-center gap-3 p-4">
+      {push && push !== 'on' && <div className="card mx-5 mt-3 flex items-center gap-3 p-5">
         <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-marigold-500 text-ink-900"><BellRing className="size-5" /></span>
         <div className="min-w-0 flex-1"><div className="font-bold">{t('push_on')}</div><div className="muted text-[13px]">{push === 'blocked' ? t('push_blocked') : push === 'unsupported' ? t('push_unsupported') : t('push_on_sub')}</div></div>
         {push === 'off' && <Button size="sm" onClick={async () => setPush(await enablePush(me.profile.id))}>{t('push_on').split(' ').slice(0, 2).join(' ')}</Button>}
       </div>}
       {!list ? <Spinner /> : list.length === 0 ? <Empty icon={<Bell className="size-8" />} text={t('act_empty')} /> : groups.filter(([, l]) => l.length).map(([g, l]) => (
         <section key={g} className="mt-4">
-          <h2 className="eyebrow muted px-4 pb-1">{g}</h2>
+          <h2 className="eyebrow muted px-5 pb-1">{g}</h2>
           <ul>{l.map((n) => { const I = n.kind === 'connect' || n.kind === 'connect_accepted' ? (n.data?.mode === 'bus' ? Bus : TrainFront) : KIND_ICON[n.kind] ?? Bell; const bt = n.kind === 'badge' ? BADGES[n.entity_id ?? ''] : null; return (
-            <li key={n.id}><Link to={notifLink(n, host, me.profile.handle)} onClick={() => !n.read_at && sb.from('sn_notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id).then(() => refresh())} className={`flex items-center gap-3 px-4 py-3 transition active:bg-black/5 ${n.read_at ? '' : 'bg-marigold-500/[.07]'} ${n.kind === 'sos' ? 'border-l-4 border-red-600' : ''}`}>
+            <li key={n.id}><Link to={notifLink(n, host, me.profile.handle)} onClick={() => !n.read_at && sb.from('sn_notifications').update({ read_at: new Date().toISOString() }).eq('id', n.id).then(() => refresh())} className={`flex items-center gap-3 px-5 py-3 transition active:bg-black/5 ${n.read_at ? '' : 'bg-marigold-500/[.07]'} ${n.kind === 'sos' ? 'border-l-4 border-red-600' : ''}`}>
               <div className="relative">
                 {n.actor ? <Avatar url={n.actor.avatar_url} name={n.actor.name} size={44} /> : <span className="grid size-11 place-items-center rounded-full border-4 border-double" style={{ borderColor: bt?.tone ?? '#888', color: bt?.tone ?? undefined }}>{bt ? <bt.icon className="size-5" /> : <Bell className="size-5" />}</span>}
                 {n.actor && <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-full bg-ink-900 text-white ring-2 ring-sand-50 dark:bg-white dark:text-ink-900 dark:ring-night-950"><I className="size-3.5" /></span>}

@@ -63,7 +63,7 @@ export default function Create() {
   return (
     <div className="mx-auto max-w-2xl pb-10">
       <TopBar title={t('create_title')} />
-      <div className="p-4">
+      <div className="p-5">
         <Seg value={mode} onChange={(m) => { setMode(m); setPicks([]) }} options={[{ v: 'post', l: t('new_post') }, { v: 'story', l: t('new_story') }, { v: 'trip', l: t('new_trip') }]} />
         {mode === 'trip' ? <div className="mt-5"><TripForm canPaid={false} onSaved={(id) => nav(`/app/trip/${id}`)} /></div> : (
           <div className="mt-5 space-y-5">
