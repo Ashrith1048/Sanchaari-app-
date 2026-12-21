@@ -11,7 +11,9 @@ import { CityInput } from '../../components/CityInput'
 import { Wordmark } from '../../components/Logo'
 import { Meelu } from '../../components/Meelu'
 import { VIBES } from './Explore'
-import { Ticker, EASE } from '../../components/fx'
+import { EASE, WordReveal } from '../../components/fx'
+import { RoadScene, RoadProgress, SoundToggle, StampScene, TickUp } from '../../components/onboarding'
+import { play, buzz, unlockAudio } from '../../lib/sfx'
 import { DISLIKES, LIKES, VIBE_QS, tasteLabel, type VibeAnswers } from '../../lib/vibe'
 
 /*
@@ -62,7 +64,6 @@ const L = {
 }
 
 const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '').slice(0, 20)
-const buzz = (p: number | number[]) => { try { navigator.vibrate?.(p) } catch { /* not supported */ } }
 type Form = { name: string; handle: string; city: string; styles: string[]; likes: string[]; dislikes: string[]; vibe: VibeAnswers; free: string[]; em_name: string; em_phone: string; women: boolean }
 
 export default function Passport() {
@@ -92,8 +93,8 @@ export default function Passport() {
   const questions = [s.c1q, s.c2q, s.c3q, s.c4q, s.c5q, s.c6q, s.c7q, s.c8q, s.c9q]
   const last = chapters.length - 1
   const valid = [f.name.trim().length > 1 && /^[a-z0-9_.]{3,24}$/.test(f.handle), f.city.trim().length > 1, true, true, true, true, true, true, true]
-  const go = (n: number) => { if (n < 0) { setOpen(false); return } if (n > last || (n > step && !valid[step])) return; setErr(''); setDir(n > step ? 1 : -1); setStep(n); buzz(8) }
-  const toggle = (k: 'styles' | 'likes' | 'dislikes', v: string, max: number) => setF((x) => { const on = x[k].includes(v); buzz(on ? 4 : 10); return { ...x, [k]: on ? x[k].filter((y) => y !== v) : x[k].length >= max ? x[k] : [...x[k], v] } })
+  const go = (n: number) => { unlockAudio(); if (n < 0) { play('page', { pitch: 0.8 }); setOpen(false); return } if (n > last || (n > step && !valid[step])) { play('tap', { pitch: 0.6 }); buzz([10, 40, 10]); return } setErr(''); setDir(n > step ? 1 : -1); setStep(n); play('page', { pitch: n > step ? 1 : 0.85 }); buzz(8) }
+  const toggle = (k: 'styles' | 'likes' | 'dislikes', v: string, max: number) => setF((x) => { const on = x[k].includes(v); buzz(on ? 4 : 10); play(on ? 'deselect' : x[k].length >= max ? 'tap' : 'select', { pitch: 0.9 + x[k].length * 0.05 }); return { ...x, [k]: on ? x[k].filter((y) => y !== v) : x[k].length >= max ? x[k] : [...x[k], v] } })
 
   async function issue() {
     setBusy(true); setErr('')
@@ -113,18 +114,19 @@ export default function Passport() {
 
   return (
     <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-night-950 px-4 py-8 text-sand-50">
-      <div className="glow pointer-events-none absolute -top-40 left-1/2 size-[640px] -translate-x-1/2 rounded-full bg-teal-600/20 blur-[120px]" />
-      <div className="pointer-events-none absolute -bottom-48 -right-32 size-[420px] rounded-full bg-marigold-500/15 blur-[110px]" />
+      <RoadScene step={stamped ? 99 : open ? step : -1} reduce={!!reduce} />
+      {!open && <div className="absolute right-4 top-4 z-20"><SoundToggle /></div>}
       {preview && <div className="absolute inset-x-0 top-3 z-20 mx-auto w-fit rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-white/60 backdrop-blur">{s.preview}</div>}
 
       <div className="relative w-full max-w-[400px] [perspective:1800px]">
         <AnimatePresence mode="wait">
-          {!open ? <Cover key="cover" s={s} reduce={!!reduce} onOpen={() => { buzz([6, 30, 14]); setOpen(true) }} />
+          {!open ? <Cover key="cover" s={s} reduce={!!reduce} onOpen={() => { unlockAudio(); play('cover'); buzz([6, 30, 14]); setOpen(true) }} />
           : !stamped ? (
             <motion.div key="book" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
               <div className="mb-4 flex items-center gap-3">
                 <button onClick={() => go(step - 1)} className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 active:scale-90" aria-label={s.back}><ArrowLeft className="size-5" /></button>
-                <div className="flex flex-1 gap-1">{chapters.map((_, i) => <div key={i} className="h-1 flex-1 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full bg-marigold-500" initial={false} animate={{ width: i <= step ? '100%' : '0%' }} transition={{ duration: 0.5, ease: EASE }} /></div>)}</div>
+                <RoadProgress step={step} total={chapters.length} reduce={!!reduce} />
+                <SoundToggle />
               </div>
 
               <div className="relative">
@@ -137,7 +139,7 @@ export default function Passport() {
                         <span className="eyebrow text-teal-800">{String(step + 1).padStart(2, '0')} · {chapters[step]}</span>
                         <span className="font-mono text-[10px] text-ink-500">SN·{String(step + 1).padStart(3, '0')}</span>
                       </div>
-                      <h1 className="mt-3 font-display text-[30px] leading-[1.05] text-ink-900">{questions[step]}</h1>
+                      <h1 className="mt-3 font-display text-[30px] leading-[1.05] text-ink-900">{reduce ? questions[step] : <WordReveal text={questions[step]} delay={0.25} />}</h1>
                       <div className="mt-5 flex-1">
                         {step === 0 && <div className="space-y-4">
                           <PaperField label={s.name}><input type="text" name="full-name" autoComplete="name" className="pp-input" value={f.name} maxLength={60} onChange={(e) => setF({ ...f, name: e.target.value, handle: f.handle && f.handle !== slug(f.name) ? f.handle : slug(e.target.value) })} /></PaperField>
@@ -147,7 +149,7 @@ export default function Passport() {
                         {step === 1 && <div className="space-y-3">
                           <div className="grid grid-cols-2 gap-2.5">
                             {CITIES.map((c) => { const on = f.city === c.en; return (
-                              <motion.button key={c.en} type="button" onClick={() => { buzz(10); setF({ ...f, city: c.en }) }} whileTap={{ scale: 0.95 }}
+                              <motion.button key={c.en} type="button" onClick={() => { buzz(10); play('select'); setF({ ...f, city: c.en }) }} whileTap={{ scale: 0.95 }}
                                 className={`relative overflow-hidden rounded-2xl border p-3.5 text-left transition ${on ? 'border-ink-900 bg-ink-900 text-sand-50' : 'border-ink-900/15 bg-white/50 text-ink-900'}`}>
                                 <div className={`font-display text-[24px] leading-none ${on ? 'text-marigold-400' : 'text-teal-800'}`}>{c.local}</div>
                                 <div className="mt-2 text-[13px] font-bold">{lang === 'hi' ? c.hi : c.en}</div>
@@ -160,10 +162,10 @@ export default function Passport() {
                         {step === 2 && <Chips items={VIBES} on={f.styles} label={(v) => t('v_' + v)} icon={(v) => VIBE_ICON[v]} onToggle={(v) => toggle('styles', v, 6)} />}
                         {step === 3 && <Chips items={LIKES} on={f.likes} label={(v) => tasteLabel(lang, 'l_' + v)} icon={() => Heart} onToggle={(v) => toggle('likes', v, 6)} />}
                         {step === 4 && <Chips items={DISLIKES} on={f.dislikes} label={(v) => tasteLabel(lang, 'd_' + v)} icon={() => ThumbsDown} onToggle={(v) => toggle('dislikes', v, 4)} dark />}
-                        {step === 5 && <VibeCheck value={f.vibe} lang={lang} s={s} reduce={!!reduce} onAnswer={(k, a) => { buzz(12); setF((x) => ({ ...x, vibe: { ...x.vibe, [k]: a } })) }} />}
+                        {step === 5 && <VibeCheck value={f.vibe} lang={lang} s={s} reduce={!!reduce} onAnswer={(k, a) => { buzz(12); play('select', { pitch: 1 + Object.keys(f.vibe).length * 0.06 }); setF((x) => ({ ...x, vibe: { ...x.vibe, [k]: a } })) }} />}
                         {step === 6 && <div className="grid grid-cols-4 gap-2">
                           {sats.map((d) => { const on = f.free.includes(d); return (
-                            <motion.button key={d} type="button" whileTap={{ scale: 0.92 }} onClick={() => { buzz(on ? 4 : 14); setF({ ...f, free: on ? f.free.filter((x) => x !== d) : [...f.free, d] }) }}
+                            <motion.button key={d} type="button" whileTap={{ scale: 0.92 }} onClick={() => { buzz(on ? 4 : 14); play(on ? 'deselect' : 'select'); setF({ ...f, free: on ? f.free.filter((x) => x !== d) : [...f.free, d] }) }}
                               className={`relative flex aspect-[3/4] flex-col items-center justify-center rounded-xl border-2 border-dashed transition ${on ? 'border-teal-800 bg-teal-800 text-white' : 'border-ink-900/20 bg-white/40 text-ink-900'}`}>
                               <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">{s.sat}</span>
                               <span className="font-display text-[28px] leading-none">{fmtDate(d, lang, { day: 'numeric' })}</span>
@@ -198,30 +200,32 @@ export default function Passport() {
             </motion.div>
           ) : (
             <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-              <motion.div animate={reduce ? {} : { x: [0, -6, 5, -3, 0], rotate: [0, -0.6, 0.4, 0] }} transition={{ delay: 0.32, duration: 0.35 }}>
-                <Paper>
-                  <div className="relative min-h-[470px]">
-                    <DataPage f={f} cityLabel={cityLabel} styleLabel={(v) => t('v_' + v)} s={s} lang={lang} />
-                    <motion.div
-                      initial={reduce ? false : { scale: 3.2, opacity: 0, rotate: -28 }} animate={{ scale: 1, opacity: 0.92, rotate: -14 }}
-                      transition={{ duration: 0.38, ease: [0.5, 0, 0.75, 0] }}
-                      className="pointer-events-none absolute -right-2 bottom-16 grid size-44 place-items-center rounded-full border-[5px] border-double border-alert text-center text-alert mix-blend-multiply">
-                      <div className="absolute inset-2.5 rounded-full border-2 border-alert" />
-                      <div className="px-4">
-                        <div className="text-[9px] font-extrabold uppercase tracking-[.25em]">Sanchaari</div>
-                        <div className="mt-0.5 font-display text-[24px] leading-none">{cityLabel(f.city) || 'India'}</div>
-                        <div className="mt-1 text-[9px] font-extrabold uppercase tracking-[.18em]">{s.issued} {fmtDate(stamped.at, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
-                      </div>
+              <StampScene reduce={!!reduce}
+                page={<Paper><div className="relative min-h-[470px]"><DataPage f={f} cityLabel={cityLabel} styleLabel={(v) => t('v_' + v)} s={s} lang={lang} /></div></Paper>}
+                impression={
+                  <div className="relative grid size-44 rotate-[-14deg] place-items-center rounded-full border-[5px] border-double border-[#b8282d] text-center text-[#b8282d] mix-blend-multiply">
+                    <div className="absolute inset-2.5 rounded-full border-2 border-[#b8282d]" />
+                    <div className="px-4">
+                      <div className="text-[9px] font-extrabold uppercase tracking-[.25em]">Sanchaari</div>
+                      <div className="mt-0.5 font-display text-[24px] leading-none">{cityLabel(f.city) || 'India'}</div>
+                      <div className="mt-1 text-[9px] font-extrabold uppercase tracking-[.18em]">{s.issued} {fmtDate(stamped.at, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div>
+                    </div>
+                  </div>}
+                second={
+                  <div className="rounded-lg border-[3px] border-[#1d5fd1] px-3 py-1.5 text-center text-[#1d5fd1] mix-blend-multiply">
+                    <div className="text-[9px] font-extrabold uppercase tracking-[.3em]">{s.founding}</div>
+                    <div className="font-display text-[22px] leading-none">№ {String(stamped.no).padStart(4, '0')}</div>
+                  </div>}
+                after={(ready) => (
+                  <AnimatePresence>{ready && <motion.div key="cta" initial={reduce ? false : { opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease: EASE }} className="mt-6 text-center">
+                    <motion.div className="mx-auto mb-2 w-fit" initial={reduce ? false : { y: 80, scale: 0.6 }} animate={{ y: [80, -24, 0], scale: [0.6, 1.08, 1] }} transition={{ duration: 0.7, ease: EASE }} onAnimationStart={() => !reduce && play('hop')}>
+                      <Meelu size={96} plate={String(stamped.no).padStart(4, '0')} bob={!reduce} label={`Meelu holds your founding member number, ${stamped.no}`} />
                     </motion.div>
-                  </div>
-                </Paper>
-              </motion.div>
-              <motion.div initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7, ease: EASE }} className="mt-6 text-center">
-                <div className="mx-auto mb-2 w-fit"><Meelu size={96} plate={String(stamped.no).padStart(4, '0')} bob={!reduce} label={`Meelu holds your founding member number, ${stamped.no}`} /></div>
-                <div className="eyebrow text-marigold-500">{s.founding}</div>
-                <div className="mt-1 font-display text-[56px] leading-none">№ <Ticker value={stamped.no} /></div>
-                <Button variant="accent" size="lg" onClick={enter} className="mt-6 w-full">{s.enter}<ArrowRight className="size-5" /></Button>
-              </motion.div>
+                    <div className="eyebrow text-marigold-500">{s.founding}</div>
+                    <div className="mt-1 font-display text-[56px] leading-none text-sand-50">№ {reduce ? stamped.no : <TickUp to={stamped.no} />}</div>
+                    <Button variant="accent" size="lg" onClick={() => { play('select'); enter() }} className="mt-6 w-full">{s.enter}<ArrowRight className="size-5" /></Button>
+                  </motion.div>}</AnimatePresence>
+                )} />
             </motion.div>
           )}
         </AnimatePresence>
@@ -240,9 +244,22 @@ function Cover({ s, onOpen, reduce }: { s: typeof L['en']; onOpen: () => void; r
     if (i.offset.x < -90 || i.velocity.x < -500) animate(x, -300, { duration: 0.45, ease: EASE, onComplete: onOpen })
     else animate(x, 0, { type: 'spring', stiffness: 300, damping: 24 })
   }
+  // the cover tilts towards your finger or mouse, and the foil catches the light
+  const tx = useMotionValue(0); const ty = useMotionValue(0)
+  const tiltX = useTransform(ty, [-1, 1], [9, -9]); const tiltY = useTransform(tx, [-1, 1], [-12, 12])
+  const foil = useTransform(tx, [-1, 1], ['0%', '100%'])
+  const move = (e: React.PointerEvent) => { if (reduce) return; const r = e.currentTarget.getBoundingClientRect(); tx.set(((e.clientX - r.left) / r.width) * 2 - 1); ty.set(((e.clientY - r.top) / r.height) * 2 - 1) }
+  const leave = () => { animate(tx, 0, { duration: 0.6 }); animate(ty, 0, { duration: 0.6 }) }
+  useEffect(() => {
+    if (reduce) return
+    const o = (e: DeviceOrientationEvent) => { if (e.gamma == null || e.beta == null) return; tx.set(Math.max(-1, Math.min(1, e.gamma / 25))); ty.set(Math.max(-1, Math.min(1, (e.beta - 45) / 25))) }
+    window.addEventListener('deviceorientation', o); return () => window.removeEventListener('deviceorientation', o)
+  }, [reduce]) // eslint-disable-line
   return (
-    <motion.div initial={reduce ? false : { opacity: 0, y: 40, rotateX: 16 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 1, ease: EASE }}
-      className="relative mx-auto aspect-[5/7] w-[min(82vw,340px)]">
+    <motion.div initial={reduce ? false : { opacity: 0, y: -260, rotateX: 40, rotateZ: -8 }} animate={{ opacity: 1, y: 0, rotateX: 0, rotateZ: 0 }} exit={{ opacity: 0, scale: 1.05, transition: { duration: 0.25 } }} transition={{ type: 'spring', stiffness: 120, damping: 14, mass: 1.1 }}
+      onPointerMove={move} onPointerLeave={leave}
+      className="relative mx-auto aspect-[5/7] w-[min(82vw,340px)] [perspective:1400px]">
+      <motion.div style={{ rotateX: tiltX, rotateY: tiltY, transformStyle: 'preserve-3d' }} className="absolute inset-0">
       {/* the first page waits underneath */}
       <div className="absolute inset-0 rounded-[22px] bg-[#f4f1ea] p-6 text-ink-900"><div className="eyebrow text-teal-800">01</div><div className="mt-3 h-3 w-2/3 rounded bg-ink-900/10" /><div className="mt-2 h-3 w-1/2 rounded bg-ink-900/10" /></div>
       <motion.button type="button" aria-label={s.open} onClick={() => animate(x, -300, { duration: 0.6, ease: EASE, onComplete: onOpen })}
@@ -251,18 +268,21 @@ function Cover({ s, onOpen, reduce }: { s: typeof L['en']; onOpen: () => void; r
         className="absolute inset-0 block touch-pan-y overflow-hidden rounded-[22px] text-left shadow-[0_40px_80px_-30px_rgba(0,0,0,.9),inset_0_0_0_1px_rgba(255,255,255,.06)]">
         <Leather />
         <motion.div className="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,.22)_50%,transparent_60%)]" style={{ backgroundPositionX: sheen, backgroundSize: '200% 100%' }} />
+        <motion.div className="pointer-events-none absolute inset-0 mix-blend-soft-light bg-[linear-gradient(115deg,transparent_30%,rgba(255,226,126,.55)_45%,rgba(255,255,255,.35)_50%,rgba(255,196,0,.4)_55%,transparent_70%)]" style={{ backgroundPositionX: foil, backgroundSize: '250% 100%' }} />
         <motion.div className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: shade }} />
         <div className="relative flex h-full flex-col items-center justify-between px-6 py-10 text-center">
           <div className="eyebrow mt-3 text-[10px] text-marigold-500">Traveller passport</div>
           <div className="flex flex-col items-center">
             <Meelu size={112} plate="0001" bob={!reduce} />
-            <Wordmark light className="mt-5 text-[34px]" />
+            <Wordmark light className="pp-foil mt-5 text-[34px]" />
             <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[.5em] text-marigold-500/90">Passport</div>
             <div className="mt-3 text-[10.5px] font-semibold uppercase tracking-[.28em] text-marigold-400/60">{s.cover_sub}</div>
           </div>
           <motion.div animate={reduce ? {} : { x: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }} className="flex items-center gap-1.5 text-[12px] font-semibold text-white/60"><ArrowLeft className="size-4" />{s.open}</motion.div>
         </div>
       </motion.button>
+      </motion.div>
+      <style>{`.pp-foil{background:linear-gradient(100deg,#f4f1ea 0%,#f4f1ea 38%,#ffe27e 48%,#fff 50%,#ffc400 54%,#f4f1ea 64%,#f4f1ea 100%);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ppfoil 4.5s ease-in-out infinite}@keyframes ppfoil{0%{background-position:100% 0}60%,100%{background-position:0% 0}}@media (prefers-reduced-motion: reduce){.pp-foil{animation:none;color:#f4f1ea;background:none}}`}</style>
     </motion.div>
   )
 }
@@ -291,7 +311,8 @@ function BookLeaf({ children, dir, reduce, canNext, canBack, onNext, onBack, ref
         center: { opacity: 1, scale: 1, rotateY: 0, x: 0, transition: { duration: 0.55, ease: EASE } },
         exit: (d: number) => (reduce ? { opacity: 0 } : d > 0 ? { rotateY: -110, opacity: 0.2, transition: { duration: 0.6, ease: [0.45, 0, 0.2, 1] } } : { scale: 0.985, opacity: 0, transition: { duration: 0.35 } }),
       }}
-      initial="enter" animate="center" exit="exit" className="relative z-10 touch-pan-y">
+      initial="enter" animate="center" exit="exit" className="relative z-10 touch-pan-y"
+      onInput={(e) => { if ((e.target as HTMLElement).classList?.contains('pp-input')) play('tick', { pitch: 0.85 + Math.random() * 0.35 }) }}>
       <Paper>
         {children}
         <motion.div className="pointer-events-none absolute inset-0 rounded-[22px] bg-[linear-gradient(90deg,transparent_55%,rgba(0,0,0,.28))]" style={{ opacity: curl }} />
@@ -305,7 +326,9 @@ function Chips({ items, on, label, icon, onToggle, dark }: { items: readonly str
     <div className="flex flex-wrap gap-2.5">
       {items.map((v, i) => { const sel = on.includes(v); const Icon = icon(v) ?? Leaf; const rot = ((i * 37) % 9) - 4; return (
         <motion.button key={v} type="button" whileTap={{ scale: 0.9 }} aria-pressed={sel}
-          animate={sel ? { rotate: rot, scale: [1.2, 1] } : { rotate: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 420, damping: 14 }}
+          initial={{ opacity: 0, y: 14 }}
+          animate={sel ? { rotate: rot, scale: [1.2, 1], opacity: 1, y: 0 } : { rotate: 0, scale: 1, opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 420, damping: 14, opacity: { delay: 0.2 + i * 0.03 }, y: { delay: 0.2 + i * 0.03, type: 'spring', stiffness: 300, damping: 18 } }}
           onClick={() => onToggle(v)}
           className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[14px] font-extrabold transition ${sel ? (dark ? 'bg-ink-900 text-sand-50' : 'bg-marigold-500 text-ink-900') + ' shadow-[0_6px_0_-1px_rgba(0,0,0,.25)]' : 'border border-ink-900/15 bg-white/40 text-ink-700'}`}>
           <Icon className="size-4" />{label(v)}
