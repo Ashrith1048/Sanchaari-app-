@@ -48,7 +48,7 @@ export default function PassportBook() {
   const pages = [
     // identity page
     <div key="id">
-      <div className="flex items-center justify-between"><span className="eyebrow text-ink-700">{t('pp_title')}</span><LogoMark size={28} /></div>
+      <div className="flex items-center justify-between"><span className="eyebrow text-ink-700">{t('pp_title')}</span><LogoMark size={28} tone="dark" /></div>
       <div className="mt-5 flex gap-4">
         {p.avatar_url ? <img src={img(p.avatar_url, 300)} alt="" className="h-32 w-24 shrink-0 rounded-xl object-cover grayscale-[.2]" /> : <div className="grid h-32 w-24 shrink-0 place-items-center rounded-xl bg-ink-900 font-display text-[40px] text-marigold-400">{initials(p.name)}</div>}
         <div className="min-w-0 space-y-2">
@@ -78,7 +78,7 @@ export default function PassportBook() {
               </div>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[15px] font-bold">{s.name}</div><div className="truncate text-xs text-ink-500">{s.state}{s.via ? ' · ' + s.via : ''}</div>
-                {s.photos.length > 0 && <div className="mt-2 flex -space-x-3">{s.photos.slice(0, 4).map((u, j) => <img key={j} src={img(u, 160)} alt="" className="size-12 rounded-lg border-2 border-[#f3ecdf] object-cover shadow" style={{ transform: `rotate(${(j % 2 ? 1 : -1) * (4 + j)}deg)` }} />)}</div>}
+                {s.photos.length > 0 && <div className="mt-2 flex -space-x-3">{s.photos.slice(0, 4).map((u, j) => <img key={j} src={img(u, 160)} alt="" className="size-12 rounded-lg border-2 border-[#f4f1ea] object-cover shadow" style={{ transform: `rotate(${(j % 2 ? 1 : -1) * (4 + j)}deg)` }} />)}</div>}
               </div>
             </Link>) })}
         </div>))),

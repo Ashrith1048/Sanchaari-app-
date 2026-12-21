@@ -79,13 +79,13 @@ export default function MapPage() {
       for (const l of m.getStyle().layers ?? []) if (/boundary|admin/i.test(l.id)) m.setLayoutProperty(l.id, 'visibility', 'none')
       if (dark) {
         const paint = (id: string, k: string, v: unknown) => { if (m.getLayer(id)) m.setPaintProperty(id, k as never, v as never) }
-        paint('background', 'background-color', '#24262b')
-        paint('water', 'fill-color', '#0d1420')
-        paint('waterway', 'line-color', '#0d1420')
-        paint('landuse_park', 'fill-color', '#2a2d31')
-        paint('highway_major_subtle', 'line-color', '#3a3d44')
-        paint('highway_motorway_subtle', 'line-color', '#3a3d44')
-        for (const id of ['place_city', 'place_city_large', 'place_town', 'place_state', 'place_country_major', 'place_country_minor', 'place_country_other']) paint(id, 'text-color', '#9a9ca3')
+        paint('background', 'background-color', '#26241d')
+        paint('water', 'fill-color', '#101720')
+        paint('waterway', 'line-color', '#101720')
+        paint('landuse_park', 'fill-color', '#2c2a22')
+        paint('highway_major_subtle', 'line-color', '#3d392f')
+        paint('highway_motorway_subtle', 'line-color', '#4a4433')
+        for (const id of ['place_city', 'place_city_large', 'place_town', 'place_state', 'place_country_major', 'place_country_minor', 'place_country_other']) paint(id, 'text-color', '#a39d8e')
       }
       m.resize()
       setReady(true)
@@ -107,10 +107,10 @@ export default function MapPage() {
         'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 1.6, 9, 3],
         'heatmap-radius': ['interpolate', ['linear'], ['zoom'], 3, 30, 9, 70],
         'heatmap-opacity': 0.85,
-        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.1, 'rgba(255,170,60,.35)', 0.3, 'rgba(255,120,40,.6)', 0.6, 'rgba(229,72,77,.85)', 1, 'rgba(255,240,210,1)'],
+        'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], 0, 'rgba(0,0,0,0)', 0.1, 'rgba(255,196,0,.32)', 0.3, 'rgba(255,196,0,.6)', 0.6, 'rgba(240,122,26,.85)', 1, 'rgba(255,243,196,1)'],
       } })
       m.addLayer({ id: 'flows', type: 'line', source: 'flows', layout: { 'line-cap': 'round' }, paint: { 'line-color': accent, 'line-opacity': 0.75, 'line-width': ['interpolate', ['linear'], ['get', 'n'], 1, 1.2, 10, 4], 'line-dasharray': [0.5, 2] } })
-      m.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 9, 9], 'circle-color': dark ? '#ffffff' : '#111112', 'circle-stroke-width': 2, 'circle-stroke-color': accent } })
+      m.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 9, 9], 'circle-color': dark ? '#f4f1ea' : '#17150f', 'circle-stroke-width': 2, 'circle-stroke-color': accent } })
       m.addLayer({ id: 'trip-rings', type: 'circle', source: 'places', filter: ['>', ['get', 'trips'], 0], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 7, 9, 16], 'circle-color': 'transparent', 'circle-stroke-width': 1.5, 'circle-stroke-color': accent, 'circle-stroke-opacity': 0.7 } })
       m.addLayer({ id: 'place-labels', type: 'symbol', source: 'places', minzoom: 4.6, layout: { 'text-field': ['get', 'name'], 'text-size': 12, 'text-offset': [0, 1.2], 'text-anchor': 'top', 'text-font': ['Noto Sans Regular'] }, paint: { 'text-color': dark ? '#fff' : '#111', 'text-halo-color': dark ? '#000' : '#fff', 'text-halo-width': 1.2 } })
       m.addLayer({ id: 'alerts-halo', type: 'circle', source: 'alerts', paint: { 'circle-radius': 13, 'circle-color': ['get', 'color'], 'circle-opacity': 0.22 } })

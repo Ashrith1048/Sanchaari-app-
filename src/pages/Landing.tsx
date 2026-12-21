@@ -210,7 +210,7 @@ function Ticket3D({ trip, counts, depth, c, onThrow }: { trip: Trip; counts?: Co
       className={`absolute inset-0 ${top ? 'cursor-grab touch-pan-y active:cursor-grabbing' : 'pointer-events-none'}`}>
       <div className="relative flex h-full flex-col overflow-hidden rounded-[30px] border border-white/10 bg-gradient-to-b from-night-800 to-night-900 p-6 shadow-[0_40px_80px_-30px_rgba(0,0,0,.95)]">
         <motion.div className="pointer-events-none absolute inset-0 bg-[linear-gradient(110deg,transparent_35%,rgba(255,255,255,.09)_50%,transparent_65%)] bg-[length:250%_100%]" style={{ backgroundPositionX: glare }} />
-        <div className="flex items-center justify-between"><LogoMark size={30} /><span className="font-mono text-[11px] tracking-[.2em] text-white/40">SN·{trip.id.slice(0, 6).toUpperCase()}</span></div>
+        <div className="flex items-center justify-between"><LogoMark size={30} tone="light" /><span className="font-mono text-[11px] tracking-[.2em] text-white/40">SN·{trip.id.slice(0, 6).toUpperCase()}</span></div>
         <div className="mt-8 eyebrow flex items-center gap-1.5 text-marigold-400"><MapPin className="size-3" />{place}</div>
         <h3 className="mt-2 line-clamp-3 font-display text-[34px] leading-[1.02]">{trip.title}</h3>
         <div className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-white/65"><span><CalendarDays className="mr-1 inline size-3.5" />{fmtRange(trip.start_date, trip.end_date, lang)}</span>{trip.start_city && <span>{fill(c.from, { city: trip.start_city })}</span>}</div>

@@ -45,7 +45,7 @@ function Leaf({ children, dir, reduce, onNext, onBack, ref }: { children: ReactN
         exit: (d: number) => (reduce ? { opacity: 0 } : d > 0 ? { rotateY: -112, opacity: 0.15, transition: { duration: 0.62, ease: [0.45, 0, 0.2, 1] } } : { scale: 0.985, opacity: 0, transition: { duration: 0.3 } }),
       }}
       initial="enter" animate="center" exit="exit" className="relative z-10 touch-pan-y select-none">
-      <div className="relative min-h-[520px] overflow-hidden rounded-[22px] bg-[#f3ecdf] p-6 text-ink-900 shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
+      <div className="relative min-h-[520px] overflow-hidden rounded-[22px] bg-[#f4f1ea] p-6 text-ink-900 shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
         <div className="pointer-events-none absolute inset-0 opacity-[.3] [background:repeating-radial-gradient(circle_at_100%_0%,transparent_0_9px,rgba(0,0,0,.08)_9px_10px)]" />
         <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black/10 to-transparent" />
         <div className="relative">{children}</div>

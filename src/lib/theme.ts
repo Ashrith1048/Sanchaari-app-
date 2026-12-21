@@ -5,5 +5,5 @@ export function applyTheme(p: ThemePref) {
   localStorage.setItem('sn-theme', p)
   const dark = p === 'dark' || (p === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   document.documentElement.classList.toggle('dark', dark)
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#050a0a' : '#faf6ef')
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', dark ? '#12110c' : '#f4f1ea')
 }

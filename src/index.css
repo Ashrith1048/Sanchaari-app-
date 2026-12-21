@@ -9,8 +9,8 @@
   "ink" = dark text, "night" = dark surfaces.
 */
 @theme {
-  --font-sans: "Manrope", "Noto Sans Devanagari", system-ui, sans-serif;
-  --font-display: "Instrument Serif", "Tiro Devanagari Hindi", Georgia, serif;
+  --font-sans: "Inter", "Anek Devanagari", system-ui, sans-serif;
+  --font-display: "Anek Latin", "Anek Devanagari", "Arial Narrow", system-ui, sans-serif;
   --color-teal-950: var(--brand-950);
   --color-teal-900: var(--brand-900);
   --color-teal-800: var(--brand-800);
@@ -46,7 +46,7 @@ html, body, #root { min-height: 100%; }
 body {
   @apply bg-sand-50 text-ink-900 font-sans antialiased dark:bg-night-950 dark:text-sand-100;
   -webkit-tap-highlight-color: transparent;
-  font-feature-settings: "ss01", "cv11";
+  font-feature-settings: "cv11", "ss03";
 }
 /* Film grain: a faint texture over everything so flat colours feel printed, not plastic. */
 body::after {
@@ -55,9 +55,9 @@ body::after {
 }
 .dark body::after { opacity: .07; }
 
-/* Instrument Serif has one weight. Never let the browser fake a bold. */
-.font-display { font-family: var(--font-display); font-weight: 400 !important; font-synthesis: none; letter-spacing: -0.015em; }
-.italic-accent { font-style: italic; color: var(--color-marigold-500); }
+/* Anek Latin, wide and bold, reads like a highway sign. It has no italic, so never fake one. */
+.font-display { font-family: var(--font-display); font-weight: 720 !important; font-stretch: 108%; font-synthesis: none; letter-spacing: -0.015em; }
+.italic-accent { font-style: normal; color: var(--color-marigold-500); }
 h1, h2, h3 { text-wrap: balance; }
 p { text-wrap: pretty; }
 
@@ -103,3 +103,8 @@ p { text-wrap: pretty; }
 .mask-fade-x { mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
 .text-gradient { background: linear-gradient(100deg, var(--color-marigold-400), #ffe3b0 45%, var(--color-teal-400)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @media (prefers-reduced-motion: reduce) { .fadeup, .marquee, .glow { animation: none } }
+
+/* Meelu bobs gently; still for people who ask for less motion. */
+.meelu-bob { animation: meelu-bob 3.4s ease-in-out infinite; }
+@keyframes meelu-bob { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .meelu-bob { animation: none; } }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapPin, MoreHorizontal, Settings, Lock, MessageCircle, Flag, Ban, Star, Grid3x3, Ticket, ArrowRight, BarChart3 } from 'lucide-react'
 import { LogoMark } from '../../components/Logo'
+import { Meelu } from '../../components/Meelu'
 import { completion, tasteLabel, vibeMatch, type Taste } from '../../lib/vibe'
 import { sb, TRIP_SELECT, POST_SELECT, seatCounts, type Counts, type Post, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
@@ -113,12 +114,12 @@ export default function Profile() {
             </Link>) })()}
           {!mine && me && taste && (() => { const v = vibeMatch(me.profile as Taste, taste); return v != null && (
             <div className="mt-5 flex items-center gap-3 rounded-3xl bg-night-900 p-4 text-white">
-              <div className="font-display text-[34px] leading-none text-marigold-400">{v}%</div>
+              <Meelu size={58} plate={`${v}%`} bob={false} label={`Vibe match ${v} percent`} />
               <div className="min-w-0 flex-1"><div className="font-bold">{t('vibe_match', { n: v })}</div><div className="text-[12.5px] text-white/60">{(taste.likes ?? []).filter((x) => (me.profile.likes ?? []).includes(x)).slice(0, 3).map((x) => tasteLabel(lang, 'l_' + x)).join(' · ')}</div></div>
             </div>) })()}
           <Link to={`/app/u/${p.handle}/passport`} className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl p-4 text-white" style={{ background: 'radial-gradient(120% 120% at 0% 0%, var(--brand-700), var(--night-950))' }}>
             <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-marigold-400/25" />
-            <LogoMark size={44} foil />
+            <LogoMark size={44} tone="light" />
             <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{t('pp_open')}</div><div className="text-[12px] text-white/60">{t('pp_stamps')} · {t('pp_badges')}</div></div>
             <div className="relative flex -space-x-3">{p.stamps.slice(0, 3).map((s, i) => <span key={s.slug} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-marigold-400 bg-night-950/60 text-[8px] font-bold uppercase text-marigold-400" style={{ transform: `rotate(${(i - 1) * 10}deg)` }}>{(lang === 'hi' ? s.name_hi || s.name : s.name).slice(0, 7)}</span>)}</div>
           </Link>

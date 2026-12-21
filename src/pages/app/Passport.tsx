@@ -8,7 +8,8 @@ import { useT } from '../../lib/i18n'
 import { fmtDate, initials, weekends } from '../../lib/format'
 import { Button, Spinner } from '../../components/ui'
 import { CityInput } from '../../components/CityInput'
-import { LogoMark } from '../../components/Logo'
+import { Wordmark } from '../../components/Logo'
+import { Meelu } from '../../components/Meelu'
 import { VIBES } from './Explore'
 import { Ticker, EASE } from '../../components/fx'
 import { DISLIKES, LIKES, VIBE_QS, tasteLabel, type VibeAnswers } from '../../lib/vibe'
@@ -167,7 +168,7 @@ export default function Passport() {
                               <span className="text-[10px] font-bold uppercase tracking-widest opacity-70">{s.sat}</span>
                               <span className="font-display text-[28px] leading-none">{fmtDate(d, lang, { day: 'numeric' })}</span>
                               <span className="text-[11px] font-semibold opacity-80">{fmtDate(d, lang, { month: 'short' })}</span>
-                              <AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute -right-1 -top-1 size-4 rounded-full bg-[#f3ecdf] ring-2 ring-teal-800" />}</AnimatePresence>
+                              <AnimatePresence>{on && <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} exit={{ scale: 0 }} className="absolute -right-1 -top-1 size-4 rounded-full bg-[#f4f1ea] ring-2 ring-teal-800" />}</AnimatePresence>
                             </motion.button>) })}
                         </div>}
                         {step === 7 && <div className="space-y-4">
@@ -216,7 +217,8 @@ export default function Passport() {
                 </Paper>
               </motion.div>
               <motion.div initial={reduce ? false : { opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7, ease: EASE }} className="mt-6 text-center">
-                <div className="eyebrow text-marigold-400">{s.founding}</div>
+                <div className="mx-auto mb-2 w-fit"><Meelu size={96} plate={String(stamped.no).padStart(4, '0')} bob={!reduce} label={`Meelu holds your founding member number, ${stamped.no}`} /></div>
+                <div className="eyebrow text-marigold-500">{s.founding}</div>
                 <div className="mt-1 font-display text-[56px] leading-none">№ <Ticker value={stamped.no} /></div>
                 <Button variant="accent" size="lg" onClick={enter} className="mt-6 w-full">{s.enter}<ArrowRight className="size-5" /></Button>
               </motion.div>
@@ -242,7 +244,7 @@ function Cover({ s, onOpen, reduce }: { s: typeof L['en']; onOpen: () => void; r
     <motion.div initial={reduce ? false : { opacity: 0, y: 40, rotateX: 16 }} animate={{ opacity: 1, y: 0, rotateX: 0 }} exit={{ opacity: 0, transition: { duration: 0.2 } }} transition={{ duration: 1, ease: EASE }}
       className="relative mx-auto aspect-[5/7] w-[min(82vw,340px)]">
       {/* the first page waits underneath */}
-      <div className="absolute inset-0 rounded-[22px] bg-[#f3ecdf] p-6 text-ink-900"><div className="eyebrow text-teal-800">01</div><div className="mt-3 h-3 w-2/3 rounded bg-ink-900/10" /><div className="mt-2 h-3 w-1/2 rounded bg-ink-900/10" /></div>
+      <div className="absolute inset-0 rounded-[22px] bg-[#f4f1ea] p-6 text-ink-900"><div className="eyebrow text-teal-800">01</div><div className="mt-3 h-3 w-2/3 rounded bg-ink-900/10" /><div className="mt-2 h-3 w-1/2 rounded bg-ink-900/10" /></div>
       <motion.button type="button" aria-label={s.open} onClick={() => animate(x, -300, { duration: 0.6, ease: EASE, onComplete: onOpen })}
         drag="x" dragConstraints={{ left: -300, right: 0 }} dragElastic={0.04} dragMomentum={false} onDragEnd={end}
         style={{ x: 0, rotateY, transformOrigin: 'left center', transformStyle: 'preserve-3d' }}
@@ -251,11 +253,11 @@ function Cover({ s, onOpen, reduce }: { s: typeof L['en']; onOpen: () => void; r
         <motion.div className="pointer-events-none absolute inset-0 bg-[linear-gradient(105deg,transparent_40%,rgba(255,255,255,.22)_50%,transparent_60%)]" style={{ backgroundPositionX: sheen, backgroundSize: '200% 100%' }} />
         <motion.div className="pointer-events-none absolute inset-0 bg-black" style={{ opacity: shade }} />
         <div className="relative flex h-full flex-col items-center justify-between px-6 py-10 text-center">
-          <div className="eyebrow text-[10px] text-marigold-400/90">Republic of travellers</div>
+          <div className="eyebrow mt-3 text-[10px] text-marigold-500">Traveller passport</div>
           <div className="flex flex-col items-center">
-            <div className="rounded-full p-1 ring-1 ring-marigold-400/40"><LogoMark size={96} foil /></div>
-            <div className="mt-6 font-display text-[38px] leading-none text-marigold-400 [text-shadow:0_1px_0_rgba(0,0,0,.6)]">Sanchaari</div>
-            <div className="mt-1 text-[12px] font-extrabold uppercase tracking-[.5em] text-marigold-400/80">Passport</div>
+            <Meelu size={112} plate="0001" bob={!reduce} />
+            <Wordmark light className="mt-5 text-[34px]" />
+            <div className="mt-1.5 text-[12px] font-extrabold uppercase tracking-[.5em] text-marigold-500/90">Passport</div>
             <div className="mt-3 text-[10.5px] font-semibold uppercase tracking-[.28em] text-marigold-400/60">{s.cover_sub}</div>
           </div>
           <motion.div animate={reduce ? {} : { x: [0, -10, 0] }} transition={{ repeat: Infinity, duration: 1.8, ease: 'easeInOut' }} className="flex items-center gap-1.5 text-[12px] font-semibold text-white/60"><ArrowLeft className="size-4" />{s.open}</motion.div>
@@ -347,20 +349,21 @@ function VibeCheck({ value, onAnswer, lang, s, reduce }: { value: VibeAnswers; o
 
 function Leather() {
   return <>
-    <div className="absolute inset-0" style={{ background: 'radial-gradient(120% 80% at 30% 10%, var(--brand-700) 0%, var(--night-900) 55%, var(--night-950) 100%)' }} />
+    <div className="absolute inset-0" style={{ background: 'radial-gradient(120% 80% at 30% 10%, #2a271f 0%, #17150f 55%, #0f0e0a 100%)' }} />
+    <div className="absolute inset-x-0 top-0 h-[22px] bg-[var(--accent-500)]" />
     <div className="absolute inset-0 opacity-40 mix-blend-overlay [background-image:url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -.5'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23l)'/%3E%3C/svg%3E&quot;)]" />
-    <div className="absolute inset-3 rounded-[14px] border border-marigold-400/25" />
+    <div className="absolute inset-3 top-8 rounded-[14px] border border-marigold-500/25" />
     <div className="absolute inset-y-0 left-0 w-5 bg-gradient-to-r from-black/50 to-transparent" />
   </>
 }
 
 function Paper({ children }: { children: ReactNode }) {
   return (
-    <div className="relative overflow-hidden rounded-[22px] bg-[#f3ecdf] p-6 text-ink-900 shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
+    <div className="relative overflow-hidden rounded-[22px] bg-[#f4f1ea] p-6 text-ink-900 shadow-[0_40px_80px_-30px_rgba(0,0,0,.9)]">
       <div className="pointer-events-none absolute inset-0 opacity-[.3] [background:repeating-radial-gradient(circle_at_100%_0%,transparent_0_9px,rgba(0,0,0,.08)_9px_10px)]" />
       <div className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-r from-black/10 to-transparent" />
       <div className="relative">{children}</div>
-      <style>{`.pp-input{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(18,24,23,.25);padding:.4rem 0;font-size:20px;font-weight:700;outline:none;color:#121817}.pp-input:focus{border-color:#121817}.pp-city .field{background:rgba(255,255,255,.6);color:#121817;border-color:rgba(18,24,23,.15)}`}</style>
+      <style>{`.pp-input{width:100%;background:transparent;border:0;border-bottom:1.5px solid rgba(23,21,15,.25);padding:.4rem 0;font-size:20px;font-weight:700;outline:none;color:#17150f}.pp-input:focus{border-color:#17150f}.pp-city .field{background:rgba(255,255,255,.6);color:#17150f;border-color:rgba(23,21,15,.15)}`}</style>
     </div>
   )
 }

@@ -23,7 +23,7 @@ export function Button({ variant = 'primary', busy, size = 'md', className = '',
 }
 
 export function Avatar({ url, name, size = 40, ring }: { url?: string | null; name: string; size?: number; ring?: boolean }) {
-  const hues = ['bg-teal-700', 'bg-marigold-600', 'bg-teal-900', 'bg-[#8a5a44]', 'bg-[#5b6b3a]', 'bg-[#6d4f7a]']
+  const hues = ['bg-[#3a362c]', 'bg-[#0e7a4f]', 'bg-[#1d5fd1]', 'bg-[#b85a12]', 'bg-[#6b5a1e]', 'bg-[#5e5a50]']
   const h = hues[(name.charCodeAt(0) || 0) % hues.length]
   const r = ''
   if (ring) return <span className="story-ring grid shrink-0 place-items-center rounded-full p-[2.5px]" style={{ width: size + 6, height: size + 6 }}><span className="grid place-items-center rounded-full bg-sand-50 p-[2px] dark:bg-night-950"><Avatar url={url} name={name} size={size - 2} /></span></span>
