@@ -7,9 +7,7 @@ import { Logo } from './Logo'
 import { Avatar } from './ui'
 import { LangSwitch } from './LangSwitch'
 import { motion, useReducedMotion } from 'motion/react'
-import { play } from '../lib/sfx'
 import { REFRESH_EVENT } from './PullToRefresh'
-import { ShareHost } from './ShareSheet'
 
 export function useGuestGate() {
   const { me } = useAuth()
@@ -67,10 +65,9 @@ export function AppShell() {
           <LangSwitch />
         </div>
       </aside>
-      <ShareHost />
       <main className={`min-w-0 flex-1 ${hideNav ? '' : 'pb-32 lg:pb-0'}`}>
         {/* Screens slide in from the side you are going: from the right going forward, from the left going back. */}
-        <motion.div key={loc.pathname} initial={reduce ? false : { opacity: 0, x: navType === 'POP' ? -22 : 22 }} animate={{ opacity: 1, x: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 38, mass: 0.8 }}>
+        <motion.div key={loc.pathname} initial={reduce ? false : { opacity: 0, x: navType === 'POP' ? -28 : 28, scale: 0.97 }} animate={{ opacity: 1, x: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 30, mass: 0.85 }} style={{ originY: 0 }}>
           <Outlet />
         </motion.div>
       </main>
@@ -84,7 +81,6 @@ export function AppShell() {
                 // A second tap on Home scrolls to the top and loads new posts.
                 if (i.to === '/app' && loc.pathname === '/app') { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }); dispatchEvent(new Event(REFRESH_EVENT)); try { navigator.vibrate?.(6) } catch { /* ignore */ } }
                 else if (loc.pathname === i.to) { e.preventDefault(); scrollTo({ top: 0, behavior: 'smooth' }) }
-                else play('tap')
               }} className={({ isActive }) => `relative flex h-14 w-14 flex-col items-center justify-center gap-1 text-[10px] font-bold tracking-wide transition active:scale-90 ${isActive ? 'text-ink-900 dark:text-white' : 'text-ink-500 dark:text-sand-100/45'}`}>
                 {({ isActive }) => <>
                   {isActive && <motion.span layoutId="nav-pill" className="absolute inset-0 rounded-2xl bg-black/[.05] dark:bg-white/[.08]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}

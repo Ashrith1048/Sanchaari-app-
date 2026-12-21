@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { TravellerMark, type TravellerStage } from './TravellerMark'
-import { play, buzz, unlockAudio } from '../lib/sfx'
+import { buzz, unlockAudio } from '../lib/sfx'
 
 /*
   The opening animation, shown once each time the app is opened.
   1. A yellow rucksack drops onto the road and lands with a thud.
   2. Its lid flips open and the letters of "sanchaari" jump out of it, one by one.
   3. The stick traveller draws itself around the bag and picks it up.
-  4. The traveller takes a few steps and the road draws under the name.
-  5. A Hyderabad passport stamp slams down with a thud, ink flecks and a shake; the tagline appears.
-  6. The screen closes like a camera iris onto the app.
-  Browsers keep sound muted until the first touch, so the sounds start from the first tap.
+  4. The traveller walks four steps, tuck tuck tuck tuck, while the road slides back under him.
+  5. The tagline appears and the screen closes like a camera iris onto the app.
+  It makes no sound: the only sound in the app is the city stamp in passport onboarding.
 */
 const KEY = 'sn-intro-seen'
 const WORD = 'sanchaari'.split('')
@@ -28,7 +27,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const reduce = !!useReducedMotion()
   const [stage, setStage] = useState<TravellerStage>('hidden')
   const [closing, setClosing] = useState(false)
-  const [stamped, setStamped] = useState(false)
   const [gone, setGone] = useState(false)
   const bag = useRef<HTMLDivElement>(null)
   const letters = useRef<(HTMLSpanElement | null)[]>([])
@@ -61,25 +59,21 @@ export function Intro({ onDone }: { onDone: () => void }) {
     const T = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
     // ?intro=open (or bag, body, walk, done) holds the animation at that moment, for design checks.
     const hold = new URLSearchParams(location.search).get('intro') as TravellerStage | null
-    if (hold && ['bag', 'open', 'body', 'walk', 'done'].includes(hold)) { setStage(hold); setStamped(hold === 'done'); return }
+    if (hold && ['bag', 'open', 'body', 'walk', 'done'].includes(hold)) { setStage(hold); return }
     if (reduce) {
-      setStage('done'); setStamped(true)
+      setStage('done')
       T(1100, finish)
     } else {
-      T(150, () => { setStage('bag'); play('whoosh', { pitch: 0.7 }) })
-      T(470, () => { play('stampSmall'); buzz(12) })
-      T(820, () => { setStage('open'); play('pop', { pitch: 0.8 }) })
-      WORD.forEach((_, i) => T(1080 + i * 70, () => play('tick', { pitch: 1 + i * 0.07 })))
-      T(1750, () => { setStage('body'); play('whoosh', { pitch: 1.2 }) })
-      T(2380, () => play('pop', { pitch: 1.4 }))
-      T(2600, () => { setStage('walk'); play('hop', { pitch: 0.55 }) })
-      T(3020, () => play('hop', { pitch: 0.6 }))
-      T(2850, () => play('chime'))
-      T(3300, () => { setStamped(true); play('whoosh', { pitch: 0.9 }) })
-      T(3640, () => { play('stamp'); buzz([18, 30, 10]) })
-      T(3900, () => play('ink'))
-      T(3950, () => setStage('done'))
-      T(4900, finish)
+      // No sound here (his ask, Dec 21): the only sound in the app is the city stamp in passport onboarding.
+      T(150, () => setStage('bag'))
+      T(470, () => buzz(12))
+      T(820, () => setStage('open'))
+      T(1750, () => setStage('body'))
+      T(2550, () => setStage('walk'))
+      // four steps, tuck tuck tuck tuck, each with a tiny buzz on phones that allow it
+      ;[0, 450, 900, 1350].forEach((d) => T(2550 + d, () => buzz(6)))
+      T(4400, () => setStage('done'))
+      T(5000, finish)
     }
     return () => { timers.current.forEach(clearTimeout); removeEventListener('pointerdown', wake) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -103,8 +97,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
             initial={{ opacity: 0, scale: 0.6 }} animate={stage === 'hidden' ? { opacity: 0, scale: 0.6 } : { opacity: [0, 1, 0.55], scale: [0.6, 1.15, 1] }} transition={{ duration: 1.4, ease: 'easeOut' }} />
 
           <motion.div className="relative flex flex-col items-center"
-            animate={closing && !reduce ? { scale: 0.86, filter: 'blur(6px)' } : stamped && !reduce ? { x: [0, -6, 5, -3, 2, 0], y: [0, 4, -4, 2, -1, 0] } : { scale: 1, filter: 'blur(0px)' }}
-            transition={closing ? { duration: 0.6, ease: [0.76, 0, 0.24, 1] } : { delay: 0.34, duration: 0.34 }}>
+            animate={closing && !reduce ? { scale: 0.86, filter: 'blur(6px)' } : { scale: 1, filter: 'blur(0px)' }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}>
             <div className="relative">
               <TravellerMark size={148} stage={stage} reduce={reduce} />
               {/* where the rucksack sits, so the letters know where to jump from */}
@@ -138,27 +132,13 @@ export function Intro({ onDone }: { onDone: () => void }) {
 
             {/* the road draws under the name */}
             <div className="relative mt-5 h-[3px] w-[260px] overflow-hidden rounded-full">
-              <motion.div className="absolute inset-0 origin-left bg-[repeating-linear-gradient(90deg,#ffc400_0_22px,transparent_22px_36px)]"
-                initial={false} animate={roadOn || reduce ? { scaleX: 1 } : { scaleX: 0 }} transition={{ duration: reduce ? 0 : 0.8, ease: [0.65, 0, 0.35, 1] }} />
-            </div>
-            {/* the city stamp slams down, with ink flecks and a shake */}
-            <div className="relative mt-9 size-[156px]">
-              {!reduce && stamped && [[-92, -30, 7], [-70, 58, 5], [88, -48, 6], [96, 34, 8], [12, -96, 5], [-30, 92, 6], [60, 84, 4], [-96, -78, 4]].map(([x, y, d], k) => (
-                <motion.span key={k} className="absolute left-1/2 top-1/2 rounded-full bg-[#d39500]" style={{ width: d, height: d, marginLeft: -d / 2, marginTop: -d / 2 }}
-                  initial={{ x: 0, y: 0, scale: 0, opacity: 0 }} animate={{ x, y, scale: 1, opacity: 0.85 }} transition={{ delay: 0.34, duration: 0.45, ease: [0.1, 0.9, 0.2, 1] }} />
-              ))}
-              <motion.div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full border-4 border-[#d39500] text-center"
-                initial={false}
-                animate={stamped ? { opacity: 1, scale: 1, rotate: -12 } : { opacity: 0, scale: 2.8, rotate: -30 }}
-                transition={reduce ? { duration: 0 } : { duration: 0.4, ease: [0.6, 0, 0.9, 0.4] }}>
-                <span className="absolute inset-2 rounded-full border-[1.5px] border-dashed border-[#d39500]/70" />
-                <span className="whitespace-nowrap text-[8px] font-bold tracking-[.18em] text-[#d39500]">SANCHAARI PASSPORT</span>
-                <span className="font-display text-[19px] leading-none text-[#ffc400]">HYDERABAD</span>
-                <span className="text-[15px] font-semibold text-[#d39500] [font-family:'Anek_Telugu',sans-serif]">హైదరాబాద్</span>
-                <span className="text-[8px] font-bold tracking-[.2em] text-[#d39500]">TELANGANA</span>
+              <motion.div className="absolute inset-0 origin-left" initial={false} animate={roadOn || reduce ? { scaleX: 1 } : { scaleX: 0 }} transition={{ duration: reduce ? 0 : 0.8, ease: [0.65, 0, 0.35, 1] }}>
+                {/* the road slides back under the traveller while he walks */}
+                <motion.div className="absolute inset-y-0 left-0 bg-[repeating-linear-gradient(90deg,#ffc400_0_22px,transparent_22px_36px)]" style={{ width: 'calc(100% + 36px)' }}
+                  animate={stage === 'walk' && !reduce ? { x: [0, -36] } : { x: 0 }} transition={stage === 'walk' ? { duration: 0.45, repeat: Infinity, ease: 'linear' } : { duration: 0.3 }} />
               </motion.div>
             </div>
-            <motion.p className="mt-8 text-[12px] font-bold uppercase tracking-[.32em] text-[#f4f1ea]/70"
+            <motion.p className="mt-5 text-[12px] font-bold uppercase tracking-[.32em] text-[#f4f1ea]/70"
               initial={false} animate={stage === 'done' || reduce ? { opacity: 1, y: 0, letterSpacing: '0.32em' } : { opacity: 0, y: 8, letterSpacing: '0.6em' }} transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}>
               Travel solo, never alone
             </motion.p>

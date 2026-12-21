@@ -1,5 +1,6 @@
+import { createPortal } from 'react-dom'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { AnimatePresence, motion, useAnimationControls } from 'motion/react'
+import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'motion/react'
 import { Volume2, VolumeX } from 'lucide-react'
 import { Meelu } from './Meelu'
 import { EASE } from './fx'
@@ -130,19 +131,19 @@ export function StampScene({ page, impression, second, after, reduce }: { page: 
   const shake = useAnimationControls()
   const timers = useRef<number[]>([])
   useEffect(() => {
-    if (reduce) { play('stamp'); buzz(60); setTimeout(() => play('chime'), 300); return }
+    if (reduce) { buzz(60); return }
     const at = (ms: number, fn: () => void) => { timers.current.push(window.setTimeout(fn, ms)) }
-    play('whoosh')
+    // Silent on purpose: the one sound in the app is the city stamp when the traveller picks a city.
     at(560, () => {
-      setPhase('slam'); play('stamp'); buzz([50, 30, 90])
+      setPhase('slam'); buzz([50, 30, 90])
       shake.start({ x: [0, -14, 11, -7, 4, 0], y: [0, 9, -6, 3, 0], rotate: [0, -1.2, 0.8, -0.4, 0], transition: { duration: 0.45 } })
     })
-    at(980, () => { setPhase('lift'); play('ink') })
+    at(980, () => setPhase('lift'))
     at(1500, () => {
-      setPhase('second'); play('stampSmall'); buzz(35)
+      setPhase('second'); buzz(35)
       shake.start({ x: [0, -5, 4, 0], y: [0, 3, -2, 0], transition: { duration: 0.25 } })
     })
-    at(1950, () => { setPhase('party'); play('chime'); buzz([20, 40, 20, 40, 60]) })
+    at(1950, () => { setPhase('party'); buzz([20, 40, 20, 40, 60]) })
     at(3100, () => setPhase('done'))
     return () => timers.current.forEach(clearTimeout)
   }, []) // eslint-disable-line
@@ -219,4 +220,52 @@ export function TickUp({ to, onDone }: { to: number; onDone?: () => void }) {
     return () => window.clearInterval(id)
   }, [to]) // eslint-disable-line
   return <span className="tabular-nums">{n.toLocaleString('en-IN')}</span>
+}
+
+
+/**
+ * The city stamp: when a traveller picks their city, a big passport stamp with the city's name
+ * slams onto the screen like a film title, with the one sound in the app: a heavy, booming stamp.
+ * The screen shakes, ink flecks fly, a ring of dust spreads, then the stamp settles and fades.
+ */
+export function CitySlam({ city, local, onDone }: { city: string; local?: string; onDone: () => void }) {
+  const reduce = useReducedMotion()
+  const [hit, setHit] = useState(false)
+  useEffect(() => {
+    unlockAudio()
+    const a = window.setTimeout(() => { setHit(true); play('stamp'); buzz([40, 30, 80]) }, reduce ? 0 : 330)
+    const b = window.setTimeout(onDone, reduce ? 900 : 1700)
+    return () => { clearTimeout(a); clearTimeout(b) }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const ink = '#c8102e'
+  return createPortal(
+    <motion.div className="pointer-events-none fixed inset-0 z-[120] grid place-items-center"
+      initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.35 } }}>
+      <motion.div className="absolute inset-0 bg-black/55 backdrop-blur-[3px]" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} />
+      <motion.div className="relative"
+        animate={hit && !reduce ? { x: [0, -16, 12, -8, 5, 0], y: [0, 10, -7, 4, -2, 0], rotate: [0, -1.4, 1, -0.5, 0] } : {}}
+        transition={{ duration: 0.5 }}>
+        {hit && !reduce && <>
+          <motion.span className="absolute left-1/2 top-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px]" style={{ borderColor: ink }}
+            initial={{ scale: 0.9, opacity: 0.7 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />
+          {Array.from({ length: 14 }, (_, k) => { const ang = (k / 14) * Math.PI * 2 + (k % 3) * 0.3; const r = 130 + (k % 4) * 28; const d = 5 + (k % 4) * 2; return (
+            <motion.span key={k} className="absolute left-1/2 top-1/2 rounded-full" style={{ width: d, height: d, marginLeft: -d / 2, marginTop: -d / 2, background: ink }}
+              initial={{ x: 0, y: 0, scale: 0, opacity: 0.9 }} animate={{ x: Math.cos(ang) * r, y: Math.sin(ang) * r, scale: 1, opacity: [0.9, 0.9, 0] }} transition={{ duration: 0.9, ease: [0.1, 0.9, 0.2, 1] }} />) })}
+        </>}
+        <motion.div className="relative grid size-56 place-items-center rounded-full border-[6px] text-center" style={{ borderColor: ink, color: ink, background: 'rgba(244,241,234,.96)' }}
+          initial={reduce ? false : { scale: 3.2, rotate: -34, opacity: 0, filter: 'blur(8px)' }}
+          animate={{ scale: 1, rotate: -10, opacity: 1, filter: 'blur(0px)' }}
+          transition={{ duration: 0.33, ease: [0.7, 0, 0.95, 0.4] }}>
+          <span className="absolute inset-2.5 rounded-full border-2 border-dashed" style={{ borderColor: ink, opacity: 0.6 }} />
+          <span className="px-6">
+            <span className="block text-[9px] font-extrabold tracking-[.26em]">SANCHAARI PASSPORT</span>
+            <span className="mt-1.5 block font-display text-[30px] uppercase leading-none">{city}</span>
+            {local && <span className="mt-1 block text-[18px] font-semibold">{local}</span>}
+            <span className="mt-1.5 block text-[9px] font-extrabold tracking-[.26em]">HOME CITY · {new Date().getFullYear()}</span>
+          </span>
+        </motion.div>
+      </motion.div>
+    </motion.div>,
+    document.body,
+  )
 }

@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, Loader2, X } from 'lucide-react'
 import { img, initials } from '../lib/format'
-import { motion, useDragControls } from 'motion/react'
+import { motion, useDragControls, useReducedMotion, useScroll, useTransform } from 'motion/react'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'accent' | 'ghost' | 'outline' | 'danger'; busy?: boolean; size?: 'sm' | 'md' | 'lg' }
 export function Button({ variant = 'primary', busy, size = 'md', className = '', children, disabled, ...p }: BtnProps) {
@@ -43,16 +43,35 @@ export function Empty({ icon, text, action }: { icon?: ReactNode; text: string; 
   return <div className="flex flex-col items-center gap-3 px-6 py-12 text-center"><div className="text-teal-700/70">{icon}</div><p className="muted max-w-xs text-[15px]">{text}</p>{action}</div>
 }
 
+/**
+ * The top bar. With a plain text title it works like Samsung One UI: the title starts large in its
+ * own space under the bar, and as you scroll it shrinks and fades away while a small title fades
+ * into the bar. Titles that are not plain text stay small.
+ */
 export function TopBar({ title, back = true, right }: { title?: ReactNode; back?: boolean; right?: ReactNode }) {
   const nav = useNavigate()
+  const reduce = useReducedMotion()
+  const large = typeof title === 'string' && !reduce
+  const { scrollY } = useScroll()
+  const small = useTransform(scrollY, [36, 76], [0, 1])
+  const bigScale = useTransform(scrollY, [0, 80], [1, 0.82])
+  const bigFade = useTransform(scrollY, [0, 60], [1, 0])
+  const bigY = useTransform(scrollY, [0, 80], [0, -14])
   return (
-    <div className="safe-t sticky top-0 z-30 border-b hairline bg-sand-50/80 backdrop-blur-xl dark:bg-night-950/75">
-      <div className="flex h-16 items-center gap-2 px-3">
-        {back && <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} className="grid size-10 place-items-center rounded-full transition hover:bg-sand-100 active:scale-90 dark:hover:bg-white/[.07]" aria-label="Back"><ArrowLeft className="size-5" /></button>}
-        <div className={`min-w-0 flex-1 truncate text-[18px] font-bold tracking-tight ${back ? 'px-1' : 'px-2'}`}>{title}</div>
-        {right}
+    <>
+      <div className="safe-t sticky top-0 z-30 border-b hairline bg-sand-50/80 backdrop-blur-xl dark:bg-night-950/75">
+        <div className="flex h-16 items-center gap-2 px-3">
+          {back && <button onClick={() => (history.length > 1 ? nav(-1) : nav('/app'))} className="grid size-10 place-items-center rounded-full transition hover:bg-sand-100 active:scale-90 dark:hover:bg-white/[.07]" aria-label="Back"><ArrowLeft className="size-5" /></button>}
+          <motion.div style={large ? { opacity: small } : undefined} className={`min-w-0 flex-1 truncate text-[18px] font-bold tracking-tight ${back ? 'px-1' : 'px-2'}`}>{title}</motion.div>
+          {right}
+        </div>
       </div>
-    </div>
+      {large && (
+        <motion.h1 style={{ scale: bigScale, opacity: bigFade, y: bigY, originX: 0, originY: 1 }} className="px-5 pb-2 pt-6 font-display text-[36px] leading-[1.02]" aria-hidden>
+          {title}
+        </motion.h1>
+      )}
+    </>
   )
 }
 
@@ -68,7 +87,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 backdrop-blur-sm sm:items-center" onClick={onClose}>
-      <motion.div ref={ref} role="dialog" aria-modal initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 380, damping: 36 }}
+      <motion.div ref={ref} role="dialog" aria-modal initial={{ y: '100%' }} animate={{ y: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 30, mass: 0.9 }}
         drag="y" dragConstraints={{ top: 0, bottom: 0 }} dragElastic={{ top: 0, bottom: 0.6 }} dragListener={false} dragControls={drag}
         onDragEnd={(_, i) => { if (i.offset.y > 120 || i.velocity.y > 600) onClose() }} className="safe-b max-h-[88vh] w-full overflow-y-auto rounded-t-[2rem] border-t border-white/10 bg-sand-50 dark:bg-night-900 sm:max-w-lg sm:rounded-[2rem] sm:border" onClick={(e) => e.stopPropagation()}>
         <div className="flex touch-none justify-center pb-1 pt-2.5 sm:hidden" onPointerDown={(e) => drag.start(e)}><div className="h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" /></div>

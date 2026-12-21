@@ -22,7 +22,7 @@ export function TravellerMark({ size = 96, ink = '#f4f1ea', stage = 'done', redu
   const walking = stage === 'walk' && !reduce
   return (
     <svg viewBox="0 0 100 100" width={size} height={size} aria-hidden style={{ overflow: 'visible' }}>
-      <motion.g animate={walking ? { y: [0, -2.5, 0, -2.5, 0] } : { y: 0 }} transition={{ duration: 0.9, ease: 'easeInOut' }}>
+      <motion.g animate={walking ? { y: [0, -3, 0, -3, 0] } : { y: 0 }} transition={walking ? { duration: 0.9, repeat: 1, ease: 'easeInOut' } : { duration: 0.3 }}>
         {/* the rucksack: drops in first, then its lid flips open */}
         <motion.g
           initial={false}
@@ -41,10 +41,10 @@ export function TravellerMark({ size = 96, ink = '#f4f1ea', stage = 'done', redu
         </motion.g>
         {/* the traveller draws in: body, legs, arm, stick, then the head pops */}
         {line('M53 27L48 58', 8, 0)}
-        <motion.g animate={walking ? { rotate: [0, 9, -7, 9, 0] } : { rotate: 0 }} transition={{ duration: 0.9 }} style={{ originX: 1, originY: 0 }}>
+        <motion.g animate={walking ? { rotate: [0, 12, -10, 12, 0] } : { rotate: 0 }} transition={walking ? { duration: 0.9, repeat: 1 } : { duration: 0.3 }} style={{ originX: 1, originY: 0 }}>
           {line('M48 58L36 88', 8, 0.18)}
         </motion.g>
-        <motion.g animate={walking ? { rotate: [0, -9, 7, -9, 0] } : { rotate: 0 }} transition={{ duration: 0.9 }} style={{ originX: 0, originY: 0 }}>
+        <motion.g animate={walking ? { rotate: [0, -12, 10, -12, 0] } : { rotate: 0 }} transition={walking ? { duration: 0.9, repeat: 1 } : { duration: 0.3 }} style={{ originX: 0, originY: 0 }}>
           {line('M48 58L62 87', 8, 0.26)}
         </motion.g>
         {line('M52 34L64 46', 6, 0.4)}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SharedCard } from '../../components/SharedCard'
 import { Link, useParams } from 'react-router-dom'
 import { Send, MapPin, Phone, Link2, Siren, ImagePlus, Camera, ShieldAlert, Copy } from 'lucide-react'
 import { sb, TRIP_SELECT, type Profile, type Trip } from '../../lib/supabase'
@@ -9,7 +10,7 @@ import { uploadMedia } from '../../lib/upload'
 import { Avatar, Button, Seg, Spinner, TopBar, useToast } from '../../components/ui'
 import { List } from './TripDetail'
 
-type Msg = { id: number; trip_id: string; user_id: string; kind: string; body: string; lat: number | null; lng: number | null; created_at: string }
+type Msg = { id: number; trip_id: string; user_id: string; kind: string; body: string; lat: number | null; lng: number | null; created_at: string; ref_type?: string | null; ref_id?: string | null }
 type Photo = { id: string; url: string; user_id: string; is_group_photo: boolean; created_at: string }
 
 function getPos(): Promise<GeolocationPosition | null> {
@@ -186,7 +187,7 @@ export default function Room() {
                 {!mine && <Avatar url={people[m.user_id]?.avatar_url} name={people[m.user_id]?.name ?? '?'} size={28} />}
                 <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-teal-800 text-white dark:bg-teal-600' : 'rounded-bl-md bg-white dark:bg-night-800'}`}>
                   {!mine && <div className="text-xs font-semibold text-teal-800 dark:text-teal-400">{name(m.user_id)}{m.user_id === trip.host_id && ' · Host'}</div>}
-                  {m.kind === 'location' && m.lat != null ? <a href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium underline"><MapPin className="size-4" />{t('location_shared')}</a> : <p className="whitespace-pre-line text-[15px]">{m.body}</p>}
+                  {m.kind === 'location' && m.lat != null ? <a href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium underline"><MapPin className="size-4" />{t('location_shared')}</a> : m.ref_type && m.ref_id ? <div className="-mx-1.5 my-1"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <p className="whitespace-pre-line text-[15px]">{m.body}</p>}
                   <div className={`mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'muted'}`}>{fmtTime(m.created_at, lang)}</div>
                 </div>
               </div>

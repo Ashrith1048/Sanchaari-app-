@@ -1,4 +1,9 @@
 /*
+  Ashrith asked for sound only on the stamps (Dec 21): the passport stamp in the opening animation
+  and the stamp at the end of passport onboarding. Every other sound is switched off below, so a
+  stray call elsewhere stays silent. The stamp is our own synthesised sound, built to hit like a
+  film title stamp: a deep boom, a hard crack, a wooden knock and a long hall tail.
+
   Sanchaari sound effects, made live with the Web Audio API (no audio files to download,
   nothing licensed). Every sound plays only after the person has tapped, as browsers require.
   The person can switch sound off; the choice is kept on this device.
@@ -8,6 +13,7 @@ type Sfx = 'tap' | 'select' | 'deselect' | 'page' | 'cover' | 'stamp' | 'stampSm
 let ctx: AudioContext | null = null
 let master: GainNode | null = null
 let noiseBuf: AudioBuffer | null = null
+let hall: ConvolverNode | null = null
 const KEY = 'sn-sound'
 
 export function soundOn() { try { return localStorage.getItem(KEY) !== 'off' } catch { return true } }
@@ -25,6 +31,13 @@ function ac(): AudioContext | null {
     master.connect(comp).connect(ctx.destination)
     noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    // a large hall: 2.8 seconds of decaying stereo noise as the reverb's impulse
+    const len = Math.floor(ctx.sampleRate * 2.8)
+    const ir = ctx.createBuffer(2, len, ctx.sampleRate)
+    for (let ch = 0; ch < 2; ch++) { const x = ir.getChannelData(ch); for (let i = 0; i < len; i++) x[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2) }
+    hall = ctx.createConvolver(); hall.buffer = ir
+    const wet = ctx.createGain(); wet.gain.value = 0.42
+    hall.connect(wet).connect(master)
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {})
   return ctx
@@ -33,23 +46,27 @@ function ac(): AudioContext | null {
 /** Call from the first tap so later sounds start without delay. */
 export function unlockAudio() { ac() }
 
-function noise(c: AudioContext, t: number, dur: number, type: BiquadFilterType, f0: number, f1: number, q: number, peak: number, attack = 0.004) {
+function noise(c: AudioContext, t: number, dur: number, type: BiquadFilterType, f0: number, f1: number, q: number, peak: number, attack = 0.004, send = 0) {
   const src = c.createBufferSource(); src.buffer = noiseBuf; src.loop = true
   const flt = c.createBiquadFilter(); flt.type = type; flt.Q.value = q
   flt.frequency.setValueAtTime(f0, t); flt.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur)
   const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
   src.connect(flt).connect(g).connect(master!)
+  if (send && hall) { const sg = c.createGain(); sg.gain.value = send; g.connect(sg).connect(hall) }
   src.start(t, Math.random() * 0.5); src.stop(t + dur + 0.05)
 }
-function tone(c: AudioContext, t: number, dur: number, type: OscillatorType, f0: number, f1: number, peak: number, attack = 0.005) {
+function tone(c: AudioContext, t: number, dur: number, type: OscillatorType, f0: number, f1: number, peak: number, attack = 0.005, send = 0) {
   const o = c.createOscillator(); o.type = type
   o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur)
   const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + attack); g.gain.exponentialRampToValueAtTime(0.0001, t + dur)
-  o.connect(g).connect(master!); o.start(t); o.stop(t + dur + 0.05)
+  o.connect(g).connect(master!)
+  if (send && hall) { const sg = c.createGain(); sg.gain.value = send; g.connect(sg).connect(hall) }
+  o.start(t); o.stop(t + dur + 0.05)
 }
 
+const ALLOWED: Sfx[] = ['stamp']
 export function play(name: Sfx, opts: { delay?: number; pitch?: number } = {}) {
-  if (!soundOn()) return
+  if (!soundOn() || !ALLOWED.includes(name)) return
   const c = ac(); if (!c || !master || !noiseBuf) return
   const t = c.currentTime + 0.005 + (opts.delay ?? 0)
   const p = opts.pitch ?? 1
@@ -75,13 +92,14 @@ export function play(name: Sfx, opts: { delay?: number; pitch?: number } = {}) {
       tone(c, t + 0.38, 0.22, 'sine', 110, 60, 0.5, 0.004)
       noise(c, t + 0.38, 0.08, 'bandpass', 1400, 800, 1.5, 0.25, 0.002)
       break
-    case 'stamp': // the rubber stamp hitting the page: body thump, paper slap, wood knock
-      tone(c, t, 0.32, 'sine', 140, 42, 1.0, 0.002)
-      tone(c, t, 0.12, 'square', 90, 50, 0.12, 0.002)
-      noise(c, t, 0.09, 'bandpass', 1800, 700, 1.1, 0.9, 0.001)
-      noise(c, t, 0.02, 'highpass', 6000, 4000, 0.7, 0.5, 0.0005)
-      tone(c, t + 0.012, 0.07, 'triangle', 420, 300, 0.2, 0.001)
-      noise(c, t + 0.05, 0.4, 'lowpass', 600, 200, 0.7, 0.12, 0.01) // the room after the hit
+    case 'stamp': // the cinematic stamp: boom, crack, knock, hall
+      tone(c, t, 1.6, 'sine', 95, 30, 1.0, 0.002, 0.5)          // the deep boom you feel
+      tone(c, t, 2.2, 'sine', 52, 38, 0.55, 0.01, 0.6)          // the long low hum under it
+      tone(c, t, 0.18, 'square', 130, 45, 0.16, 0.001, 0.3)     // grit in the hit
+      noise(c, t, 0.018, 'highpass', 7000, 5000, 0.7, 0.9, 0.0005, 0.4) // the crack
+      noise(c, t, 0.14, 'bandpass', 2400, 900, 1.4, 0.75, 0.001, 0.5)   // rubber and wood
+      tone(c, t + 0.004, 0.22, 'triangle', 210, 150, 0.22, 0.001, 0.6) // the wooden knock
+      noise(c, t + 0.02, 2.4, 'lowpass', 220, 60, 0.6, 0.22, 0.03, 0.7) // rumble rolling away
       break
     case 'stampSmall':
       tone(c, t, 0.2, 'sine', 180, 60, 0.6, 0.002)

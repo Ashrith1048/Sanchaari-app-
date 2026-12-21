@@ -12,14 +12,14 @@ import { BADGES, ALL_BADGES, badgeCard } from '../../lib/badges'
 import { uploadMedia } from '../../lib/upload'
 import { openShare } from '../../components/ShareSheet'
 import { motion, useReducedMotion } from 'motion/react'
-import { play, buzz } from '../../lib/sfx'
+import { buzz } from '../../lib/sfx'
 
-/** A city stamp that slams onto the page with a thud each time its page is opened. */
+/** A city stamp that slams onto the page each time its page is opened (no sound: sound is kept for the passport stamp moments). */
 function StampSeal({ tone, rot, delay, children }: { tone: string; rot: number; delay: number; children: React.ReactNode }) {
   const reduce = useReducedMotion()
   useEffect(() => {
     if (reduce) return
-    const t = window.setTimeout(() => { play('stamp'); buzz(16) }, (delay + 0.2) * 1000)
+    const t = window.setTimeout(() => buzz(16), (delay + 0.2) * 1000)
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (

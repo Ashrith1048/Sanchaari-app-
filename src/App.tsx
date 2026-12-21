@@ -1,6 +1,7 @@
 import { lazy, Suspense, useState } from 'react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Intro, shouldShowIntro } from './components/Intro'
+import { ShareHost } from './components/ShareSheet'
 import { AuthProvider } from './lib/auth'
 import { I18nProvider } from './lib/i18n'
 import { Spinner, ToastProvider } from './components/ui'
@@ -69,6 +70,7 @@ export default function App() {
   return (
     <I18nProvider><AuthProvider><ToastProvider><BrowserRouter>
       <IntroGate />
+      <ShareHost />
       <Suspense fallback={<Spinner className="py-24" />}>
         <Routes>
           <Route path="/" element={<Landing />} />

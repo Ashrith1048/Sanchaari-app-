@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { SharedCard } from '../../components/SharedCard'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Send } from 'lucide-react'
 import { sb, PROFILE_COLS, type Profile } from '../../lib/supabase'
@@ -8,7 +9,7 @@ import { ago, fmtTime } from '../../lib/format'
 import { Avatar, Button, Empty, NameLine, Seg, Spinner, TopBar, useToast } from '../../components/ui'
 
 type Row = { thread_id: string; other_id: string; handle: string; name: string; avatar_url: string | null; accepted: boolean; is_request: boolean; last_body: string; last_at: string; unread: number }
-type Dm = { id: number; thread_id: string; sender: string; body: string; created_at: string; read_at: string | null }
+type Dm = { id: number; thread_id: string; sender: string; body: string; created_at: string; read_at: string | null; ref_type?: string | null; ref_id?: string | null }
 
 export default function Messages() {
   const { t, lang } = useT(); const { me } = useAuth()
@@ -82,7 +83,7 @@ export function Thread() {
       <div className="flex-1 space-y-2 overflow-y-auto p-5">
         {msgs.map((m) => { const mine = m.sender === me.profile.id; return (
           <div key={m.id} className={`flex ${mine ? 'justify-end' : ''}`}><div className={`max-w-[78%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-teal-800 text-white dark:bg-teal-600' : 'rounded-bl-md bg-white dark:bg-night-800'}`}>
-            <p className="whitespace-pre-line text-[15px]">{m.body}</p><div className={`text-right text-[10px] ${mine ? 'text-white/70' : 'muted'}`}>{fmtTime(m.created_at, lang)}</div></div></div>
+            {m.ref_type && m.ref_id ? <div className="-mx-1.5 mb-1 mt-0.5"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <p className="whitespace-pre-line text-[15px]">{m.body}</p>}<div className={`text-right text-[10px] ${mine ? 'text-white/70' : 'muted'}`}>{fmtTime(m.created_at, lang)}</div></div></div>
         ) })}
         <div ref={end} />
       </div>

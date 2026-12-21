@@ -9,8 +9,8 @@
   "ink" = dark text, "night" = dark surfaces.
 */
 @theme {
-  --font-sans: "Inter", "Anek Devanagari", system-ui, sans-serif;
-  --font-display: "Anek Latin", "Anek Devanagari", "Arial Narrow", system-ui, sans-serif;
+  --font-sans: "Inter", "Anek Devanagari", "Anek Telugu", "Anek Kannada", "Anek Tamil", system-ui, sans-serif;
+  --font-display: "Anek Latin", "Anek Devanagari", "Anek Telugu", "Anek Kannada", "Anek Tamil", "Arial Narrow", system-ui, sans-serif;
   --color-teal-950: var(--brand-950);
   --color-teal-900: var(--brand-900);
   --color-teal-800: var(--brand-800);
@@ -116,6 +116,17 @@ p { text-wrap: pretty; }
 @keyframes shimmer { to { transform: translateX(100%); } }
 @media (prefers-reduced-motion: reduce) { .shimmer::after { animation: none; } }
 
-/* Everything you can tap gives a little under your finger. */
-.press { transition: transform .18s var(--ease-out-expo); }
-.press:active { transform: scale(.97); }
+/*
+  One UI style touch: whatever you press sinks a little under your finger, and springs back with
+  a small overshoot when you let go. NeoPOP buttons keep their own press.
+*/
+.press, button:not(.plunk):not(:disabled), a.card, li > a.card {
+  transition: transform .5s cubic-bezier(.34, 1.56, .64, 1), background-color .2s, color .2s, opacity .2s;
+}
+.press:active, button:not(.plunk):not(:disabled):active, a.card:active, li > a.card:active {
+  transform: scale(.95); transition-duration: .14s; transition-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .press, button, a.card { transition: none !important; }
+  .press:active, button:active, a.card:active { transform: none !important; }
+}

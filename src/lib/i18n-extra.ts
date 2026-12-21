@@ -2,6 +2,7 @@
 export const en2: Record<string, string> = {
   land_h1: 'Travel solo. Never alone.',
   feed_title: 'From the road',
+  share_k_post: 'Post', share_k_trip: 'Trip', share_k_place: 'Place', share_k_badge: 'Badge',
   drop_title: 'Next trip drop', drop_sub: '{title} opens {when}', drop_places: 'In {places}', early_access: 'Followers of the host get in first',
   drop_next: 'Next trip dropping on {date}', drop_none: 'New trips are added through the week',
   b_free: 'Free', b_u3: 'Under ₹3,000', b_3to6: '₹3,000 to ₹6,000', b_o6: 'Above ₹6,000',
@@ -87,6 +88,7 @@ export const en2: Record<string, string> = {
 }
 export const hi2: Record<string, string> = {
   feed_title: 'सफ़र से',
+  share_k_post: 'पोस्ट', share_k_trip: 'ट्रिप', share_k_place: 'जगह', share_k_badge: 'बैज',
   land_h1: 'अकेले घूमें, पर अकेले नहीं।',
   drop_title: 'अगला ट्रिप ड्रॉप', drop_sub: '{title} {when} खुलेगा', drop_places: '{places} में', early_access: 'होस्ट को फ़ॉलो करने वालों को पहले मौका',
   drop_next: 'अगला ट्रिप {date} को आएगा', drop_none: 'हफ़्ते भर नए ट्रिप जुड़ते रहते हैं',

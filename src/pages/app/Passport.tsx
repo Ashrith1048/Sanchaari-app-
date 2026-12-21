@@ -12,7 +12,7 @@ import { Wordmark } from '../../components/Logo'
 import { Meelu } from '../../components/Meelu'
 import { VIBES } from './Explore'
 import { EASE, WordReveal } from '../../components/fx'
-import { RoadScene, RoadProgress, SoundToggle, StampScene, TickUp } from '../../components/onboarding'
+import { RoadScene, RoadProgress, SoundToggle, StampScene, TickUp, CitySlam } from '../../components/onboarding'
 import { play, buzz, unlockAudio } from '../../lib/sfx'
 import { DISLIKES, LIKES, VIBE_QS, tasteLabel, type VibeAnswers } from '../../lib/vibe'
 
@@ -75,6 +75,7 @@ export default function Passport() {
   const [open, setOpen] = useState(false)
   const [step, setStep] = useState(0)
   const [dir, setDir] = useState(1)
+  const [slam, setSlam] = useState<{ city: string; local?: string } | null>(null)
   const [f, setF] = useState<Form>({ name: '', handle: '', city: '', styles: [], likes: [], dislikes: [], vibe: {}, free: [], em_name: '', em_phone: '', women: false })
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -115,6 +116,7 @@ export default function Passport() {
   return (
     <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-night-950 px-4 py-8 text-sand-50">
       <RoadScene step={stamped ? 99 : open ? step : -1} reduce={!!reduce} />
+      <AnimatePresence>{slam && <CitySlam key={slam.city} city={slam.city} local={slam.local} onDone={() => setSlam(null)} />}</AnimatePresence>
       {!open && <div className="absolute right-4 top-4 z-20"><SoundToggle /></div>}
       {preview && <div className="absolute inset-x-0 top-3 z-20 mx-auto w-fit rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] font-semibold text-white/60 backdrop-blur">{s.preview}</div>}
 
@@ -149,7 +151,7 @@ export default function Passport() {
                         {step === 1 && <div className="space-y-3">
                           <div className="grid grid-cols-2 gap-2.5">
                             {CITIES.map((c) => { const on = f.city === c.en; return (
-                              <motion.button key={c.en} type="button" onClick={() => { buzz(10); play('select'); setF({ ...f, city: c.en }) }} whileTap={{ scale: 0.95 }}
+                              <motion.button key={c.en} type="button" onClick={() => { setF({ ...f, city: c.en }); if (f.city !== c.en) setSlam({ city: c.en, local: c.local }) }} whileTap={{ scale: 0.95 }}
                                 className={`relative overflow-hidden rounded-2xl border p-3.5 text-left transition ${on ? 'border-ink-900 bg-ink-900 text-sand-50' : 'border-ink-900/15 bg-white/50 text-ink-900'}`}>
                                 <div className={`font-display text-[24px] leading-none ${on ? 'text-marigold-400' : 'text-teal-800'}`}>{c.local}</div>
                                 <div className="mt-2 text-[13px] font-bold">{lang === 'hi' ? c.hi : c.en}</div>
@@ -157,7 +159,7 @@ export default function Passport() {
                               </motion.button>) })}
                           </div>
                           <div className="pp-city"><span className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-500">{s.other_city}</span>
-                            <CityInput id="pp-city" value={CITIES.some((c) => c.en === f.city) ? '' : f.city} onChange={(v) => setF({ ...f, city: v })} placeholder={t('city_hint')} className="mt-1" /></div>
+                            <CityInput id="pp-city" value={CITIES.some((c) => c.en === f.city) ? '' : f.city} onChange={(v) => setF({ ...f, city: v })} onPick={(c) => setSlam({ city: c.name })} placeholder={t('city_hint')} className="mt-1" /></div>
                         </div>}
                         {step === 2 && <Chips items={VIBES} on={f.styles} label={(v) => t('v_' + v)} icon={(v) => VIBE_ICON[v]} onToggle={(v) => toggle('styles', v, 6)} />}
                         {step === 3 && <Chips items={LIKES} on={f.likes} label={(v) => tasteLabel(lang, 'l_' + v)} icon={() => Heart} onToggle={(v) => toggle('likes', v, 6)} />}
