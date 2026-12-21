@@ -78,10 +78,12 @@ export default function Profile() {
       <div className="px-5 pt-5">
         <div className="flex items-center gap-5">
           <Avatar url={p.avatar_url} name={p.name || p.handle} size={84} />
-          <div className="flex flex-1 justify-around text-center">
-            <div><div className="text-lg font-bold">{p.posts}</div><div className="muted text-xs">{t('posts')}</div></div>
-            <div><div className="text-lg font-bold">{p.followers}</div><div className="muted text-xs">{t('followers')}</div></div>
-            <div><div className="text-lg font-bold">{p.account_type === 'host' ? p.trips_hosted : p.trips_done}</div><div className="muted text-xs">{p.account_type === 'host' ? t('trips_hosted') : t('trips_done')}</div></div>
+          {/* Every count opens what it counts, like Instagram. */}
+          <div className="grid flex-1 grid-cols-4 text-center">
+            <Stat n={p.posts} l={t('posts')} onClick={() => { setTab('posts'); document.getElementById('pf-tabs')?.scrollIntoView({ behavior: 'smooth' }) }} />
+            <Stat n={p.followers} l={t('followers')} to={`/app/u/${p.handle}/follows?tab=followers`} />
+            <Stat n={p.following} l={t('following_tab')} to={`/app/u/${p.handle}/follows?tab=following`} />
+            <Stat n={p.account_type === 'host' ? p.trips_hosted : p.trips_done} l={t('stat_trips')} onClick={() => p.account_type === 'host' ? (setTab('trips'), document.getElementById('pf-tabs')?.scrollIntoView({ behavior: 'smooth' })) : nav(`/app/u/${p.handle}/passport`)} />
           </div>
         </div>
         <div className="mt-4">
@@ -90,7 +92,7 @@ export default function Profile() {
           {p.home_city && <Link to={`/app/map?city=${encodeURIComponent(p.home_city)}`} viewTransition className="muted flex w-fit items-center gap-1 text-sm hover:underline"><MapPin className="size-3.5" />{p.home_city}</Link>}
           {p.rating && <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-marigold-500 text-marigold-500" />{t('host_rating', { r: p.rating, n: p.rating_count })}</div>}
           {p.can_see && p.bio && <p className="mt-2 whitespace-pre-line text-[15px]">{p.bio}</p>}
-          {p.can_see && p.travel_styles.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{p.travel_styles.map((s) => <span key={s} className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900 dark:bg-night-800 dark:text-teal-400">{t('v_' + s)}</span>)}</div>}
+          {p.can_see && p.travel_styles.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{p.travel_styles.map((s) => <Link key={s} to={`/app/explore?vibe=${s}`} className="press rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900 dark:bg-night-800 dark:text-teal-400">{t('v_' + s)}</Link>)}</div>}
         </div>
         <div className="mt-4 flex gap-2">
           {mine ? <Link to="/app/settings/profile" className="flex-1"><Button variant="outline" className="w-full">{t('edit_profile')}</Button></Link> : p.blocked ? <Button variant="outline" className="flex-1" onClick={block}>{t('unblock')}</Button> : !p.blocked_me && <>
@@ -128,7 +130,7 @@ export default function Profile() {
       </div>
 
       {p.can_see && <>
-        <div className="mt-6 flex border-b hairline">
+        <div id="pf-tabs" className="mt-6 flex scroll-mt-16 border-b hairline">
           <button onClick={() => setTab('posts')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'posts' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Grid3x3 className="size-4" />{t('posts')}</button>
           <button onClick={() => setTab('trips')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'trips' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Ticket className="size-4" />{t('trips')} ({trips.length})</button>
         </div>
@@ -144,4 +146,10 @@ export default function Profile() {
       <ReportSheet open={rep} onClose={() => setRep(false)} type="profile" id={p.id} />
     </div>
   )
+}
+
+function Stat({ n, l, to, onClick }: { n: number; l: string; to?: string; onClick?: () => void }) {
+  const inner = <><div className="text-lg font-bold tabular-nums">{n}</div><div className="muted text-[11.5px]">{l}</div></>
+  const cls = 'press rounded-2xl py-1.5 hover:bg-sand-100 dark:hover:bg-white/[.05]'
+  return to ? <Link to={to} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>
 }

@@ -28,6 +28,7 @@ const MapPage = lazy(() => import('./pages/app/MapPage'))
 const Connect = lazy(() => import('./pages/app/Connect'))
 const PassportBook = lazy(() => import('./pages/app/PassportBook'))
 const Recap = lazy(() => import('./pages/app/Recap'))
+const Follows = lazy(() => import('./pages/app/Follows'))
 const Settings = lazy(() => import('./pages/app/Settings'))
 const EditProfile = lazy(() => import('./pages/app/Settings').then((m) => ({ default: m.EditProfile })))
 const Family = lazy(() => import('./pages/Family'))
@@ -88,6 +89,7 @@ export default function App() {
             <Route path="create" element={<Create />} />
             <Route path="trips" element={<Trips />} />
             <Route path="u/:handle" element={<Profile />} />
+            <Route path="u/:handle/follows" element={<Follows />} />
             <Route path="p/:id" element={<PostView />} />
             <Route path="messages" element={<Messages />} />
             <Route path="m/:id" element={<Thread />} />

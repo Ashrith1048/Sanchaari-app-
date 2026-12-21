@@ -50,7 +50,7 @@ export default function Place() {
           <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
             <div className="eyebrow text-marigold-400">{p.state}</div>
             <h1 className="font-display text-[46px] leading-none">{name}</h1>
-            <p className="mt-1.5 text-[13px] text-white/75">{p.vibes.map((v) => t('v_' + v)).join(' · ')}{pd && pd.travellers > 1 ? ' · ' + t('place_travellers', { n: pd.travellers }) : ''}</p>
+            <p className="mt-1.5 text-[13px] text-white/75">{p.vibes.map((v, i) => <span key={v}>{i > 0 && ' · '}<Link to={`/app/explore?tab=places&vibe=${v}`} className="underline-offset-2 hover:underline">{t('v_' + v)}</Link></span>)}{pd && pd.travellers > 1 ? ' · ' + t('place_travellers', { n: pd.travellers }) : ''}</p>
           </motion.div>
           <Link to={`/app/map?place=${p.slug}`} viewTransition className="glass mt-3 inline-flex items-center gap-2 rounded-full px-3.5 py-2 text-[13px] font-bold"><MapIcon className="size-4" />{t('place_on_map')}</Link>
         </div>

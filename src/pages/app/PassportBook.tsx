@@ -54,6 +54,7 @@ export default function PassportBook() {
   const [p, setP] = useState<Prof | null>(null)
   const [d, setD] = useState<PassportData | null | undefined>(undefined)
   const [share, setShare] = useState<string | null>(null)
+  const [jump, setJump] = useState(0)
   useEffect(() => {
     sb.from('sn_profiles').select('id,handle,name,avatar_url').eq('handle', handle!).maybeSingle().then(async ({ data }) => {
       if (!data) { setD(null); return }
@@ -84,7 +85,7 @@ export default function PassportBook() {
         </div>
       </div>
       <div className="mt-6 grid grid-cols-3 gap-2 text-center">
-        <Stat n={stamps.length} l={t('pp_stamps')} /><Stat n={d.badges.length} l={t('pp_badges')} /><Stat n={d.co_travellers} l={t('rc_people')} />
+        <Stat n={stamps.length} l={t('pp_stamps')} onClick={() => setJump(1)} /><Stat n={d.badges.length} l={t('pp_badges')} onClick={() => setJump(-1)} /><Stat n={d.co_travellers} l={t('rc_people')} onClick={mine ? () => nav('/app/trips?tab=past') : undefined} />
       </div>
       <div className="mt-4 rounded-2xl border border-ink-900/10 bg-white/50 p-3 text-[13px]"><b>{t('pp_reviewer')}:</b> {t('level_' + d.reviewer.level)} · {d.reviewer.points} pts</div>
       <p className="mt-5 text-[11px] font-semibold text-ink-500">{t('pp_readonly')}</p>
@@ -129,7 +130,7 @@ export default function PassportBook() {
         {mine && <Link to="/app/recap" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-marigold-500 px-4 text-sm font-bold text-ink-900"><BarChart3 className="size-4" />{new Date().getFullYear()}</Link>}
       </div>
       <p className="relative mb-4 text-center text-[12px] text-white/50">{t('pp_swipe')}</p>
-      <div className="relative"><FlipBook pages={pages} /></div>
+      <div className="relative"><FlipBook key={jump} pages={pages} start={jump < 0 ? pages.length - 1 : jump} /></div>
       {share && <BadgeShare badge={share} prof={p} member={d.member_no} photo={d.trips.flatMap((x) => x.photos).at(-1) ?? p.avatar_url} onClose={() => setShare(null)} onPosted={() => { setShare(null); toast(t('share_sent')) }} />}
     </div>
   )
@@ -176,4 +177,4 @@ function chunk<T>(a: T[], n: number) { const out: T[][] = []; for (let i = 0; i 
 function Row({ k, v, big }: { k: string; v: string; big?: boolean }) {
   return <div><div className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-500">{k}</div><div className={`truncate ${big ? 'font-display text-[24px] leading-tight' : 'text-[14px] font-bold'}`}>{v}</div></div>
 }
-function Stat({ n, l }: { n: number; l: string }) { return <div className="rounded-2xl bg-ink-900 py-3 text-sand-50"><div className="font-display text-[28px] leading-none">{n}</div><div className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-70">{l}</div></div> }
+function Stat({ n, l, onClick }: { n: number; l: string; onClick?: () => void }) { return <div role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} onPointerDownCapture={(e) => onClick && e.stopPropagation()} className={`rounded-2xl bg-ink-900 py-3 text-sand-50 ${onClick ? 'press cursor-pointer' : ''}`}><div className="font-display text-[28px] leading-none">{n}</div><div className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-70">{l}</div></div> }

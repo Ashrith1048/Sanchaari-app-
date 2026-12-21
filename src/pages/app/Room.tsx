@@ -162,7 +162,7 @@ export default function Room() {
 
   return (
     <div className="mx-auto flex h-dvh max-w-2xl flex-col">
-      <TopBar title={<div className="leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></div>} />
+      <TopBar title={<Link to={`/app/trip/${trip.id}`} className="block leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></Link>} />
       <div className="border-b hairline p-2"><Seg value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
 
       {tab === 'chat' && <>
@@ -184,9 +184,9 @@ export default function Room() {
             )
             return (
               <div key={m.id} className={`flex gap-2 ${mine ? 'flex-row-reverse' : ''}`}>
-                {!mine && <Avatar url={people[m.user_id]?.avatar_url} name={people[m.user_id]?.name ?? '?'} size={28} />}
+                {!mine && (people[m.user_id]?.handle ? <Link to={`/app/u/${people[m.user_id].handle}`} className="press self-end"><Avatar url={people[m.user_id]?.avatar_url} name={people[m.user_id]?.name ?? '?'} size={28} /></Link> : <Avatar url={people[m.user_id]?.avatar_url} name={people[m.user_id]?.name ?? '?'} size={28} />)}
                 <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-teal-800 text-white dark:bg-teal-600' : 'rounded-bl-md bg-white dark:bg-night-800'}`}>
-                  {!mine && <div className="text-xs font-semibold text-teal-800 dark:text-teal-400">{name(m.user_id)}{m.user_id === trip.host_id && ' · Host'}</div>}
+                  {!mine && <Link to={people[m.user_id]?.handle ? `/app/u/${people[m.user_id].handle}` : '#'} className="block text-xs font-semibold text-teal-800 hover:underline dark:text-teal-400">{name(m.user_id)}{m.user_id === trip.host_id && ' · Host'}</Link>}
                   {m.kind === 'location' && m.lat != null ? <a href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium underline"><MapPin className="size-4" />{t('location_shared')}</a> : m.ref_type && m.ref_id ? <div className="-mx-1.5 my-1"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <p className="whitespace-pre-line text-[15px]">{m.body}</p>}
                   <div className={`mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'muted'}`}>{fmtTime(m.created_at, lang)}</div>
                 </div>

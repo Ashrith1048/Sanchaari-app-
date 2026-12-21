@@ -84,7 +84,7 @@ export function CommentsSheet({ post, open, onClose, onCount }: { post: Post; op
       {!list ? <p className="muted py-6">{t('loading')}</p> : list.length === 0 ? <p className="muted py-6">{t('no_comments')}</p> : (
         <ul className="space-y-4 py-2">{list.map((c) => (
           <li key={c.id} className="flex gap-3">
-            <Avatar url={c.author?.avatar_url} name={c.author?.name ?? '?'} size={32} />
+            <Link to={`/app/u/${c.author?.handle}`} onClick={onClose} className="press shrink-0"><Avatar url={c.author?.avatar_url} name={c.author?.name ?? '?'} size={32} /></Link>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-sm"><NameLine p={c.author} small /><span className="muted text-xs">{ago(c.created_at, lang)}</span></div>
               <p className="text-[15px]">{c.body}</p>
@@ -104,6 +104,7 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
   useEffect(() => { if (stats) setS(stats) }, [stats])
   const [menu, setMenu] = useState(false); const [rep, setRep] = useState(false); const [cm, setCm] = useState(false)
   const [burst, setBurst] = useState(false)
+  const [lk, setLk] = useState(false)
   const mine = me?.profile.id === post.user_id
   const a = post.author
 
@@ -157,7 +158,7 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
         <button onClick={save} className="ml-auto grid size-10 place-items-center rounded-full" aria-label={t('save_post')} aria-pressed={s.saved}><Bookmark className={`size-6 ${s.saved ? 'fill-current' : ''}`} /></button>
       </div>
       <div className="px-4">
-        {s.likes > 0 && <p className="text-sm font-semibold">{t('likes', { n: s.likes })}</p>}
+        {s.likes > 0 && <button type="button" onClick={() => setLk(true)} className="text-sm font-semibold">{t('likes', { n: s.likes })}</button>}
         {post.caption && <p className="mt-1 whitespace-pre-line text-[15px]"><Link to={`/app/u/${a?.handle}`} className="mr-1.5 font-semibold">{a?.handle}</Link>{post.caption}</p>}
         {post.trip_id && <Link to={`/app/trip/${post.trip_id}`} className="mt-1 inline-block text-sm font-medium text-teal-800 dark:text-teal-500">→ {t('trips')}</Link>}
         {s.comments > 0 && <button onClick={() => setCm(true)} className="muted mt-1 block text-sm">{t('view_comments', { n: s.comments })}</button>}
@@ -172,7 +173,31 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
         </div>
       </Sheet>
       <ReportSheet open={rep} onClose={() => setRep(false)} type="post" id={post.id} />
+      <LikersSheet postId={post.id} open={lk} onClose={() => setLk(false)} />
       <CommentsSheet post={post} open={cm} onClose={() => setCm(false)} onCount={(n) => setS((x) => ({ ...x, comments: n }))} />
     </article>
+  )
+}
+
+/** Who liked a post, like Instagram: tap a person to open their profile. */
+function LikersSheet({ postId, open, onClose }: { postId: string; open: boolean; onClose: () => void }) {
+  const { t } = useT()
+  const [list, setList] = useState<Profile[] | null>(null)
+  useEffect(() => {
+    if (!open) return
+    setList(null)
+    sb.from('sn_likes').select(`created_at, user:sn_profiles!sn_likes_user_id_fkey(${PROFILE_COLS})`).eq('post_id', postId).order('created_at', { ascending: false }).limit(200)
+      .then(({ data }) => setList(((data ?? []) as unknown as { user: Profile | null }[]).map((x) => x.user).filter(Boolean) as Profile[]))
+  }, [open, postId])
+  return (
+    <Sheet open={open} onClose={onClose} title={t('liked_by')}>
+      {!list ? <p className="muted py-6">{t('loading')}</p> : list.length === 0 ? <p className="muted py-6">{t('no_results')}</p> : (
+        <ul className="space-y-1 py-1">{list.map((u) => (
+          <li key={u.id}><Link to={`/app/u/${u.handle}`} onClick={onClose} className="press flex items-center gap-3 rounded-2xl px-1 py-2">
+            <Avatar url={u.avatar_url} name={u.name || u.handle} size={44} />
+            <span className="min-w-0"><span className="block truncate font-semibold">{u.name || '@' + u.handle}</span><span className="muted block truncate text-xs">@{u.handle}</span></span>
+          </Link></li>))}
+        </ul>)}
+    </Sheet>
   )
 }

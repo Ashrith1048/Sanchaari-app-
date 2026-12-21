@@ -5,8 +5,8 @@ import { EASE } from './fx'
 import { play } from '../lib/sfx'
 
 /** A read-only book. Drag a page left to turn it, right to go back. The leaf lifts and curls with your finger. */
-export function FlipBook({ pages, label }: { pages: ReactNode[]; label?: string }) {
-  const [i, setI] = useState(0)
+export function FlipBook({ pages, label, start = 0 }: { pages: ReactNode[]; label?: string; start?: number }) {
+  const [i, setI] = useState(start)
   const [dir, setDir] = useState(1)
   const reduce = useReducedMotion()
   const go = (n: number) => { if (n < 0 || n >= pages.length) return; setDir(n > i ? 1 : -1); setI(n); play('page'); try { navigator.vibrate?.(7) } catch { /* ignore */ } }

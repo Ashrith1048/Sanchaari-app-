@@ -61,8 +61,7 @@ function StoryViewer({ groups, start, onClose, lang }: { groups: Group[]; start:
         <div className="absolute inset-x-0 top-0 bg-gradient-to-b from-black/60 to-transparent p-3 pt-4">
           <div className="flex gap-1">{g.items.map((_, k) => <span key={k} className="h-0.5 flex-1 overflow-hidden rounded bg-white/35"><span className={`block h-full bg-white ${k < ii ? 'w-full' : k === ii ? 'w-full origin-left' : 'w-0'}`} style={k === ii && !paused ? { animation: 'grow 5s linear' } : undefined} /></span>)}</div>
           <div className="mt-3 flex items-center gap-2 text-white">
-            <Avatar url={g.user.avatar_url} name={g.user.name} size={32} />
-            <Link to={`/app/u/${g.user.handle}`} onClick={onClose} className="text-sm font-semibold">{g.user.handle}</Link>
+            <Link to={`/app/u/${g.user.handle}`} onClick={onClose} className="flex items-center gap-2 text-sm font-semibold"><Avatar url={g.user.avatar_url} name={g.user.name} size={32} />{g.user.handle}</Link>
             <span className="text-xs text-white/70">{ago(s.created_at, lang)}</span>
             <button onClick={onClose} className="ml-auto grid size-9 place-items-center" aria-label="Close"><X className="size-6" /></button>
           </div>

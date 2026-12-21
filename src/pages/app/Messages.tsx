@@ -79,7 +79,7 @@ export function Thread() {
   }
   return (
     <div className="mx-auto flex h-dvh max-w-xl flex-col">
-      <TopBar title={other ? <div className="flex items-center gap-2"><Avatar url={other.avatar_url} name={other.name} size={32} /><NameLine p={other} small /></div> : ''} />
+      <TopBar title={other ? <Link to={`/app/u/${other.handle}`} className="flex items-center gap-2"><Avatar url={other.avatar_url} name={other.name} size={32} /><span className="truncate text-sm font-bold tracking-tight">{other.name || '@' + other.handle}</span></Link> : ''} />
       <div className="flex-1 space-y-2 overflow-y-auto p-5">
         {msgs.map((m) => { const mine = m.sender === me.profile.id; return (
           <div key={m.id} className={`flex ${mine ? 'justify-end' : ''}`}><div className={`max-w-[78%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-teal-800 text-white dark:bg-teal-600' : 'rounded-bl-md bg-white dark:bg-night-800'}`}>
