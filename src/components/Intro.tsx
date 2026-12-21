@@ -57,6 +57,9 @@ export function Intro({ onDone }: { onDone: () => void }) {
     const wake = () => unlockAudio()
     addEventListener('pointerdown', wake, { once: true })
     const T = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
+    // ?intro=open (or bag, body, walk, done) holds the animation at that moment, for design checks.
+    const hold = new URLSearchParams(location.search).get('intro') as TravellerStage | null
+    if (hold && ['bag', 'open', 'body', 'walk', 'done'].includes(hold)) { setStage(hold); return }
     if (reduce) {
       setStage('done')
       T(1100, finish)
