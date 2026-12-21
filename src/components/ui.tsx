@@ -8,7 +8,7 @@ type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' 
 export function Button({ variant = 'primary', busy, size = 'md', className = '', children, disabled, ...p }: BtnProps) {
   // Primary and accent are the NeoPOP-style "plunk" buttons that sink into their edge when pressed.
   const v = {
-    primary: 'plunk plunk-teal bg-teal-800 text-white hover:bg-teal-700 dark:bg-teal-400 dark:text-night-950 dark:hover:bg-teal-500',
+    primary: 'plunk plunk-teal bg-teal-800 text-white hover:bg-teal-700 dark:bg-sand-50 dark:text-night-950 dark:hover:bg-white',
     accent: 'plunk bg-marigold-500 text-ink-900 hover:bg-marigold-400',
     ghost: 'hover:bg-sand-100 active:scale-[.97] dark:hover:bg-white/[.06]',
     outline: 'border border-sand-200 bg-white hover:bg-sand-100 active:scale-[.97] dark:border-white/12 dark:bg-white/[.03] dark:hover:bg-white/[.07]',
