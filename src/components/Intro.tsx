@@ -140,8 +140,6 @@ export function Intro({ onDone }: { onDone: () => void }) {
             <div className="relative mt-5 h-[3px] w-[260px] overflow-hidden rounded-full">
               <motion.div className="absolute inset-0 origin-left bg-[repeating-linear-gradient(90deg,#ffc400_0_22px,transparent_22px_36px)]"
                 initial={false} animate={roadOn || reduce ? { scaleX: 1 } : { scaleX: 0 }} transition={{ duration: reduce ? 0 : 0.8, ease: [0.65, 0, 0.35, 1] }} />
-              {!reduce && roadOn && <motion.div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,#ffc400_0_22px,transparent_22px_36px)]"
-                animate={{ x: [0, -36] }} transition={{ duration: 0.45, repeat: Infinity, ease: 'linear' }} style={{ width: 'calc(100% + 36px)' }} />}
             </div>
             {/* the city stamp slams down, with ink flecks and a shake */}
             <div className="relative mt-9 size-[156px]">
@@ -154,10 +152,10 @@ export function Intro({ onDone }: { onDone: () => void }) {
                 animate={stamped ? { opacity: 1, scale: 1, rotate: -12 } : { opacity: 0, scale: 2.8, rotate: -30 }}
                 transition={reduce ? { duration: 0 } : { duration: 0.4, ease: [0.6, 0, 0.9, 0.4] }}>
                 <span className="absolute inset-2 rounded-full border-[1.5px] border-dashed border-[#d39500]/70" />
-                <span className="text-[9.5px] font-bold tracking-[.24em] text-[#d39500]">SANCHAARI PASSPORT</span>
-                <span className="font-display text-[22px] leading-none text-[#ffc400] [font-stretch:112%]">HYDERABAD</span>
+                <span className="whitespace-nowrap text-[8px] font-bold tracking-[.18em] text-[#d39500]">SANCHAARI PASSPORT</span>
+                <span className="font-display text-[19px] leading-none text-[#ffc400]">HYDERABAD</span>
                 <span className="text-[15px] font-semibold text-[#d39500] [font-family:'Anek_Telugu',sans-serif]">హైదరాబాద్</span>
-                <span className="text-[9.5px] font-bold tracking-[.24em] text-[#d39500]">TELANGANA</span>
+                <span className="text-[8px] font-bold tracking-[.2em] text-[#d39500]">TELANGANA</span>
               </motion.div>
             </div>
             <motion.p className="mt-8 text-[12px] font-bold uppercase tracking-[.32em] text-[#f4f1ea]/70"
