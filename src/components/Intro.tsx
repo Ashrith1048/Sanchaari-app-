@@ -8,8 +8,9 @@ import { play, buzz, unlockAudio } from '../lib/sfx'
   1. A yellow rucksack drops onto the road and lands with a thud.
   2. Its lid flips open and the letters of "sanchaari" jump out of it, one by one.
   3. The stick traveller draws itself around the bag and picks it up.
-  4. The traveller takes a few steps, the road draws under the name, and the tagline appears.
-  5. The screen closes like a camera iris onto the app.
+  4. The traveller takes a few steps and the road draws under the name.
+  5. A Hyderabad passport stamp slams down with a thud, ink flecks and a shake; the tagline appears.
+  6. The screen closes like a camera iris onto the app.
   Browsers keep sound muted until the first touch, so the sounds start from the first tap.
 */
 const KEY = 'sn-intro-seen'
@@ -27,6 +28,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
   const reduce = !!useReducedMotion()
   const [stage, setStage] = useState<TravellerStage>('hidden')
   const [closing, setClosing] = useState(false)
+  const [stamped, setStamped] = useState(false)
   const [gone, setGone] = useState(false)
   const bag = useRef<HTMLDivElement>(null)
   const letters = useRef<(HTMLSpanElement | null)[]>([])
@@ -59,9 +61,9 @@ export function Intro({ onDone }: { onDone: () => void }) {
     const T = (ms: number, f: () => void) => timers.current.push(window.setTimeout(f, ms))
     // ?intro=open (or bag, body, walk, done) holds the animation at that moment, for design checks.
     const hold = new URLSearchParams(location.search).get('intro') as TravellerStage | null
-    if (hold && ['bag', 'open', 'body', 'walk', 'done'].includes(hold)) { setStage(hold); return }
+    if (hold && ['bag', 'open', 'body', 'walk', 'done'].includes(hold)) { setStage(hold); setStamped(hold === 'done'); return }
     if (reduce) {
-      setStage('done')
+      setStage('done'); setStamped(true)
       T(1100, finish)
     } else {
       T(150, () => { setStage('bag'); play('whoosh', { pitch: 0.7 }) })
@@ -73,8 +75,11 @@ export function Intro({ onDone }: { onDone: () => void }) {
       T(2600, () => { setStage('walk'); play('hop', { pitch: 0.55 }) })
       T(3020, () => play('hop', { pitch: 0.6 }))
       T(2850, () => play('chime'))
-      T(3550, () => setStage('done'))
-      T(4100, finish)
+      T(3300, () => { setStamped(true); play('whoosh', { pitch: 0.9 }) })
+      T(3640, () => { play('stamp'); buzz([18, 30, 10]) })
+      T(3900, () => play('ink'))
+      T(3950, () => setStage('done'))
+      T(4900, finish)
     }
     return () => { timers.current.forEach(clearTimeout); removeEventListener('pointerdown', wake) }
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -98,7 +103,8 @@ export function Intro({ onDone }: { onDone: () => void }) {
             initial={{ opacity: 0, scale: 0.6 }} animate={stage === 'hidden' ? { opacity: 0, scale: 0.6 } : { opacity: [0, 1, 0.55], scale: [0.6, 1.15, 1] }} transition={{ duration: 1.4, ease: 'easeOut' }} />
 
           <motion.div className="relative flex flex-col items-center"
-            animate={closing && !reduce ? { scale: 0.86, filter: 'blur(6px)' } : { scale: 1, filter: 'blur(0px)' }} transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}>
+            animate={closing && !reduce ? { scale: 0.86, filter: 'blur(6px)' } : stamped && !reduce ? { x: [0, -6, 5, -3, 2, 0], y: [0, 4, -4, 2, -1, 0] } : { scale: 1, filter: 'blur(0px)' }}
+            transition={closing ? { duration: 0.6, ease: [0.76, 0, 0.24, 1] } : { delay: 0.34, duration: 0.34 }}>
             <div className="relative">
               <TravellerMark size={148} stage={stage} reduce={reduce} />
               {/* where the rucksack sits, so the letters know where to jump from */}
@@ -114,7 +120,7 @@ export function Intro({ onDone }: { onDone: () => void }) {
             </div>
 
             {/* the name, letter by letter, out of the rucksack */}
-            <div ref={row} className="relative mt-5 flex font-display text-[52px] lowercase leading-none [font-stretch:115%]" aria-hidden>
+            <div ref={row} className="relative mt-4 flex font-display text-[52px] lowercase leading-none [font-stretch:115%]" aria-hidden>
               {WORD.map((ch, i) => {
                 const f = from[i] ?? { x: 0, y: -120 }
                 const spin = (i % 2 ? 1 : -1) * (18 + i * 4)
@@ -137,8 +143,25 @@ export function Intro({ onDone }: { onDone: () => void }) {
               {!reduce && roadOn && <motion.div className="absolute inset-0 bg-[repeating-linear-gradient(90deg,#ffc400_0_22px,transparent_22px_36px)]"
                 animate={{ x: [0, -36] }} transition={{ duration: 0.45, repeat: Infinity, ease: 'linear' }} style={{ width: 'calc(100% + 36px)' }} />}
             </div>
-            <motion.p className="mt-4 text-[12px] font-bold uppercase tracking-[.32em] text-[#f4f1ea]/70"
-              initial={false} animate={roadOn || reduce ? { opacity: 1, y: 0, letterSpacing: '0.32em' } : { opacity: 0, y: 8, letterSpacing: '0.6em' }} transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}>
+            {/* the city stamp slams down, with ink flecks and a shake */}
+            <div className="relative mt-9 size-[156px]">
+              {!reduce && stamped && [[-92, -30, 7], [-70, 58, 5], [88, -48, 6], [96, 34, 8], [12, -96, 5], [-30, 92, 6], [60, 84, 4], [-96, -78, 4]].map(([x, y, d], k) => (
+                <motion.span key={k} className="absolute left-1/2 top-1/2 rounded-full bg-[#d39500]" style={{ width: d, height: d, marginLeft: -d / 2, marginTop: -d / 2 }}
+                  initial={{ x: 0, y: 0, scale: 0, opacity: 0 }} animate={{ x, y, scale: 1, opacity: 0.85 }} transition={{ delay: 0.34, duration: 0.45, ease: [0.1, 0.9, 0.2, 1] }} />
+              ))}
+              <motion.div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-full border-4 border-[#d39500] text-center"
+                initial={false}
+                animate={stamped ? { opacity: 1, scale: 1, rotate: -12 } : { opacity: 0, scale: 2.8, rotate: -30 }}
+                transition={reduce ? { duration: 0 } : { duration: 0.4, ease: [0.6, 0, 0.9, 0.4] }}>
+                <span className="absolute inset-2 rounded-full border-[1.5px] border-dashed border-[#d39500]/70" />
+                <span className="text-[9.5px] font-bold tracking-[.24em] text-[#d39500]">SANCHAARI PASSPORT</span>
+                <span className="font-display text-[22px] leading-none text-[#ffc400] [font-stretch:112%]">HYDERABAD</span>
+                <span className="text-[15px] font-semibold text-[#d39500] [font-family:'Anek_Telugu',sans-serif]">హైదరాబాద్</span>
+                <span className="text-[9.5px] font-bold tracking-[.24em] text-[#d39500]">TELANGANA</span>
+              </motion.div>
+            </div>
+            <motion.p className="mt-8 text-[12px] font-bold uppercase tracking-[.32em] text-[#f4f1ea]/70"
+              initial={false} animate={stage === 'done' || reduce ? { opacity: 1, y: 0, letterSpacing: '0.32em' } : { opacity: 0, y: 8, letterSpacing: '0.6em' }} transition={{ duration: reduce ? 0 : 0.7, delay: reduce ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}>
               Travel solo, never alone
             </motion.p>
           </motion.div>

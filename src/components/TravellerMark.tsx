@@ -30,9 +30,9 @@ export function TravellerMark({ size = 96, ink = '#f4f1ea', stage = 'done', redu
           transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 17, mass: 0.9 }}
           style={{ originX: 0.5, originY: 1 }}
         >
-          <rect x="22" y="26" width="24" height="34" rx="8" transform="rotate(-10 34 43)" fill={YELLOW} stroke={ink === '#f4f1ea' ? '#17150f' : ink} strokeWidth="4" />
+          <rect x="22" y="26" width="24" height="34" rx="8" transform="rotate(-10 34 43)" fill={YELLOW} stroke="#17150f" strokeWidth="3.5" />
           <path d="M30 40h12" transform="rotate(-10 34 43)" stroke="#17150f" strokeWidth="3" strokeLinecap="round" />
-          <motion.rect x="24" y="19" width="22" height="9" rx="4.5" fill={ink === '#f4f1ea' ? '#17150f' : ink}
+          <motion.rect x="24" y="19" width="22" height="9" rx="4.5" fill={ink}
             initial={false}
             animate={stage === 'open' ? { rotate: -48, y: -6, x: -4 } : { rotate: -10, y: 0, x: 0 }}
             transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 14 }}
