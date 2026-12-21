@@ -257,9 +257,9 @@ export function CitySlam({ city, local, onDone }: { city: string; local?: string
           animate={{ scale: 1, rotate: -10, opacity: 1, filter: 'blur(0px)' }}
           transition={{ duration: 0.33, ease: [0.7, 0, 0.95, 0.4] }}>
           <span className="absolute inset-2.5 rounded-full border-2 border-dashed" style={{ borderColor: ink, opacity: 0.6 }} />
-          <span className="px-6">
+          <span className="px-8">
             <span className="block text-[9px] font-extrabold tracking-[.26em]">SANCHAARI PASSPORT</span>
-            <span className="mt-1.5 block font-display text-[30px] uppercase leading-none">{city}</span>
+            <span className="mt-1.5 block break-words font-display uppercase leading-none" style={{ fontSize: city.length > 12 ? 17 : city.length > 8 ? 23 : 28 }}>{city}</span>
             {local && <span className="mt-1 block text-[18px] font-semibold">{local}</span>}
             <span className="mt-1.5 block text-[9px] font-extrabold tracking-[.26em]">HOME CITY · {new Date().getFullYear()}</span>
           </span>
