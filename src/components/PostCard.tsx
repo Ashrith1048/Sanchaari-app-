@@ -158,10 +158,10 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
         <button onClick={save} className="ml-auto grid size-10 place-items-center rounded-full" aria-label={t('save_post')} aria-pressed={s.saved}><Bookmark className={`size-6 ${s.saved ? 'fill-current' : ''}`} /></button>
       </div>
       <div className="px-4">
-        {s.likes > 0 && <button type="button" onClick={() => setLk(true)} className="text-sm font-semibold">{t('likes', { n: s.likes })}</button>}
+        {s.likes > 0 && <button type="button" onClick={() => setLk(true)} className="text-sm font-semibold">{s.likes === 1 ? t('like_1') : t('likes', { n: s.likes })}</button>}
         {post.caption && <p className="mt-1 whitespace-pre-line text-[15px]"><Link to={`/app/u/${a?.handle}`} className="mr-1.5 font-semibold">{a?.handle}</Link>{post.caption}</p>}
         {post.trip_id && <Link to={`/app/trip/${post.trip_id}`} className="mt-1 inline-block text-sm font-medium text-teal-800 dark:text-teal-500">→ {t('trips')}</Link>}
-        {s.comments > 0 && <button onClick={() => setCm(true)} className="muted mt-1 block text-sm">{t('view_comments', { n: s.comments })}</button>}
+        {s.comments > 0 && <button onClick={() => setCm(true)} className="muted mt-1 block text-sm">{s.comments === 1 ? t('view_comment_1') : t('view_comments', { n: s.comments })}</button>}
       </div>
       <Sheet open={menu} onClose={() => setMenu(false)}>
         <div className="flex flex-col gap-1">

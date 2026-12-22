@@ -15,8 +15,8 @@ import { Button, Empty, SectionHead, CardSkeletonRow, PostSkeleton } from '../..
 import { LangSwitch } from '../../components/LangSwitch'
 
 export function GuestBanner() {
-  const { t } = useT(); const { me } = useAuth()
-  if (me) return null
+  const { t } = useT(); const { me, session, loading } = useAuth()
+  if (me || session || loading) return null
   return (
     <div className="relative mx-5 mt-4 flex items-center gap-4 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-r from-teal-800 to-teal-950 p-5 text-white">
       <div className="pointer-events-none absolute -right-10 -top-10 size-32 rounded-full bg-marigold-500/25 blur-2xl" />

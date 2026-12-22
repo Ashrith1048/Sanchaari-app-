@@ -12,6 +12,9 @@ import { TripForm } from '../../components/TripForm'
 import { seatsLeft } from '../../components/cards'
 import { CityInput } from '../../components/CityInput'
 
+const STATUS_LABEL: Record<string, string> = { published: 'Live', draft: 'Draft', cancelled: 'Cancelled', completed: 'Completed', requested: 'Waiting', approved: 'Approved', confirmed: 'Confirmed', declined: 'Declined', captured: 'Paid', refunded: 'Refunded', failed: 'Failed', created: 'Started', expired: 'Expired' }
+const label = (s: string) => STATUS_LABEL[s] ?? s.charAt(0).toUpperCase() + s.slice(1)
+
 export function HostLayout() {
   const { me, loading, signOut } = useAuth(); const nav = useNavigate(); const { t } = useT()
   if (loading) return <Spinner className="py-24" />
@@ -116,7 +119,7 @@ function RequestList({ rows, onChange, compact }: { rows: HReq[]; onChange: () =
         {r.note && <p className="mt-1 text-sm">“{r.note}”</p>}
       </div>
       {r.status === 'requested' ? <div className="flex gap-2"><Button size="sm" onClick={() => decide(r.booking_id, true)}><Check className="size-4" />Approve</Button><Button size="sm" variant="outline" onClick={() => decide(r.booking_id, false)}><X className="size-4" />Decline</Button></div>
-        : <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.status === 'confirmed' ? 'bg-teal-50 text-teal-800 dark:bg-night-800 dark:text-teal-400' : 'bg-sand-100 text-ink-500 dark:bg-night-800'}`}>{r.status === 'approved' && r.pay_by ? `Awaiting payment · ${left(r.pay_by, lang)}` : r.status}</span>}
+        : <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${r.status === 'confirmed' ? 'bg-teal-50 text-teal-800 dark:bg-night-800 dark:text-teal-400' : 'bg-sand-100 text-ink-500 dark:bg-night-800'}`}>{r.status === 'approved' && r.pay_by ? `Awaiting payment · ${left(r.pay_by, lang)}` : label(r.status)}</span>}
     </li>
   ))}</ul>
 }
@@ -150,7 +153,7 @@ function TripTable({ trips, counts }: { trips: Trip[]; counts: Record<string, Co
     <Link key={x.id} to={`/host/trips/${x.id}`} className="flex flex-wrap items-center gap-3 p-4 hover:bg-sand-100/60 dark:hover:bg-night-800/60">
       <div className="min-w-0 flex-1"><div className="font-semibold">{x.title}</div><div className="muted text-sm">{fmtRange(x.start_date, x.end_date, lang)} · {x.kind === 'paid' ? inr(x.price_per_head) : 'Free'}{x.drop_at && new Date(x.drop_at) > new Date() ? ` · drops ${fmtDate(x.drop_at, lang, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : ''}</div></div>
       <div className="text-sm"><b>{c?.confirmed ?? 0}</b> going · <b>{l.total}</b> left{(c?.requested ?? 0) > 0 && <span className="ml-2 rounded-full bg-marigold-500 px-2 py-0.5 text-xs font-bold text-ink-900">{c!.requested} new</span>}</div>
-      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${x.status === 'published' ? 'bg-teal-50 text-teal-800 dark:bg-night-800 dark:text-teal-400' : x.status === 'cancelled' ? 'bg-red-50 text-red-700' : 'bg-sand-100 text-ink-500 dark:bg-night-800'}`}>{x.status}</span>
+      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${x.status === 'published' ? 'bg-teal-50 text-teal-800 dark:bg-night-800 dark:text-teal-400' : x.status === 'cancelled' ? 'bg-red-50 text-red-700' : 'bg-sand-100 text-ink-500 dark:bg-night-800'}`}>{label(x.status)}</span>
     </Link>) })}</div>
 }
 
@@ -194,7 +197,7 @@ export function HostTripManage() {
     <div>
       <Link to="/host/trips" className="muted text-sm">← Your trips</Link>
       <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
-        <div><h1 className="font-display text-3xl font-semibold">{trip.title}</h1><p className="muted">{fmtRange(trip.start_date, trip.end_date, lang)} · {trip.place?.name} · {trip.status}</p></div>
+        <div><h1 className="font-display text-3xl font-semibold">{trip.title}</h1><p className="muted">{fmtRange(trip.start_date, trip.end_date, lang)} · {trip.place?.name} · {label(trip.status)}</p></div>
         <div className="flex flex-wrap gap-2">
           {trip.status === 'draft' && <Button onClick={publish}>Publish</Button>}
           <Link to={`/app/trip/${trip.id}`} target="_blank"><Button variant="outline"><ExternalLink className="size-4" />Public page</Button></Link>
@@ -224,7 +227,7 @@ export function HostTripManage() {
 function PayTable({ rows }: { rows: Pay[] }) {
   const { lang } = useT()
   return <div className="card mt-3 overflow-x-auto"><table className="w-full text-sm"><thead className="muted text-left text-xs uppercase"><tr><th className="p-3">Date</th><th className="p-3">Paid</th><th className="p-3">Trip price</th><th className="p-3">Fee</th><th className="p-3">Margin</th><th className="p-3">Your payout</th><th className="p-3">Status</th></tr></thead>
-    <tbody className="divide-y hairline">{rows.map((p) => <tr key={p.id}><td className="p-3">{fmtDate(p.created_at, lang)}</td><td className="p-3">{inr(p.amount)}</td><td className="p-3">{inr(p.trip_amount)}</td><td className="p-3">{inr(p.fee)}</td><td className="p-3">{p.margin_pct}%</td><td className="p-3 font-semibold">{p.status === 'captured' ? inr(p.host_payout) : '—'}</td><td className="p-3">{p.status}{p.refund_amount > 0 && ` (${inr(p.refund_amount)} back)`}</td></tr>)}</tbody></table></div>
+    <tbody className="divide-y hairline">{rows.map((p) => <tr key={p.id}><td className="p-3">{fmtDate(p.created_at, lang)}</td><td className="p-3">{inr(p.amount)}</td><td className="p-3">{inr(p.trip_amount)}</td><td className="p-3">{inr(p.fee)}</td><td className="p-3">{p.margin_pct}%</td><td className="p-3 font-semibold">{p.status === 'captured' ? inr(p.host_payout) : '—'}</td><td className="p-3">{label(p.status)}{p.refund_amount > 0 && ` (${inr(p.refund_amount)} back)`}</td></tr>)}</tbody></table></div>
 }
 
 export function HostPayouts() {

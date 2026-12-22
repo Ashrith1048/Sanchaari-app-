@@ -59,8 +59,8 @@ const en: Dict = {
   people_going: '{n} going', free_trip: 'Free · costs shared', per_head: 'per person', early_bird: 'Early bird',
   suggested_people: 'Travellers you might like',
   // post
-  likes: '{n} likes', like: 'Like', comment: 'Comment', comments: 'Comments', add_comment: 'Add a comment…', save_post: 'Save', saved: 'Saved',
-  view_comments: 'View all {n} comments', no_comments: 'No comments yet.', delete_post: 'Delete post', post_deleted: 'Post deleted',
+  likes: '{n} likes', like_1: '1 like', like: 'Like', comment: 'Comment', comments: 'Comments', add_comment: 'Add a comment…', save_post: 'Save', saved: 'Saved',
+  view_comments: 'View all {n} comments', view_comment_1: 'View 1 comment', no_comments: 'No comments yet.', delete_post: 'Delete post', post_deleted: 'Post deleted',
   photo_by: 'Photo: {name}', link_copied: 'Link copied',
   // explore
   explore_search: 'Search places, trips or people', vibe: 'Vibe', when: 'When', any_time: 'Any time', this_wknd: 'This weekend', next_wknd: 'Next weekend', this_month: 'Next 30 days', my_free: 'My free weekends',
@@ -183,8 +183,8 @@ const hi: Dict = {
   this_weekend: 'इस वीकेंड निकल रही हैं', from_city: '{city} से', seats_left: '{n} सीटें बाकी', women_left: 'महिलाओं की {n} सीटें', full: 'भर गई',
   people_going: '{n} जा रहे हैं', free_trip: 'मुफ़्त · खर्च बाँटकर', per_head: 'प्रति व्यक्ति', early_bird: 'अर्ली बर्ड',
   suggested_people: 'ये ट्रैवलर्स आपको पसंद आ सकते हैं',
-  likes: '{n} लाइक', like: 'लाइक', comment: 'कमेंट', comments: 'कमेंट्स', add_comment: 'कमेंट लिखें…', save_post: 'सेव', saved: 'सेव किया',
-  view_comments: 'सभी {n} कमेंट देखें', no_comments: 'अभी कोई कमेंट नहीं।', delete_post: 'पोस्ट हटाएँ', post_deleted: 'पोस्ट हटा दी गई',
+  likes: '{n} लाइक', like_1: '1 लाइक', like: 'लाइक', comment: 'कमेंट', comments: 'कमेंट्स', add_comment: 'कमेंट लिखें…', save_post: 'सेव', saved: 'सेव किया',
+  view_comments: 'सभी {n} कमेंट देखें', view_comment_1: '1 कमेंट देखें', no_comments: 'अभी कोई कमेंट नहीं।', delete_post: 'पोस्ट हटाएँ', post_deleted: 'पोस्ट हटा दी गई',
   photo_by: 'फ़ोटो: {name}', link_copied: 'लिंक कॉपी हो गया',
   explore_search: 'जगह, यात्रा या लोग खोजें', vibe: 'मूड', when: 'कब', any_time: 'कभी भी', this_wknd: 'इस वीकेंड', next_wknd: 'अगले वीकेंड', this_month: 'अगले 30 दिन', my_free: 'मेरे खाली वीकेंड',
   v_trek: 'ट्रेक', v_beach: 'बीच', v_slow: 'आराम से', v_budget: 'कम बजट', v_ride: 'राइड', v_culture: 'संस्कृति', v_food: 'खाना', v_nature: 'प्रकृति', v_mountains: 'पहाड़',
