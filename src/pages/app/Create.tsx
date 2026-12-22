@@ -20,7 +20,7 @@ export default function Create() {
   useEffect(() => { sb.from('sn_places').select('*').order('sort').then(({ data }) => setPlaces((data ?? []) as Place[])) }, [])
   useEffect(() => () => picks.forEach((p) => URL.revokeObjectURL(p.url)), []) // eslint-disable-line
 
-  if (!me) return <div className="p-8 text-center"><p className="muted">{t('guest_join')}</p><Link to="/app/login" className="mt-3 inline-block font-semibold text-teal-800">{t('land_cta')}</Link></div>
+  if (!me) return <div className="p-8 text-center"><p className="muted">{t('guest_join')}</p><Link to="/app/login" className="mt-3 inline-block font-semibold text-teal-800 dark:text-marigold-400">{t('land_cta')}</Link></div>
   if (me.profile.account_type === 'host') { nav('/host/trips/new', { replace: true }); return null }
 
   const choose = async (files: FileList | null) => {

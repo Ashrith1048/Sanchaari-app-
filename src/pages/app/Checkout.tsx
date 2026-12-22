@@ -28,7 +28,7 @@ export default function Checkout() {
   }
   if (done || b.status === 'confirmed') return (
     <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center p-6 text-center">
-      <CheckCircle2 className="size-16 text-teal-700" />
+      <CheckCircle2 className="size-16 text-teal-700 dark:text-marigold-400" />
       <h1 className="mt-4 font-display text-2xl font-semibold">{t('paid_ok')}</h1>
       <p className="muted mt-2">{trip.title}</p>
       {done && <p className="muted mt-1 text-xs">Ref {done} · test</p>}
@@ -50,7 +50,7 @@ export default function Checkout() {
           <div className="flex justify-between py-1 text-[15px]"><span>{t('platform_fee')}</span><span>{inr(b.fee)}</span></div>
           <div className="mt-2 flex justify-between border-t hairline pt-3 text-lg font-bold"><span>{t('total')}</span><span>{inr(b.total)}</span></div>
         </div>
-        <p className="flex gap-2 text-sm"><ShieldCheck className="size-5 shrink-0 text-teal-700" />{t('pay_held')}</p>
+        <p className="flex gap-2 text-sm"><ShieldCheck className="size-5 shrink-0 text-teal-700 dark:text-marigold-400" />{t('pay_held')}</p>
         <p className="muted text-sm">{trip.cancel_policy || t('cancel_refund_rule')}</p>
         <p className="flex items-center gap-2 rounded-xl bg-marigold-100 px-3.5 py-2.5 text-sm text-ink-900"><FlaskConical className="size-4" />{t('checkout_test')}</p>
         {live ? <>

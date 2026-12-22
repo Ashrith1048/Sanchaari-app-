@@ -99,7 +99,7 @@ export function TripForm({ initial, onSaved, canPaid }: { initial?: Trip & { day
         <div className="flex items-center gap-3">
           {coverShown ? <img src={img(coverShown, 300)} alt="" className="h-20 w-28 rounded-xl object-cover" /> : <div className="h-20 w-28 rounded-xl bg-sand-100 dark:bg-night-800" />}
           <label className="cursor-pointer"><input type="file" accept="image/*" hidden onChange={(e) => cover(e.target.files?.[0])} /><span className="inline-flex items-center gap-2 rounded-xl border hairline px-3 py-2 text-sm font-semibold"><ImagePlus className="size-4" />{up ? t('posting') : t('t_cover_upload')}</span></label>
-          {f.cover_url && place?.photo_url && <button className="text-sm text-teal-800 underline" onClick={() => setF((x) => ({ ...x, cover_url: null }))}>{t('t_cover_place')}</button>}
+          {f.cover_url && place?.photo_url && <button className="text-sm text-teal-800 underline dark:text-marigold-400" onClick={() => setF((x) => ({ ...x, cover_url: null }))}>{t('t_cover_place')}</button>}
         </div>
       </div>
 

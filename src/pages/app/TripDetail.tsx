@@ -20,7 +20,7 @@ export function List({ title, items, icon }: { title: string; items: string[]; i
   if (!items?.length) return null
   return (
     <section className="mt-6"><h3 className="mb-2 font-semibold">{title}</h3>
-      <ul className="space-y-1.5">{items.map((x, i) => <li key={i} className="flex gap-2 text-[15px]">{icon === 'x' ? <X className="mt-0.5 size-4 shrink-0 text-ink-500" /> : <Check className="mt-0.5 size-4 shrink-0 text-teal-700" />}<span>{x}</span></li>)}</ul>
+      <ul className="space-y-1.5">{items.map((x, i) => <li key={i} className="flex gap-2 text-[15px]">{icon === 'x' ? <X className="mt-0.5 size-4 shrink-0 text-ink-500" /> : <Check className="mt-0.5 size-4 shrink-0 text-teal-700 dark:text-marigold-400" />}<span>{x}</span></li>)}</ul>
     </section>
   )
 }
@@ -68,7 +68,7 @@ export default function TripDetail() {
   useEffect(() => { load() }, [load])
 
   if (trip === undefined) return <Spinner className="py-24" />
-  if (trip === null) return <div className="p-8 text-center"><p className="muted">This trip is not available.</p><Link to="/app/explore" className="mt-3 inline-block font-semibold text-teal-800">{t('nav_explore')}</Link></div>
+  if (trip === null) return <div className="p-8 text-center"><p className="muted">This trip is not available.</p><Link to="/app/explore" className="mt-3 inline-block font-semibold text-teal-800 dark:text-marigold-400">{t('nav_explore')}</Link></div>
 
   const s = seatsLeft(trip, counts)
   const price = priceNow(trip, counts)
@@ -152,9 +152,9 @@ export default function TripDetail() {
       <div className="px-5 pt-5">
         <Link to={trip.place ? `/app/place/${trip.place.slug}` : '#'} className="inline-flex items-center gap-1.5 text-[13px] font-bold text-teal-800 dark:text-teal-400"><MapPin className="size-4" />{(lang === 'hi' && trip.place?.name_hi) || trip.place?.name}</Link>
         <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[15px]">
-          <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4 text-teal-700" />{fmtRange(trip.start_date, trip.end_date, lang)} · {nights(trip.start_date, trip.end_date)}N</span>
-          {trip.start_city && <Link to={`/app/map?city=${encodeURIComponent(trip.start_city)}`} className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"><MapPin className="size-4 text-teal-700" />{t('from_city', { city: trip.start_city })}</Link>}
-          <span className="inline-flex items-center gap-1.5"><Users className="size-4 text-teal-700" />{s.total === 0 ? t('full') : t('seats_left', { n: s.total })}</span>
+          <span className="inline-flex items-center gap-1.5"><CalendarDays className="size-4 text-teal-700 dark:text-marigold-400" />{fmtRange(trip.start_date, trip.end_date, lang)} · {nights(trip.start_date, trip.end_date)}N</span>
+          {trip.start_city && <Link to={`/app/map?city=${encodeURIComponent(trip.start_city)}`} className="inline-flex items-center gap-1.5 underline-offset-2 hover:underline"><MapPin className="size-4 text-teal-700 dark:text-marigold-400" />{t('from_city', { city: trip.start_city })}</Link>}
+          <span className="inline-flex items-center gap-1.5"><Users className="size-4 text-teal-700 dark:text-marigold-400" />{s.total === 0 ? t('full') : t('seats_left', { n: s.total })}</span>
         </div>
         {trip.seats_women > 0 && <p className="mt-3 flex items-center gap-2 rounded-xl bg-marigold-100 px-3.5 py-2.5 text-sm text-ink-900"><Sparkles className="size-4 text-marigold-600" />{t('women_seats_note', { n: trip.seats_women, total: trip.seats_total })} {s.women > 0 && s.women < trip.seats_women && t('women_open', { n: s.women })}</p>}
         {trip.status === 'cancelled' && <p className="mt-3 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{t('cancelled_trip')}</p>}
@@ -204,8 +204,8 @@ export default function TripDetail() {
         <div className="grid gap-x-8 sm:grid-cols-2"><List title={t('included')} items={trip.inclusions} /><List title={t('excluded')} items={trip.exclusions} icon="x" /></div>
         <div className="grid gap-x-8 sm:grid-cols-2"><List title={t('dos')} items={trip.dos} /><List title={t('donts')} items={trip.donts} icon="x" /></div>
         {(trip.stay || trip.transport) && <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          {trip.stay && <div className="card p-5"><BedDouble className="mb-1 size-5 text-teal-700" /><div className="muted text-xs">{t('stay')}</div><div className="font-medium">{trip.stay}</div></div>}
-          {trip.transport && <div className="card p-5"><Bus className="mb-1 size-5 text-teal-700" /><div className="muted text-xs">{t('transport')}</div><div className="font-medium">{trip.transport}</div></div>}
+          {trip.stay && <div className="card p-5"><BedDouble className="mb-1 size-5 text-teal-700 dark:text-marigold-400" /><div className="muted text-xs">{t('stay')}</div><div className="font-medium">{trip.stay}</div></div>}
+          {trip.transport && <div className="card p-5"><Bus className="mb-1 size-5 text-teal-700 dark:text-marigold-400" /><div className="muted text-xs">{t('transport')}</div><div className="font-medium">{trip.transport}</div></div>}
         </div>}
         {trip.cancel_policy && <section className="mt-6"><h3 className="mb-1 font-semibold">{t('policy')}</h3><p className="muted text-[15px]">{trip.cancel_policy}</p></section>}
 

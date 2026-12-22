@@ -32,7 +32,7 @@ export default function Trips() {
   }
   useEffect(() => { load() }, [me?.profile.id]) // eslint-disable-line
   useEffect(() => { setSp((p) => { p.set('tab', tab); return p }, { replace: true }) }, [tab]) // eslint-disable-line
-  if (!me) return <><TopBar title={t('my_trips')} back={false} /><Empty text={t('guest_join')} action={<Link to="/app/login" className="font-semibold text-teal-800">{t('land_cta')}</Link>} /></>
+  if (!me) return <><TopBar title={t('my_trips')} back={false} /><Empty text={t('guest_join')} action={<Link to="/app/login" className="font-semibold text-teal-800 dark:text-marigold-400">{t('land_cta')}</Link>} /></>
   const today = todayIST()
   const list = (rows ?? []).filter((b) => {
     if (tab === 'upcoming') return b.status === 'confirmed' && b.trip.end_date >= today || b.status === 'approved'

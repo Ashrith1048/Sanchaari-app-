@@ -15,7 +15,7 @@ export default function Messages() {
   const { t, lang } = useT(); const { me } = useAuth()
   const [rows, setRows] = useState<Row[] | null>(null); const [tab, setTab] = useState<'inbox' | 'req'>('inbox')
   useEffect(() => { if (me) sb.rpc('sn_inbox').then(({ data }) => setRows((data ?? []) as Row[])) }, [me?.profile.id]) // eslint-disable-line
-  if (!me) return <><TopBar title={t('inbox')} /><Empty text={t('guest_join')} action={<Link to="/app/login" className="font-semibold text-teal-800">{t('land_cta')}</Link>} /></>
+  if (!me) return <><TopBar title={t('inbox')} /><Empty text={t('guest_join')} action={<Link to="/app/login" className="font-semibold text-teal-800 dark:text-marigold-400">{t('land_cta')}</Link>} /></>
   const list = (rows ?? []).filter((r) => (tab === 'req' ? r.is_request : !r.is_request))
   const reqN = (rows ?? []).filter((r) => r.is_request).length
   return (

@@ -71,7 +71,7 @@ function Family({ trip, uid }: { trip: Trip; uid: string }) {
   const wa = `https://wa.me/?text=${encodeURIComponent(t('family_msg', { title: trip.title, url }))}`
   return (
     <div className="card p-5">
-      <h3 className="flex items-center gap-2 font-semibold"><Link2 className="size-5 text-teal-700" />{t('family_link')}</h3>
+      <h3 className="flex items-center gap-2 font-semibold"><Link2 className="size-5 text-teal-700 dark:text-marigold-400" />{t('family_link')}</h3>
       <p className="muted mt-1 text-sm">{t('family_sub')}</p>
       {!link || link.revoked ? <Button className="mt-4" onClick={make}>{t('family_make')}</Button> : <div className="mt-4 space-y-2">
         <div className="flex items-center gap-2 rounded-xl bg-sand-100 px-3 py-2 text-sm dark:bg-night-800"><span className="truncate">{url}</span><button onClick={() => navigator.clipboard.writeText(url).then(() => toast(t('copied')))} aria-label="Copy"><Copy className="size-4" /></button></div>
@@ -125,7 +125,7 @@ export default function Room() {
   }, [allowed, id])
   useEffect(() => { if (tab === 'chat') endRef.current?.scrollIntoView({ block: 'end' }) }, [msgs.length, tab])
 
-  if (!me) return <div className="p-8 text-center"><Link className="font-semibold text-teal-800" to="/app/login">{t('land_login')}</Link></div>
+  if (!me) return <div className="p-8 text-center"><Link className="font-semibold text-teal-800 dark:text-marigold-400" to="/app/login">{t('land_login')}</Link></div>
   if (allowed === null || !trip) return <><TopBar title="…" /><Spinner /></>
   if (!allowed) return <><TopBar title={trip.title} /><p className="muted p-8 text-center">{t('not_member')}</p></>
 
@@ -214,7 +214,7 @@ export default function Room() {
       {tab === 'safety' && <div className="flex-1 space-y-4 overflow-y-auto p-5">
         <SosButton tripId={trip.id} />
         <div className="card p-5">
-          <h3 className="flex items-center gap-2 font-semibold"><MapPin className="size-5 text-teal-700" />{t('share_location')}</h3>
+          <h3 className="flex items-center gap-2 font-semibold"><MapPin className="size-5 text-teal-700 dark:text-marigold-400" />{t('share_location')}</h3>
           <Button variant="outline" className="mt-3" onClick={shareLoc}>{t('share_location')}</Button>
         </div>
         <Family trip={trip} uid={me.profile.id} />

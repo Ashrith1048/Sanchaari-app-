@@ -85,8 +85,10 @@ export function HostApply() {
 type Summary = { trips_live: number; requests: number; travellers: number; gross: number; payout: number; margin_pct: number; rating: number | null; reviews: number }
 type HReq = { booking_id: string; trip_id: string; trip_title: string; start_date: string; status: string; note: string; created_at: string; seat_type: string | null; user_id: string; handle: string; name: string; avatar_url: string | null; home_city: string; is_woman: boolean; trips_done: number; is_sample: boolean; total: number; pay_by: string | null }
 
-function Stat({ label, value, hint }: { label: string; value: ReactNode; hint?: string }) {
-  return <div className="card p-4"><div className="muted text-xs font-semibold uppercase tracking-wide">{label}</div><div className="mt-1 text-2xl font-bold">{value}</div>{hint && <div className="muted text-xs">{hint}</div>}</div>
+function Stat({ label, value, hint, to }: { label: string; value: ReactNode; hint?: string; to?: string }) {
+  const inner = <><div className="muted text-xs font-semibold uppercase tracking-wide">{label}</div><div className="mt-1 text-2xl font-bold">{value}</div>{hint && <div className="muted text-xs">{hint}</div>}</>
+  // Each number opens the screen behind it.
+  return to ? <Link to={to} className="card press block p-5">{inner}</Link> : <div className="card p-5">{inner}</div>
 }
 
 function useMyTrips() {
@@ -130,12 +132,12 @@ export function HostDashboard() {
       <h1 className="font-display text-3xl font-semibold">Hi {me?.profile.name.split(' ')[0]}</h1>
       <p className="muted">Here is how your trips are doing.</p>
       {!s ? <Spinner /> : <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="Live trips" value={s.trips_live} /><Stat label="Requests waiting" value={s.requests} /><Stat label="Travellers confirmed" value={s.travellers} />
-        <Stat label="Your payout" value={inr(s.payout)} hint={`After ${s.margin_pct}% Sanchaari margin, test mode`} />
+        <Stat label="Live trips" value={s.trips_live} to="/host/trips" /><Stat label="Requests waiting" value={s.requests} to="/host/requests" /><Stat label="Travellers confirmed" value={s.travellers} to="/host/trips" />
+        <Stat label="Your payout" value={inr(s.payout)} hint={`After ${s.margin_pct}% Sanchaari margin, test mode`} to="/host/payouts" />
       </div>}
-      <section className="mt-8"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Requests waiting</h2><Link to="/host/requests" className="text-sm font-semibold text-teal-800">All requests</Link></div>
+      <section className="mt-8"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Requests waiting</h2><Link to="/host/requests" className="text-sm font-semibold text-teal-800 dark:text-marigold-400">All requests</Link></div>
         <div className="card mt-3 px-4"><RequestList rows={reqs.slice(0, 6)} onChange={load} /></div></section>
-      <section className="mt-8"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Upcoming trips</h2><Link to="/host/trips" className="text-sm font-semibold text-teal-800">All trips</Link></div>
+      <section className="mt-8"><div className="flex items-center justify-between"><h2 className="text-lg font-semibold">Upcoming trips</h2><Link to="/host/trips" className="text-sm font-semibold text-teal-800 dark:text-marigold-400">All trips</Link></div>
         {!trips ? <Spinner /> : <TripTable trips={trips.filter((x) => x.end_date >= todayIST()).slice(0, 6)} counts={counts} />}</section>
     </div>
   )

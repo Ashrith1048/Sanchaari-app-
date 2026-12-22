@@ -40,7 +40,7 @@ export function Spinner({ className = '' }: { className?: string }) {
   return <div className={`grid place-items-center py-10 ${className}`}><Loader2 className="size-6 animate-spin text-teal-700 dark:text-teal-400" /></div>
 }
 export function Empty({ icon, text, action }: { icon?: ReactNode; text: string; action?: ReactNode }) {
-  return <div className="flex flex-col items-center gap-3 px-6 py-12 text-center"><div className="text-teal-700/70">{icon}</div><p className="muted max-w-xs text-[15px]">{text}</p>{action}</div>
+  return <div className="flex flex-col items-center gap-3 px-6 py-12 text-center"><div className="text-teal-700/70 dark:text-marigold-400">{icon}</div><p className="muted max-w-xs text-[15px]">{text}</p>{action}</div>
 }
 
 /**

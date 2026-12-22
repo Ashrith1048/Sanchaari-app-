@@ -190,8 +190,8 @@ export function AuthScreen({ portal }: { portal: Portal }) {
         {wrong && (
           <div className="mt-5 rounded-2xl border border-marigold-500/40 bg-marigold-100 p-4 text-sm text-ink-900">
             <p>{t(`wrong_portal_${wrong === 'admin' ? 'admin' : wrong}`)}</p>
-            {wrong === 'host' && <Link className="mt-2 inline-block font-semibold text-teal-800 underline" to="/host/login">{t('go_host')}</Link>}
-            {wrong === 'traveller' && portal !== 'traveller' && <Link className="mt-2 inline-block font-semibold text-teal-800 underline" to="/app/login">{t('go_app')}</Link>}
+            {wrong === 'host' && <Link className="mt-2 inline-block font-semibold text-teal-800 underline dark:text-marigold-400" to="/host/login">{t('go_host')}</Link>}
+            {wrong === 'traveller' && portal !== 'traveller' && <Link className="mt-2 inline-block font-semibold text-teal-800 underline dark:text-marigold-400" to="/app/login">{t('go_app')}</Link>}
           </div>
         )}
         {notReg && (
