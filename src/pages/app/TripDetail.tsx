@@ -166,7 +166,7 @@ export default function TripDetail() {
             <div className="min-w-0 flex-1">
               <div className="muted text-xs">{t('trip_host')}</div>
               <div className="flex items-center gap-1.5"><NameLine p={trip.host} />{host?.status === 'approved' && <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-800 dark:bg-night-800 dark:text-teal-500">Host</span>}</div>
-              <div className="muted text-sm">{host?.brand_name && host.brand_name !== trip.host.name ? host.brand_name + ' · ' : ''}{hostStats?.rating ? <><Star className="mb-0.5 inline size-3.5 fill-marigold-500 text-marigold-500" /> {t('host_rating', { r: hostStats.rating, n: hostStats.rating_count })}</> : t('new_host')}{hostStats ? ` · ${hostStats.trips_hosted} ${t('trips_hosted')}` : ''}</div>
+              <div className="muted text-sm">{host?.brand_name && host.brand_name !== trip.host.name ? host.brand_name + ' · ' : ''}{hostStats?.rating ? <><Star className="mb-0.5 inline size-3.5 fill-marigold-500 text-marigold-500" /> {t('host_rating', { r: hostStats.rating, n: hostStats.rating_count })}</> : t('new_host')}{hostStats ? ` · ${hostStats.trips_hosted} ${t(hostStats.trips_hosted === 1 ? 'trip_hosted_1' : 'trips_hosted')}` : ''}</div>
             </div>
             {!isHost && <button onClick={messageHost} className="grid size-10 place-items-center rounded-full border hairline" aria-label={t('message')}><MessageCircle className="size-5" /></button>}
           </div>
@@ -181,7 +181,7 @@ export default function TripDetail() {
               <div className="bg-marigold-500" style={{ width: `${(crowd.women / crowd.going) * 100}%` }} />
               <div className="bg-teal-700 dark:bg-teal-400" style={{ width: `${(crowd.men / crowd.going) * 100}%` }} />
             </div>
-          </> : <p className="muted mt-1 text-sm">{t('crowd_none')}</p>}
+          </> : crowd ? <p className="muted mt-1 text-sm">{t('crowd_none')}</p> : <div className="mt-2 h-9 w-24 animate-pulse rounded-lg bg-black/5 dark:bg-white/10" />}
           {members.length > 0 ? (
             <div className="mt-4"><div className="eyebrow muted mb-2">{t('members_title')}</div>
               <div className="flex flex-wrap gap-2">{members.map((m) => m.hidden

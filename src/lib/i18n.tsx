@@ -80,7 +80,7 @@ const en: Dict = {
   share_trip: 'Share trip', reviews: 'Reviews', write_review: 'Write a review', review_ph: 'How was the trip?', rating: 'Rating',
   host_rating: '{r} from {n} reviews', new_host: 'New host', not_open: 'Booking opens {when}', expired_hold: 'Your hold ran out. Ask again if seats are left.',
   traveller_only: 'Only traveller accounts can book seats.', price_breakdown: 'Price', trip_price: 'Trip price', platform_fee: 'Sanchaari fee', total: 'Total',
-  report_trip: 'Report trip', trips_done: 'trips done', trips_hosted: 'trips hosted',
+  report_trip: 'Report trip', trips_done: 'trips done', trips_hosted: 'trips hosted', trip_hosted_1: 'trip hosted',
   // checkout
   checkout: 'Confirm and pay', checkout_test: 'Test mode. No real money is charged in this preview.', pay_test: 'Pay {amount} (test)', paid_ok: 'Paid. Your seat is confirmed.',
   pay_held: 'Your money is held by Sanchaari and released to the host after the trip starts. If the host cancels, you get everything back.',
@@ -202,7 +202,7 @@ const hi: Dict = {
   share_trip: 'यात्रा शेयर करें', reviews: 'रिव्यू', write_review: 'रिव्यू लिखें', review_ph: 'यात्रा कैसी रही?', rating: 'रेटिंग',
   host_rating: '{n} रिव्यू में {r}', new_host: 'नए होस्ट', not_open: 'बुकिंग {when} खुलेगी', expired_hold: 'आपकी होल्ड खत्म हो गई। सीट बची हो तो फिर से माँगें।',
   traveller_only: 'सिर्फ़ ट्रैवलर अकाउंट सीट बुक कर सकते हैं।', price_breakdown: 'कीमत', trip_price: 'यात्रा की कीमत', platform_fee: 'संचारी फ़ीस', total: 'कुल',
-  report_trip: 'यात्रा रिपोर्ट करें', trips_done: 'यात्राएँ पूरी', trips_hosted: 'यात्राएँ होस्ट कीं',
+  report_trip: 'यात्रा रिपोर्ट करें', trips_done: 'यात्राएँ पूरी', trips_hosted: 'यात्राएँ होस्ट कीं', trip_hosted_1: 'यात्रा होस्ट की',
   checkout: 'पुष्टि करें और भुगतान करें', checkout_test: 'टेस्ट मोड। इस प्रीव्यू में असली पैसा नहीं कटता।', pay_test: '{amount} भुगतान करें (टेस्ट)', paid_ok: 'भुगतान हो गया। आपकी सीट पक्की है।',
   pay_held: 'आपका पैसा संचारी के पास रहता है और यात्रा शुरू होने के बाद होस्ट को जाता है। होस्ट रद्द करें तो पूरा पैसा वापस।',
   pay_by_left: 'सीट {time} के लिए रखी है', hold_gone: 'यह होल्ड खत्म हो गई।',
