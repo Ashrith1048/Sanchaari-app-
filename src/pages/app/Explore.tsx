@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, MapPin, Map as MapIcon, TrainFront } from 'lucide-react'
+import { Search, MapPin, Map as MapIcon, TrainFront, Mountain, Waves, Leaf, Wallet, Bike, Landmark, Soup, Trees, MountainSnow, ArrowRight } from 'lucide-react'
+import { motion } from 'motion/react'
+import { SearchSheet } from '../../components/SearchSheet'
 import { sb, TRIP_SELECT, seatCounts, type Counts, type Place, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
@@ -24,6 +26,7 @@ export default function Explore() {
   const [counts, setCounts] = useState<Record<string, Counts>>({})
   const [places, setPlaces] = useState<Place[]>([])
   const [people, setPeople] = useState<Person[] | null>(null)
+  const [searching, setSearching] = useState(false)
 
   useEffect(() => { setSp((p) => { p.set('tab', tab); vibe ? p.set('vibe', vibe) : p.delete('vibe'); when !== 'any' ? p.set('when', when) : p.delete('when'); q ? p.set('q', q) : p.delete('q'); budget ? p.set('budget', budget) : p.delete('budget'); return p }, { replace: true }) }, [tab, vibe, when, q, budget]) // eslint-disable-line
 
@@ -64,7 +67,7 @@ export default function Explore() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="safe-t sticky top-0 z-30 space-y-4 border-b hairline bg-sand-50/95 px-5 pb-3 pt-3 backdrop-blur dark:bg-night-950/95">
-        <div className="relative"><Search className="muted absolute left-3.5 top-3 size-5" /><input className="field pl-11" placeholder={t('explore_search')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('explore_search')} /></div>
+        <button type="button" onClick={() => setSearching(true)} className="field relative flex w-full items-center pl-11 text-left" aria-label={t('explore_search')}><Search className="muted absolute left-3.5 top-3 size-5" /><span className={q ? '' : 'muted'}>{q || t('explore_search')}</span>{q && <span role="button" tabIndex={0} onClick={(e) => { e.stopPropagation(); setQ('') }} className="muted ml-auto pr-1 text-sm font-semibold">{t('clear')}</span>}</button>
         <Seg value={tab} onChange={setTab} options={[{ v: 'trips', l: t('trips') }, { v: 'places', l: t('places') }, { v: 'people', l: t('people') }]} />
         {tab !== 'people' && <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5">
           <button className={`chip shrink-0 ${!vibe ? 'chip-on' : ''}`} aria-pressed={!vibe} onClick={() => setVibe('')}>{t('vibe')}: {lang === 'hi' ? 'सब' : 'All'}</button>
@@ -77,7 +80,9 @@ export default function Explore() {
           {[['free', t('b_free')], ['u3', t('b_u3')], ['3to6', t('b_3to6')], ['o6', t('b_o6')]].map(([v, l]) => <button key={v} className={`chip shrink-0 ${budget === v ? 'chip-on' : ''}`} aria-pressed={budget === v} onClick={() => setBudget(budget === v ? '' : v)}>{l}</button>)}
         </div>}
       </div>
+      <SearchSheet open={searching} initial={q} places={places} trips={trips} onClose={(v) => { setSearching(false); if (v != null) setQ(v) }} />
       <GuestBanner />
+      {tab === 'trips' && !q && !vibe && when === 'any' && !budget && <ExploreHome places={places} trips={trips} onVibe={setVibe} />}
       <div className="grid grid-cols-2 gap-3 px-5 pt-4">
         <Link to="/app/map" viewTransition className="group relative overflow-hidden rounded-3xl bg-night-900 p-5 text-white">
           <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-marigold-500/30 blur-2xl transition group-hover:scale-125" />
@@ -112,6 +117,42 @@ export default function Explore() {
           ))}
         </ul>)}
       </div>
+    </div>
+  )
+}
+
+const VIBE_ICON: Record<string, typeof Mountain> = { trek: Mountain, beach: Waves, slow: Leaf, budget: Wallet, ride: Bike, culture: Landmark, food: Soup, nature: Trees, mountains: MountainSnow }
+
+/** What Explore opens on: places people are heading to, and a way in by vibe. */
+function ExploreHome({ places, trips, onVibe }: { places: Place[]; trips: Trip[] | null; onVibe: (v: string) => void }) {
+  const { t, lang } = useT()
+  const ranked = [...places].filter((p) => p.photo_url).sort((a, b) => (trips?.filter((x) => x.place_slug === b.slug).length ?? 0) - (trips?.filter((x) => x.place_slug === a.slug).length ?? 0)).slice(0, 8)
+  return (
+    <div className="pt-6">
+      <div className="flex items-end justify-between px-5"><h2 className="font-display text-[22px] font-semibold leading-tight">{t('ex_heading')}</h2><Link to="/app/map" className="inline-flex items-center gap-1 text-[13px] font-bold text-teal-800 dark:text-marigold-400">{t('map_title')}<ArrowRight className="size-3.5" /></Link></div>
+      <div className="no-scrollbar snap-x-mand mt-4 flex gap-3 overflow-x-auto scroll-px-5 px-5 pb-2">
+        {ranked.map((p, k) => {
+          const n = trips?.filter((x) => x.place_slug === p.slug).length ?? 0
+          return (
+            <motion.div key={p.slug} className="shrink-0 snap-start" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: k * 0.05, type: 'spring', stiffness: 300, damping: 28 }}>
+              <Link to={`/app/place/${p.slug}`} className="press group relative block h-[260px] w-[190px] overflow-hidden rounded-[26px] bg-night-800">
+                <img src={img(p.photo_url!, 500)} alt="" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                {k === 0 && <span className="absolute left-3 top-3 rounded-full bg-marigold-500 px-2.5 py-1 text-[11px] font-extrabold text-ink-900">{t('ex_top')}</span>}
+                <div className="absolute inset-x-4 bottom-4 text-white"><div className="font-display text-[22px] leading-none">{lang === 'hi' ? p.name_hi || p.name : p.name}</div><div className="mt-1 text-[12px] text-white/70">{p.state}{n > 0 ? ` · ${n} ${t(n === 1 ? 'ex_trip' : 'ex_trips')}` : ''}</div></div>
+              </Link>
+            </motion.div>)
+        })}
+      </div>
+      <h2 className="mt-8 px-5 font-display text-[22px] font-semibold leading-tight">{t('ex_by_vibe')}</h2>
+      <div className="mt-4 grid grid-cols-3 gap-2.5 px-5">
+        {VIBES.map((v, k) => { const I = VIBE_ICON[v] ?? Mountain; return (
+          <motion.button key={v} onClick={() => onVibe(v)} className="press flex flex-col items-start gap-6 rounded-2xl border hairline bg-white/60 p-3.5 text-left dark:bg-white/[.04]"
+            initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.15 + k * 0.03, type: 'spring', stiffness: 380, damping: 26 }}>
+            <span className="grid size-9 place-items-center rounded-xl bg-marigold-500 text-ink-900"><I className="size-[18px]" /></span><span className="text-[14px] font-bold">{t('v_' + v)}</span>
+          </motion.button>) })}
+      </div>
+      <h2 className="mt-8 px-5 font-display text-[22px] font-semibold leading-tight">{t('ex_all')}</h2>
     </div>
   )
 }

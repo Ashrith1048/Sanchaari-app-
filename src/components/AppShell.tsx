@@ -1,5 +1,5 @@
 import { Navigate, NavLink, Outlet, useLocation, useNavigate, useNavigationType } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { Bell, Compass, Home, MessageCircle, Plus, Settings, Ticket, User, Bookmark, Map as MapIcon, TrainFront } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
@@ -29,6 +29,7 @@ export function AppShell() {
   // A new screen starts at the top; going back keeps where you were.
   useEffect(() => { if (navType !== 'POP') scrollTo(0, 0) }, [loc.pathname]) // eslint-disable-line react-hooks/exhaustive-deps
   const hideNav = /^\/app\/(room|m\/|checkout|trip\/|map)/.test(loc.pathname)
+  const tucked = useTuck(loc.pathname)
   // New travellers get their passport (onboarding) before anything else.
   if (me && me.profile.account_type === 'traveller' && !me.profile.onboarded_at && !me.profile.is_sample) return <Navigate to="/app/passport" replace />
   const items = [
@@ -73,7 +74,7 @@ export function AppShell() {
       </main>
       {!hideNav && (
         <nav className="safe-b pointer-events-none fixed inset-x-0 bottom-0 z-40 px-4 pb-3 lg:hidden" aria-label="Main">
-          <div className="pointer-events-auto mx-auto flex h-[68px] max-w-md items-center justify-around rounded-[28px] border border-black/5 bg-white/75 px-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/70">
+          <motion.div animate={{ y: tucked ? 110 : 0, opacity: tucked ? 0.6 : 1, scale: tucked ? 0.94 : 1 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }} className="pointer-events-auto mx-auto flex h-[68px] max-w-md items-center justify-around rounded-[28px] border border-black/5 bg-white/75 px-2 shadow-[0_12px_40px_-12px_rgba(0,0,0,.35)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/70">
             {items.map((i) => i.center ? (
               <NavLink key={i.to} to={i.to} aria-label={i.label} className="plunk grid size-12 place-items-center rounded-2xl bg-marigold-500 text-ink-900"><Plus className="size-6" strokeWidth={2.5} /></NavLink>
             ) : (
@@ -88,9 +89,26 @@ export function AppShell() {
                 </>}
               </NavLink>
             ))}
-          </div>
+          </motion.div>
         </nav>
       )}
     </div>
   )
+}
+
+/** The floating nav slips away while you scroll down to read, and comes back the moment you scroll up. */
+function useTuck(path: string) {
+  const [tucked, setTucked] = useState(false)
+  useEffect(() => {
+    setTucked(false)
+    let last = scrollY, acc = 0
+    const on = () => {
+      const y = scrollY, d = y - last; last = y
+      if (y < 120) { acc = 0; setTucked(false); return }
+      acc = Math.sign(d) === Math.sign(acc) ? acc + d : d
+      if (acc > 40) setTucked(true); else if (acc < -24) setTucked(false)
+    }
+    addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on)
+  }, [path])
+  return tucked
 }

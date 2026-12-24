@@ -1,6 +1,8 @@
 // Copy added for sanchariclub. Later keys replace earlier ones with the same name.
 export const en2: Record<string, string> = {
   code_sent_short: 'Code sent to',
+  ss_recent: 'Recent', ss_trending: 'Trending now', ss_all: 'See all results for "{q}"', clear: 'Clear',
+  ex_heading: 'Where people are heading', ex_top: 'Most trips', ex_trip: 'trip', ex_trips: 'trips', ex_by_vibe: 'Pick a vibe', ex_all: 'All trips',
   vd_title: 'Your vibe matches', vd_sub: 'Swipe to see the next traveller', vd_both: 'You both', vd_likes: 'You both like', vd_hi: 'Say hi', vd_profile: 'Profile', vd_end: 'That is everyone for now.', vd_again: 'See them again',
   bs_title: 'Booking steps', bs_ask: 'Ask for a seat', bs_yes: 'Host says yes', bs_pay: 'Pay', bs_in: "You're in",
   nx_title: 'What happens next', nx_confirmed: 'Seat confirmed', nx_now: 'Just now', nx_room: 'Trip room is open', nx_room_sub: 'Say hello to your group and the host',
@@ -96,6 +98,8 @@ export const en2: Record<string, string> = {
 }
 export const hi2: Record<string, string> = {
   code_sent_short: 'कोड भेजा गया',
+  ss_recent: 'हाल की खोज', ss_trending: 'अभी ट्रेंड में', ss_all: '"{q}" के सभी नतीजे', clear: 'हटाएँ',
+  ex_heading: 'लोग कहाँ जा रहे हैं', ex_top: 'सबसे ज़्यादा ट्रिप', ex_trip: 'ट्रिप', ex_trips: 'ट्रिप', ex_by_vibe: 'वाइब चुनें', ex_all: 'सभी ट्रिप',
   vd_title: 'आपके वाइब मैच', vd_sub: 'अगला यात्री देखने के लिए स्वाइप करें', vd_both: 'आप दोनों', vd_likes: 'दोनों को पसंद', vd_hi: 'नमस्ते कहें', vd_profile: 'प्रोफ़ाइल', vd_end: 'अभी के लिए बस इतने ही।', vd_again: 'फिर से देखें',
   bs_title: 'बुकिंग के कदम', bs_ask: 'सीट माँगें', bs_yes: 'होस्ट की हाँ', bs_pay: 'भुगतान', bs_in: 'आप शामिल',
   nx_title: 'आगे क्या होगा', nx_confirmed: 'सीट पक्की', nx_now: 'अभी', nx_room: 'ट्रिप रूम खुल गया', nx_room_sub: 'अपने ग्रुप और होस्ट को नमस्ते कहें',
