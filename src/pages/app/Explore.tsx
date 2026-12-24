@@ -130,7 +130,7 @@ function ExploreHome({ places, trips, onVibe }: { places: Place[]; trips: Trip[]
   return (
     <div className="pt-6">
       <div className="flex items-end justify-between px-5"><h2 className="font-display text-[22px] font-semibold leading-tight">{t('ex_heading')}</h2><Link to="/app/map" className="inline-flex items-center gap-1 text-[13px] font-bold text-teal-800 dark:text-marigold-400">{t('map_title')}<ArrowRight className="size-3.5" /></Link></div>
-      <div className="no-scrollbar snap-x-mand mt-4 flex gap-3 overflow-x-auto scroll-px-5 px-5 pb-2">
+      <div className="no-scrollbar mt-4 flex snap-x snap-proximity gap-3 overflow-x-auto scroll-px-5 px-5 pb-2">
         {ranked.map((p, k) => {
           const n = trips?.filter((x) => x.place_slug === p.slug).length ?? 0
           return (

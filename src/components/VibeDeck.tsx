@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useMotionValue, useTransform, animate, useReducedMotion, type PanInfo } from 'motion/react'
 import { MessageCircle, MapPin, RotateCcw } from 'lucide-react'
-import { sb, PROFILE_COLS } from '../lib/supabase'
+import { sb } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
 import { vibeMatch, tasteLabel, VIBE_QS, type Taste } from '../lib/vibe'
@@ -18,16 +18,23 @@ export function VibeDeck() {
   const [top, setTop] = useState(0)
   useEffect(() => {
     if (!me) return
-    sb.from('sn_profiles').select(`${PROFILE_COLS},travel_styles,likes,dislikes,vibe`).eq('account_type', 'traveller').neq('id', me.profile.id).limit(40).then(({ data }) => {
+    ;(async () => {
+      // styles come from people search; likes and the vibe check from profiles
+      const { data: ppl } = await sb.rpc('sn_discover_people', { p_q: '', p_city: '', p_limit: 40 })
+      const base = ((ppl ?? []) as (Person & { account_type: string })[]).filter((p) => p.account_type === 'traveller' && p.id !== me.profile.id)
+      if (!base.length) { setCards([]); return }
+      const { data: tastes } = await sb.from('sn_profiles').select('id,likes,dislikes,vibe').in('id', base.map((p) => p.id))
+      const tmap = new Map(((tastes ?? []) as { id: string; likes: string[]; dislikes: string[]; vibe: Taste['vibe'] }[]).map((x) => [x.id, x]))
       const mine = me.profile as Taste
-      const list = ((data ?? []) as Person[]).map((p) => {
+      const list = base.map((b) => {
+        const p: Person = { ...b, ...(tmap.get(b.id) ?? {}) }
         const pct = vibeMatch(mine, p as Taste)
         const shared = (p.likes ?? []).filter((x) => (mine.likes ?? []).includes(x))
         const agree = VIBE_QS.filter((q) => p.vibe?.[q.k] && p.vibe?.[q.k] === mine.vibe?.[q.k]).map((q) => `${q.k}_${p.vibe![q.k]}`)
         return pct == null ? null : { ...p, pct, shared, agree }
       }).filter(Boolean) as Card[]
       setCards(list.sort((a, b) => b.pct - a.pct).slice(0, 8))
-    })
+    })()
   }, [me?.profile.id]) // eslint-disable-line
   if (!me || !cards || cards.length === 0) return null
   const left = cards.slice(top, top + 3)
