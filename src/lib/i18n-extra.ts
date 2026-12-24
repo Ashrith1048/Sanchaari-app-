@@ -22,7 +22,7 @@ export const en2: Record<string, string> = {
   refresh_pull: 'Pull to refresh', refresh_release: 'Release to refresh', refreshing: 'Refreshing',
   city_hint: 'Type two letters to search Indian cities', city_none: 'No Indian city matches that',
   // trip crowd
-  crowd_title: 'Who is travelling', crowd_going: '{n} travelling', crowd_mix: '{w} women · {m} men', crowd_other: ' · {o} others',
+  crowd_title: 'Who is travelling', crowd_going: '{n} travelling', crowd_mix: '{w} women · {m} men', crowd_other: ' · {o} others', crowd_other_1: ' · 1 other',
   crowd_private: 'Members are shown only to people in the group. You can still look someone up by name in Explore.',
   crowd_none: 'Be the first to join this trip.', members_title: 'Your group',
   // map
@@ -120,7 +120,7 @@ export const hi2: Record<string, string> = {
   t_drop_later: 'बाद में खोलें', t_drop_when: 'खुलने की तारीख और समय', t_drop_note: '{when} को खुलेगा',
   refresh_pull: 'रिफ़्रेश के लिए खींचें', refresh_release: 'छोड़ें', refreshing: 'रिफ़्रेश हो रहा है',
   city_hint: 'शहर खोजने के लिए दो अक्षर लिखें', city_none: 'कोई शहर नहीं मिला',
-  crowd_title: 'कौन जा रहा है', crowd_going: '{n} यात्री', crowd_mix: '{w} महिलाएँ · {m} पुरुष', crowd_other: ' · {o} अन्य',
+  crowd_title: 'कौन जा रहा है', crowd_going: '{n} यात्री', crowd_mix: '{w} महिलाएँ · {m} पुरुष', crowd_other: ' · {o} अन्य', crowd_other_1: ' · 1 अन्य',
   crowd_private: 'सदस्यों के नाम सिर्फ़ ग्रुप के लोगों को दिखते हैं। किसी को नाम से खोजना हो तो एक्सप्लोर में खोजें।', crowd_none: 'इस ट्रिप पर सबसे पहले जुड़ें।', members_title: 'आपका ग्रुप',
   nav_map: 'नक्शा', map_title: 'भारत का नक्शा', map_layers: 'परतें', map_l_travel: 'यात्रा मार्ग', map_l_photos: 'फ़ोटो हीट मैप', map_l_trips: 'ट्रिप',
   map_l_scam: 'धोखाधड़ी अलर्ट', map_l_road: 'सड़क अलर्ट', map_l_weather: 'मौसम अलर्ट', map_legend: 'संकेत', map_report: 'अलर्ट भेजें',

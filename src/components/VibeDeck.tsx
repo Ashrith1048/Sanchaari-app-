@@ -21,7 +21,8 @@ export function VibeDeck() {
     ;(async () => {
       // styles come from people search; likes and the vibe check from profiles
       const { data: ppl } = await sb.rpc('sn_discover_people', { p_q: '', p_city: '', p_limit: 40 })
-      const base = ((ppl ?? []) as (Person & { account_type: string })[]).filter((p) => p.account_type === 'traveller' && p.id !== me.profile.id)
+      // the shared demo account only sees demo travellers, so real members stay out of the demo
+      const base = ((ppl ?? []) as (Person & { account_type: string; is_sample: boolean })[]).filter((p) => p.account_type === 'traveller' && p.id !== me.profile.id && (!me.profile.is_sample || p.is_sample))
       if (!base.length) { setCards([]); return }
       const { data: tastes } = await sb.from('sn_profiles').select('id,likes,dislikes,vibe').in('id', base.map((p) => p.id))
       const tmap = new Map(((tastes ?? []) as { id: string; likes: string[]; dislikes: string[]; vibe: Taste['vibe'] }[]).map((x) => [x.id, x]))

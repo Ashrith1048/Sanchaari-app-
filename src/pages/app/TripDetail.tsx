@@ -181,7 +181,7 @@ export default function TripDetail() {
         <section className="card mt-6 p-5">
           <h3 className="font-semibold">{t('crowd_title')}</h3>
           {crowd && crowd.going > 0 ? <>
-            <div className="mt-2 flex items-baseline gap-2"><span className="font-display text-[34px] leading-none">{crowd.going}</span><span className="muted text-sm">{crowd.women} {t(crowd.women === 1 ? 'c_woman' : 'c_women')} · {crowd.men} {t(crowd.men === 1 ? 'c_man' : 'c_men')}{crowd.other > 0 ? t('crowd_other', { o: crowd.other }) : ''}</span></div>
+            <div className="mt-2 flex items-baseline gap-2"><span className="font-display text-[34px] leading-none">{crowd.going}</span><span className="muted text-sm">{crowd.women} {t(crowd.women === 1 ? 'c_woman' : 'c_women')} · {crowd.men} {t(crowd.men === 1 ? 'c_man' : 'c_men')}{crowd.other > 0 ? (crowd.other === 1 ? t('crowd_other_1') : t('crowd_other', { o: crowd.other })) : ''}</span></div>
             <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-black/5 dark:bg-white/10">
               <div className="bg-marigold-500" style={{ width: `${(crowd.women / crowd.going) * 100}%` }} />
               <div className="bg-teal-700 dark:bg-teal-400" style={{ width: `${(crowd.men / crowd.going) * 100}%` }} />
