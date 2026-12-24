@@ -4,6 +4,9 @@ import { ArrowLeft, CalendarDays, Check, Clock, Flag, MapPin, Share2, Star, User
 import { sb, TRIP_SELECT, seatCounts, type Booking, type Counts, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { BookingSteps } from '../../components/BookingSteps'
+import { DayTimeline } from '../../components/TripTracker'
+import { DepthCarousel } from '../../components/DepthCarousel'
+import { PeggedPostcards } from '../../components/Postcards'
 import { useT } from '../../lib/i18n'
 import { fmtDate, fmtDateTime, fmtRange, img, inr, left, nights, todayIST } from '../../lib/format'
 import { Avatar, Button, NameLine, SampleTag, Sheet, Spinner, useToast, Verified } from '../../components/ui'
@@ -185,10 +188,14 @@ export default function TripDetail() {
             </div>
           </> : crowd ? <p className="muted mt-1 text-sm">{t('crowd_none')}</p> : <div className="mt-2 h-9 w-24 animate-pulse rounded-lg bg-black/5 dark:bg-white/10" />}
           {members.length > 0 ? (
-            <div className="mt-4"><div className="eyebrow muted mb-2">{t('members_title')}</div>
-              <div className="flex flex-wrap gap-2">{members.map((m) => m.hidden
-                ? <span key={m.id} className="flex items-center gap-2 rounded-full bg-sand-100 py-1 pl-1 pr-3 text-sm dark:bg-night-800"><Avatar name="?" size={28} />{t('hidden_member')}</span>
-                : <Link key={m.id} to={`/app/u/${m.handle}`} className="flex items-center gap-2 rounded-full bg-sand-100 py-1 pl-1 pr-3 text-sm dark:bg-night-800"><Avatar url={m.avatar_url} name={m.name} size={28} />{m.name.split(' ')[0]}</Link>)}</div>
+            <div className="mt-5 pb-6"><div className="eyebrow muted mb-3">{t('members_title')}</div>
+              <DepthCarousel items={members.map((m) => ({ key: m.id, node: m.hidden
+                ? <div className="grid h-full place-items-center rounded-3xl border hairline bg-sand-100 p-4 text-center dark:bg-night-800"><div><Avatar name="?" size={64} /><div className="mt-3 text-sm font-semibold">{t('hidden_member')}</div></div></div>
+                : <Link to={`/app/u/${m.handle}`} className="relative block h-full overflow-hidden rounded-3xl bg-night-900 text-white shadow-[0_20px_40px_-20px_rgba(0,0,0,.8)]">
+                    {m.avatar_url ? <img src={m.avatar_url} alt="" className="absolute inset-0 size-full object-cover" /> : <div className="absolute inset-0 grid place-items-center bg-gradient-to-br from-night-700 to-night-900"><Avatar name={m.name} size={72} /></div>}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+                    <div className="absolute inset-x-3 bottom-3"><div className="truncate font-bold">{m.name.split(' ')[0]}</div><div className="truncate text-[12px] text-white/70">@{m.handle}</div></div>
+                  </Link> }))} />
             </div>
           ) : crowd && crowd.going > 0 && <p className="muted mt-3 text-xs">{t('crowd_private')}</p>}
         </section>
@@ -196,9 +203,7 @@ export default function TripDetail() {
         {trip.summary && <p className="mt-6 whitespace-pre-line text-[16px] leading-relaxed">{trip.summary}</p>}
 
         {days.length > 0 && <section className="mt-6"><h3 className="mb-3 font-semibold">{t('trip_plan')}</h3>
-          <ol className="relative space-y-4 border-l-2 border-teal-100 pl-5 dark:border-night-700">{days.map((d) => (
-            <li key={d.day_no}><span className="absolute -left-[9px] mt-1 size-4 rounded-full border-2 border-teal-700 bg-sand-50 dark:bg-night-950" /><div className="text-sm font-semibold text-teal-800 dark:text-teal-500">{t('t_day', { n: d.day_no })}{d.title && !/^day \d+$/i.test(d.title) ? ` · ${d.title}` : ''}</div><p className="text-[15px]">{d.details}</p></li>
-          ))}</ol></section>}
+          <DayTimeline days={days} trip={trip} /></section>}
 
         {trip.pickup_points?.length > 0 && <section className="mt-6"><h3 className="mb-2 font-semibold">{t('pickup')}</h3>
           <ul className="space-y-2">{trip.pickup_points.map((p, i) => <li key={i} className="flex justify-between gap-3 rounded-xl bg-sand-100 px-3.5 py-2.5 text-[15px] dark:bg-night-800"><span>{p.place}</span><span className="muted shrink-0">{p.time}</span></li>)}</ul></section>}
@@ -217,7 +222,7 @@ export default function TripDetail() {
             <textarea className="field mt-3 min-h-20" placeholder={t('review_ph')} maxLength={600} value={rv.body} onChange={(e) => setRv({ ...rv, body: e.target.value })} />
             <Button className="mt-3" onClick={review}>{t('write_review')}</Button>
           </div>}
-          <ul className="space-y-4">{reviews.map((r, i) => <li key={i}><div className="flex items-center gap-2 text-sm"><span className="font-semibold">{r.author?.name}</span><span className="flex">{Array.from({ length: r.rating }).map((_, k) => <Star key={k} className="size-3.5 fill-marigold-500 text-marigold-500" />)}</span><span className="muted text-xs">{fmtDate(r.created_at, lang)}</span></div><p className="text-[15px]">{r.body}</p></li>)}</ul>
+          <PeggedPostcards cards={reviews.filter((r) => r.body).map((r, i) => ({ key: String(i), body: r.body, rating: r.rating, name: r.author?.name ?? '', handle: r.author?.handle, where: trip.place?.name, when: fmtDate(r.created_at, lang) }))} />
         </section>}
       </div>
 

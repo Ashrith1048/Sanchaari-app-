@@ -30,6 +30,8 @@ const C = {
     f4h: 'Safety, quietly built in', f4p: 'Seats kept for women, a family link, SOS in every trip room, and a real person reviewing every report.',
     host_e: 'For hosts', host_h: 'Run trips people talk about.', host_p: 'List your trips and decide who joins. Travellers pay Sanchaari, and Sanchaari handles refunds if a trip is cancelled.', host_cta: 'Host on Sanchaari',
     from: 'From {city}', seats: '{n} seats left', full: 'Full', women: '{n} for women',
+    wl_e: 'Founding members', wl_h: 'The first 1,000 passports are founding passports.', wl_p: 'Founding members get first pick of every trip drop, launch city perks, and a member number that stays with them.',
+    wl_next: 'Next passport', wl_claim: 'Claim passport № {n}', wl_left: '{n} founding passports left', wl_in: '{n} here', wl_bar: 'Founding passport № {n} is free', wl_bar_cta: 'Claim',
   },
   hi: {
     hero_a: 'अकेले घूमें।', hero_b: 'पर अकेले नहीं।', sub: 'संचारी भारत के सोलो यात्रियों की जगह है: छोटे होस्टेड ट्रिप, उसी ट्रेन के यात्री, और एक पासपोर्ट जो हर जगह याद रखता है।',
@@ -48,10 +50,14 @@ const C = {
     f4h: 'सुरक्षा साथ में', f4p: 'महिलाओं के लिए सीटें, फ़ैमिली लिंक, हर ट्रिप रूम में SOS, और हर रिपोर्ट की जाँच।',
     host_e: 'होस्ट के लिए', host_h: 'ऐसे ट्रिप कराएँ जिनकी लोग बात करें।', host_p: 'अपने ट्रिप डालें और तय करें कौन जुड़ेगा। यात्री संचारी को भुगतान करते हैं, और रद्द होने पर रिफ़ंड संचारी संभालता है।', host_cta: 'संचारी पर होस्ट करें',
     from: '{city} से', seats: '{n} सीटें बाकी', full: 'भर गया', women: '{n} महिलाओं के लिए',
+    wl_e: 'फ़ाउंडिंग मेंबर', wl_h: 'पहले 1,000 पासपोर्ट फ़ाउंडिंग पासपोर्ट हैं।', wl_p: 'फ़ाउंडिंग मेंबर को हर ट्रिप ड्रॉप में पहला मौका, लॉन्च शहरों के फ़ायदे और हमेशा रहने वाला मेंबर नंबर मिलता है।',
+    wl_next: 'अगला पासपोर्ट', wl_claim: 'पासपोर्ट № {n} लें', wl_left: '{n} फ़ाउंडिंग पासपोर्ट बाकी', wl_in: '{n} यहाँ', wl_bar: 'फ़ाउंडिंग पासपोर्ट № {n} खाली है', wl_bar_cta: 'लें',
   },
 }
 const fill = (s: string, v: Record<string, string | number>) => Object.entries(v).reduce((a, [k, x]) => a.split(`{${k}}`).join(String(x)), s)
 type NextDrop = { drop_at: string; title: string; place: string } | null
+type Founding = { members: number; cities: Record<string, number>; hosts: number; trips: number }
+const CAP = 1000
 const HUBS: [number, number][] = [[12.97, 77.59], [13.08, 80.27], [17.39, 78.49], [19.08, 72.88], [28.61, 77.21], [22.57, 88.36], [15.49, 73.83], [10.09, 77.06], [32.24, 77.19], [26.91, 75.79], [34.15, 77.58], [11.41, 76.7], [25.32, 82.97], [27.33, 88.61]]
 
 export default function Landing() {
@@ -60,6 +66,8 @@ export default function Landing() {
   const [trips, setTrips] = useState<Trip[]>([])
   const [counts, setCounts] = useState<Record<string, Counts>>({})
   const [drop, setDrop] = useState<NextDrop>(null)
+  const [fs, setFs] = useState<Founding | null>(null)
+  const [bar, setBar] = useState(false)
   const cd = useCountdown(drop?.drop_at)
   const { scrollYProgress } = useScroll()
   const heroY = useTransform(scrollYProgress, [0, 0.25], [0, -80])
@@ -68,7 +76,9 @@ export default function Landing() {
     sb.from('sn_trips').select(TRIP_SELECT).eq('status', 'published').gte('start_date', new Date().toISOString().slice(0, 10)).order('start_date').limit(8)
       .then(async ({ data }) => { const l = (data ?? []) as Trip[]; setCounts(await seatCounts(l.map((x) => x.id))); setTrips(l) })
     sb.rpc('sn_next_drop').then(({ data }) => setDrop(data as NextDrop))
+    sb.rpc('sn_founding_stats').then(({ data }) => setFs(data as Founding))
   }, [])
+  useEffect(() => { const on = () => setBar(scrollY > innerHeight * 0.9); on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on) }, [])
   const markers = useMemo(() => HUBS.map(([a, b], i) => ({ location: [a, b] as [number, number], size: i < 4 ? 0.07 : 0.04 })), [])
   const steps = [[c.s1h, c.s1p, BookOpen], [c.s2h, c.s2p, TrainFront], [c.s3h, c.s3p, Ticket], [c.s4h, c.s4p, Sparkles]] as const
   const feats = [[c.f1h, c.f1p, MapIcon], [c.f2h, c.f2p, TrainFront], [c.f3h, c.f3p, BookOpen], [c.f4h, c.f4p, ShieldAlert]] as const
@@ -113,6 +123,8 @@ export default function Landing() {
         <Deck trips={trips} counts={counts} c={c} />
       </section>}
 
+      {fs && <Founders fs={fs} c={c} />}
+
       {/* HOW IT WORKS: four clear steps */}
       <section className="mx-auto max-w-7xl px-5 py-20">
         <Reveal><div className="eyebrow text-marigold-400">{c.how_e}</div><h2 className="mt-3 max-w-2xl font-display text-[44px] leading-[1] sm:text-[60px]">{c.how_h}</h2></Reveal>
@@ -146,7 +158,17 @@ export default function Landing() {
         </Reveal>
       </section>
 
-      <footer className="border-t border-white/[.07] px-5 pb-10 pt-12">
+      {/* on phones, a slim bar keeps the next founding number in reach once the hero is gone */}
+      <AnimatePresence>{fs && bar && fs.members < CAP && (
+        <motion.div className="safe-b fixed inset-x-0 bottom-0 z-40 px-4 pb-3 lg:hidden" initial={{ y: 100 }} animate={{ y: 0 }} exit={{ y: 100 }} transition={{ type: 'spring', stiffness: 380, damping: 34 }}>
+          <Link to="/app/login?signup=1" className="mx-auto flex h-14 max-w-md items-center gap-3 rounded-2xl border border-white/10 bg-night-800/90 pl-4 pr-1.5 backdrop-blur-xl">
+            <LogoMark size={26} foil /><span className="flex-1 text-[14px] font-bold">{fill(c.wl_bar, { n: String(fs.members + 1).padStart(4, '0') })}</span>
+            <span className="rounded-xl bg-marigold-500 px-4 py-2.5 text-sm font-extrabold text-ink-900">{c.wl_bar_cta}</span>
+          </Link>
+        </motion.div>)}
+      </AnimatePresence>
+
+      <footer className="border-t border-white/[.07] px-5 pb-24 pt-12 lg:pb-10">
         <div className="mx-auto max-w-7xl">
           <div className="select-none font-display text-[22vw] leading-[.8] text-white/[.05] lg:text-[200px]">Sanchaari</div>
           <div className="mt-8 flex flex-col justify-between gap-4 text-sm text-white/50 sm:flex-row">
@@ -225,5 +247,49 @@ function Ticket3D({ trip, counts, depth, c, onThrow }: { trip: Trip; counts?: Co
         </div>
       </div>
     </motion.div>
+  )
+}
+
+/** Founding passports: the next member number flips over like a departures board. */
+function Founders({ fs, c }: { fs: Founding; c: typeof C['en'] }) {
+  const next = String(fs.members + 1).padStart(4, '0')
+  const left = Math.max(0, CAP - fs.members)
+  const cities = ['Bengaluru', 'Chennai', 'Hyderabad', 'Mumbai']
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-20">
+      <Reveal className="relative overflow-hidden rounded-[36px] border border-white/10 bg-gradient-to-br from-white/[.05] to-transparent p-7 sm:p-12">
+        <div className="glow pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-marigold-500/15 blur-3xl" />
+        <div className="eyebrow text-marigold-400">{c.wl_e}</div>
+        <h2 className="mt-3 max-w-2xl font-display text-[40px] leading-[1] sm:text-[56px]">{c.wl_h}</h2>
+        <p className="mt-4 max-w-xl text-white/65">{c.wl_p}</p>
+        <div className="mt-8 flex flex-wrap items-end gap-6">
+          <div><div className="text-[11px] font-bold uppercase tracking-[.25em] text-white/45">{c.wl_next}</div>
+            <div className="mt-2 flex gap-1.5">{('№' + next).split('').map((ch, k) => <Flap key={k} ch={ch} delay={k * 0.12} />)}</div></div>
+          <div className="min-w-[220px] flex-1">
+            <div className="flex justify-between text-[13px] font-semibold text-white/60"><span>{fs.members.toLocaleString('en-IN')} / {CAP.toLocaleString('en-IN')}</span><span>{fill(c.wl_left, { n: left.toLocaleString('en-IN') })}</span></div>
+            <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full bg-marigold-500" initial={{ width: 0 }} whileInView={{ width: `${Math.max(2, (fs.members / CAP) * 100)}%` }} viewport={{ once: true }} transition={{ duration: 1.4, ease: EASE }} /></div>
+          </div>
+        </div>
+        <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {cities.map((city, k) => (
+            <motion.div key={city} className="grid aspect-square place-items-center rounded-full border-2 border-dashed border-marigold-500/50 text-center" initial={{ scale: 1.6, rotate: -18, opacity: 0 }} whileInView={{ scale: 1, rotate: [-18, (k % 2 ? 6 : -6)], opacity: 1 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 420, damping: 16, delay: 0.3 + k * 0.15 }}>
+              <div><div className="font-display text-[20px] leading-none text-marigold-400">{city}</div><div className="mt-1 text-[11px] font-bold uppercase tracking-widest text-white/50">{fill(c.wl_in, { n: fs.cities[city] ?? 0 })}</div></div>
+            </motion.div>))}
+        </div>
+        <Link to="/app/login?signup=1" className="plunk mt-9 inline-flex h-14 items-center gap-2 rounded-xl bg-marigold-500 px-7 text-[16px] font-extrabold text-ink-900">{fill(c.wl_claim, { n: next })}<ArrowRight className="size-5" /></Link>
+      </Reveal>
+    </section>
+  )
+}
+
+/** One tile of a split-flap board: the character flips down into place. */
+function Flap({ ch, delay }: { ch: string; delay: number }) {
+  const reduce = useReducedMotion()
+  return (
+    <div className="relative h-16 w-11 overflow-hidden rounded-lg bg-night-800 font-mono text-[38px] font-bold leading-[64px] text-sand-50 shadow-[inset_0_-2px_0_rgba(0,0,0,.4)] [perspective:300px] sm:h-20 sm:w-14 sm:text-[48px] sm:leading-[80px]">
+      <div className="absolute inset-0 text-center">{ch}</div>
+      <div className="absolute inset-x-0 top-1/2 h-px bg-black/50" />
+      {!reduce && <motion.div className="absolute inset-x-0 top-0 h-1/2 origin-bottom overflow-hidden rounded-t-lg bg-night-700 text-center" initial={{ rotateX: 0 }} whileInView={{ rotateX: -90 }} viewport={{ once: true }} transition={{ duration: 0.35, delay, ease: 'easeIn' }}><span className="block">{ch}</span></motion.div>}
+    </div>
   )
 }

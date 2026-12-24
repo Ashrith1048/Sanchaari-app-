@@ -14,6 +14,7 @@ import { PostCard, loadPostStats, type PostStats } from '../../components/PostCa
 import { Button, Empty, SectionHead, CardSkeletonRow, PostSkeleton } from '../../components/ui'
 import { LangSwitch } from '../../components/LangSwitch'
 import { VibeDeck } from '../../components/VibeDeck'
+import { TripTracker } from '../../components/TripTracker'
 
 export function GuestBanner() {
   const { t } = useT(); const { me, session, loading } = useAuth()
@@ -37,6 +38,7 @@ export default function Home() {
   const [stats, setStats] = useState<Record<string, PostStats>>({})
   const [drop, setDrop] = useState<NextDrop>(null)
   const [tick, setTick] = useState(0)
+  const [next, setNext] = useState<Trip | null>(null)
   const city = me?.profile.home_city || ''
   const cd = useCountdown(drop?.drop_at)
 
@@ -67,6 +69,14 @@ export default function Home() {
   }, [me?.profile.id]) // eslint-disable-line
 
   useEffect(() => { loadTrips() }, [loadTrips])
+  // your next confirmed trip, shown as a live tracking card
+  useEffect(() => {
+    if (!me) { setNext(null); return }
+    sb.from('sn_bookings').select(`trip:sn_trips(${TRIP_SELECT})`).eq('user_id', me.profile.id).eq('status', 'confirmed').then(({ data }) => {
+      const list = ((data ?? []) as unknown as { trip: Trip }[]).map((x) => x.trip).filter((x) => x && x.end_date >= todayIST()).sort((a, b) => a.start_date.localeCompare(b.start_date))
+      setNext(list[0] ?? null)
+    })
+  }, [me?.profile.id, tick]) // eslint-disable-line
   useEffect(() => { loadPosts() }, [loadPosts])
   const refreshAll = useCallback(() => { setTick((n) => n + 1); return Promise.all([loadTrips(), loadPosts()]) }, [loadTrips, loadPosts])
   useRefreshSignal(() => { refreshAll() })
@@ -87,6 +97,7 @@ export default function Home() {
       </header>
       <GuestBanner />
       <StoryBar key={tick} />
+      {next && <Reveal className="mx-5 mt-4"><TripTracker trip={next} /></Reveal>}
 
       {drop && (
         <Reveal className="relative mx-5 mt-4 overflow-hidden rounded-[28px] border border-white/10 bg-night-900 p-6 text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)]">

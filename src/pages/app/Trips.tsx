@@ -1,3 +1,4 @@
+import { TripTracker } from '../../components/TripTracker'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Stamp, Check, X, Clock } from 'lucide-react'
@@ -66,6 +67,7 @@ export default function Trips() {
           </div>
         ))}</div>
       ) : (<>
+        {tab === 'upcoming' && (() => { const nx = list.filter((b) => b.status === 'confirmed').sort((a, b) => a.trip.start_date.localeCompare(b.trip.start_date))[0]; return nx ? <TripTracker trip={nx.trip} className="mx-5 mb-4" /> : null })()}
         {tab === 'past' && <div className="mx-5 mb-3 rounded-2xl border-2 border-dashed border-marigold-500 p-5"><div className="flex items-center gap-2 font-semibold"><Stamp className="size-5 text-marigold-600" />{t('passport')}</div><p className="muted text-sm">{t('passport_sub')}</p>
           <div className="mt-3 flex flex-wrap gap-2">{stamps.length === 0 ? <span className="muted text-sm">{t('no_stamps')}</span> : stamps.map((b) => <span key={b.id} className="grid size-16 -rotate-6 place-items-center rounded-full border-2 border-marigold-600 text-center text-[10px] font-bold uppercase text-marigold-600">{b.trip.place?.name}</span>)}</div></div>}
         {list.length === 0 ? <Empty text={t('no_my_trips')} action={<Link to="/app/explore"><Button>{t('nav_explore')}</Button></Link>} /> : <ul className="space-y-4 px-5">{list.map((b) => (

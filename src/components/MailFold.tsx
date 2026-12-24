@@ -46,7 +46,7 @@ export function MailFold({ email, onDone, label = 'Code sent to', hold }: { emai
         </motion.div>
 
         {/* the letter: three panels that fold into one */}
-        <motion.div className="absolute left-1/2 z-10 w-[200px] -translate-x-1/2 [transform-style:preserve-3d]" style={{ top: 34 }}
+        <motion.div className="absolute z-10 w-[200px] [transform-style:preserve-3d]" style={{ top: 34, left: 'calc(50% - 100px)' }}
           animate={{ y: tucked ? 110 : 0, scale: tucked ? 0.94 : 1 }} transition={SPRING}>
           <motion.div initial={{ opacity: 0, scale: 0.9, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={SPRING} className="[transform-style:preserve-3d]">
             <Panel fold={folded} side="top" />
@@ -66,7 +66,7 @@ export function MailFold({ email, onDone, label = 'Code sent to', hold }: { emai
         </div>
 
         {/* traveller seal */}
-        <motion.div className="absolute left-1/2 z-50 grid size-10 -translate-x-1/2 place-items-center rounded-full bg-marigold-500 shadow-[0_6px_14px_-4px_rgba(0,0,0,.6)] ring-4 ring-marigold-500/30" style={{ bottom: 128 }}
+        <motion.div className="absolute z-50 grid size-10 place-items-center rounded-full bg-marigold-500 shadow-[0_6px_14px_-4px_rgba(0,0,0,.6)] ring-4 ring-marigold-500/30" style={{ bottom: 36, left: 'calc(50% - 20px)' }}
           initial={{ scale: 0, rotate: -30 }} animate={sealed ? { scale: [0, 1.35, 1], rotate: 0 } : { scale: 0 }} transition={{ duration: 0.4, delay: sealed ? 0.3 : 0 }}>
           <LogoMark size={26} tone="dark" />
         </motion.div>

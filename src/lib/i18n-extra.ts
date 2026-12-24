@@ -1,6 +1,8 @@
 // Copy added for sanchariclub. Later keys replace earlier ones with the same name.
 export const en2: Record<string, string> = {
   code_sent_short: 'Code sent to',
+  pc_title: 'What travellers say', pc_sub: '{n} postcards from past trips',
+  tt_next: 'Your next trip', tt_live: 'On the road now', tt_leaves: 'Leaves in {d}d {h}h {m}m', tt_day: 'Day {n} of {of}', tt_done: 'Trip done. Welcome home.', tt_home: 'Home', tt_pickup: 'Pickup: {place}, {time}', tt_room: 'Trip room', tt_today: 'Today',
   ss_recent: 'Recent', ss_trending: 'Trending now', ss_all: 'See all results for "{q}"', clear: 'Clear',
   ex_heading: 'Where people are heading', ex_top: 'Most trips', ex_trip: 'trip', ex_trips: 'trips', ex_by_vibe: 'Pick a vibe', ex_all: 'All trips',
   vd_title: 'Your vibe matches', vd_sub: 'Swipe to see the next traveller', vd_both: 'You both', vd_likes: 'You both like', vd_hi: 'Say hi', vd_profile: 'Profile', vd_end: 'That is everyone for now.', vd_again: 'See them again',
@@ -98,6 +100,8 @@ export const en2: Record<string, string> = {
 }
 export const hi2: Record<string, string> = {
   code_sent_short: 'कोड भेजा गया',
+  pc_title: 'यात्री क्या कहते हैं', pc_sub: 'पिछली ट्रिप से {n} पोस्टकार्ड',
+  tt_next: 'आपकी अगली ट्रिप', tt_live: 'अभी सफ़र पर', tt_leaves: '{d}दि {h}घं {m}मि में रवाना', tt_day: 'दिन {n} / {of}', tt_done: 'ट्रिप पूरी। घर में स्वागत है।', tt_home: 'घर', tt_pickup: 'पिकअप: {place}, {time}', tt_room: 'ट्रिप रूम', tt_today: 'आज',
   ss_recent: 'हाल की खोज', ss_trending: 'अभी ट्रेंड में', ss_all: '"{q}" के सभी नतीजे', clear: 'हटाएँ',
   ex_heading: 'लोग कहाँ जा रहे हैं', ex_top: 'सबसे ज़्यादा ट्रिप', ex_trip: 'ट्रिप', ex_trips: 'ट्रिप', ex_by_vibe: 'वाइब चुनें', ex_all: 'सभी ट्रिप',
   vd_title: 'आपके वाइब मैच', vd_sub: 'अगला यात्री देखने के लिए स्वाइप करें', vd_both: 'आप दोनों', vd_likes: 'दोनों को पसंद', vd_hi: 'नमस्ते कहें', vd_profile: 'प्रोफ़ाइल', vd_end: 'अभी के लिए बस इतने ही।', vd_again: 'फिर से देखें',

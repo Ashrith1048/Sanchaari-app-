@@ -10,6 +10,8 @@ import { useT } from '../../lib/i18n'
 import { img, todayIST } from '../../lib/format'
 import { Avatar, Button, Sheet, Spinner, TopBar, useToast, Verified } from '../../components/ui'
 import { TripCard } from '../../components/cards'
+import { FallingChips } from '../../components/FallingChips'
+import { PeggedPostcards, type Card as Postcard } from '../../components/Postcards'
 import { ReportSheet } from '../../components/ReportSheet'
 import { useGuestGate } from '../../components/AppShell'
 
@@ -25,6 +27,7 @@ export default function Profile() {
   const [p, setP] = useState<P | null | undefined>(undefined)
   const [posts, setPosts] = useState<Post[]>([]); const [trips, setTrips] = useState<Trip[]>([]); const [counts, setCounts] = useState<Record<string, Counts>>({})
   const [taste, setTaste] = useState<Taste | null>(null)
+  const [cards, setCards] = useState<Postcard[]>([])
   const [tab, setTab] = useState<'posts' | 'trips'>('posts'); const [menu, setMenu] = useState(false); const [rep, setRep] = useState(false)
   const load = async () => {
     const { data } = await sb.rpc('sn_get_profile', { p_handle: handle })
@@ -35,6 +38,9 @@ export default function Profile() {
       sb.from('sn_posts').select(POST_SELECT).eq('user_id', pr.id).is('removed_at', null).order('created_at', { ascending: false }).limit(60),
       sb.from('sn_trips').select(TRIP_SELECT).eq('host_id', pr.id).in('status', ['published']).gte('end_date', todayIST()).order('start_date'),
     ])
+    if (pr.account_type === 'host') sb.from('sn_reviews').select('rating,body,created_at,author:sn_profiles!sn_reviews_user_id_fkey(name,handle),trip:sn_trips!inner(host_id,place:sn_places(name))').eq('trip.host_id', pr.id).order('created_at', { ascending: false }).limit(12)
+      .then(({ data: rv }) => setCards(((rv ?? []) as unknown as { rating: number; body: string; created_at: string; author: { name: string; handle: string } | null; trip: { place: { name: string } | null } | null }[]).filter((r) => r.body).map((r, k) => ({ key: String(k), body: r.body, rating: r.rating, name: r.author?.name ?? '', handle: r.author?.handle, where: r.trip?.place?.name ?? '', when: new Date(r.created_at).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'short', year: 'numeric' }) }))))
+    else setCards([])
     sb.from('sn_profiles').select('likes,dislikes,vibe').eq('id', pr.id).maybeSingle().then(({ data: x }) => setTaste(x ? ({ ...(x as object), travel_styles: (pr as { travel_styles?: string[] }).travel_styles ?? [] } as Taste) : null))
     setPosts((ps.data ?? []) as Post[]); const tl = (ts.data ?? []) as Trip[]; setCounts(await seatCounts(tl.map((x) => x.id))); setTrips(tl)
   }
@@ -92,7 +98,10 @@ export default function Profile() {
           {p.home_city && <Link to={`/app/map?city=${encodeURIComponent(p.home_city)}`} viewTransition className="muted flex w-fit items-center gap-1 text-sm hover:underline"><MapPin className="size-3.5" />{p.home_city}</Link>}
           {p.rating && <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-marigold-500 text-marigold-500" />{t('host_rating', { r: p.rating, n: p.rating_count })}</div>}
           {p.can_see && p.bio && <p className="mt-2 whitespace-pre-line text-[15px]">{p.bio}</p>}
-          {p.can_see && p.travel_styles.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{p.travel_styles.map((s) => <Link key={s} to={`/app/explore?vibe=${s}`} className="press rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-900 dark:bg-night-800 dark:text-teal-400">{t('v_' + s)}</Link>)}</div>}
+          {p.can_see && (p.travel_styles.length > 0 || (taste?.likes ?? []).length > 0) && <FallingChips className="mt-3" chips={[
+            ...p.travel_styles.map((s) => ({ key: 's' + s, label: t('v_' + s), to: `/app/explore?vibe=${s}` })),
+            ...(taste?.likes ?? []).slice(0, 6).map((l) => ({ key: 'l' + l, label: tasteLabel(lang, 'l_' + l), hot: !mine && (me?.profile.likes ?? []).includes(l) })),
+          ]} />}
         </div>
         <div className="mt-4 flex gap-2">
           {mine ? <Link to="/app/settings/profile" className="flex-1"><Button variant="outline" className="w-full">{t('edit_profile')}</Button></Link> : p.blocked ? <Button variant="outline" className="flex-1" onClick={block}>{t('unblock')}</Button> : !p.blocked_me && <>
@@ -129,6 +138,7 @@ export default function Profile() {
         </>}
       </div>
 
+      {cards.length > 0 && <section className="mt-8 px-5"><h2 className="font-semibold">{t('pc_title')}</h2><p className="muted text-sm">{t('pc_sub', { n: cards.length })}</p><PeggedPostcards cards={cards} /></section>}
       {p.can_see && <>
         <div id="pf-tabs" className="mt-6 flex scroll-mt-16 border-b hairline">
           <button onClick={() => setTab('posts')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'posts' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Grid3x3 className="size-4" />{t('posts')}</button>
