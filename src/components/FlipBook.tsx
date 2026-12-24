@@ -25,8 +25,15 @@ export function FlipBook({ pages, label, start = 0 }: { pages: ReactNode[]; labe
     return () => ro.disconnect()
   }, [])
 
+  // ?curl=0.4 holds the page mid-turn, for checking the look
+  useEffect(() => {
+    const v = Number(new URLSearchParams(location.search).get('curl'))
+    if (v > 0 && v < 1 && i < pages.length - 1) { busy.current = true; tilt.set(0.7); p.set(v); setTurn('next') }
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   // a small corner lift on first view so people know the page turns
   useEffect(() => {
+    if (new URLSearchParams(location.search).get('curl')) return
     if (reduce || pages.length < 2 || i >= pages.length - 1) return
     const tm = setTimeout(() => {
       if (busy.current) return
@@ -101,7 +108,7 @@ export function FlipBook({ pages, label, start = 0 }: { pages: ReactNode[]; labe
           ) : <>
             {under != null && <div className="absolute inset-0"><Paper>{pages[under]}</Paper><Shade p={p} tilt={tilt} w={size.w} h={size.h} /></div>}
             <Sheet p={p} tilt={tilt} w={size.w} h={size.h} on={turn != null}><Paper>{pages[top]}</Paper></Sheet>
-            {turn != null && <Flap p={p} tilt={tilt} w={size.w} h={size.h} />}
+            {turn != null && <div className="pointer-events-none absolute -left-4 top-0 z-20 overflow-hidden" style={{ width: size.w + 16, height: size.h + 24 }}><div className="absolute left-4 top-0"><Flap p={p} tilt={tilt} w={size.w} h={size.h} /></div></div>}
           </>}
         </div>
       </div>
@@ -161,7 +168,7 @@ function Flap({ p, tilt, w, h }: { p: MotionValue<number>; tilt: MotionValue<num
     return `polygon(${xt + OFF}px 0px, ${a[0] + OFF}px ${a[1]}px, ${b[0] + OFF}px ${b[1]}px, ${xb + OFF}px ${h}px)`
   })
   const crease = useTransform([p, tilt], ([pv, tv]: number[]) => { const { xt, xb } = fold(pv, tv, w); return onFold(xt + OFF, xb + OFF, h) })
-  const opacity = useTransform(p, [0, 0.015, 0.92, 1], [0, 1, 1, 0])
+  const opacity = useTransform(p, [0, 0.015, 0.8, 1], [0, 1, 1, 0])
   return (
     <motion.div className="pointer-events-none absolute top-0 z-20" style={{ left: -OFF, width: w * 2, height: h, opacity, filter: 'drop-shadow(-8px 6px 12px rgba(0,0,0,.35))' }}>
       <motion.div className="absolute inset-0 bg-[#ebe3d1]" style={{ clipPath: clip }}>
