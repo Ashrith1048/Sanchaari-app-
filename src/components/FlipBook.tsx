@@ -108,7 +108,7 @@ export function FlipBook({ pages, label, start = 0 }: { pages: ReactNode[]; labe
           ) : <>
             {under != null && <div className="absolute inset-0"><Paper>{pages[under]}</Paper><Shade p={p} tilt={tilt} w={size.w} h={size.h} /></div>}
             <Sheet p={p} tilt={tilt} w={size.w} h={size.h} on={turn != null}><Paper>{pages[top]}</Paper></Sheet>
-            {turn != null && <div className="pointer-events-none absolute -left-4 top-0 z-20 overflow-hidden" style={{ width: size.w + 16, height: size.h + 24 }}><div className="absolute left-4 top-0"><Flap p={p} tilt={tilt} w={size.w} h={size.h} /></div></div>}
+            {turn != null && <div className="pointer-events-none absolute -left-4 -top-16 z-20 overflow-hidden" style={{ width: size.w + 16, height: size.h + 160 }}><div className="absolute left-4 top-16"><Flap p={p} tilt={tilt} w={size.w} h={size.h} /></div></div>}
           </>}
         </div>
       </div>
@@ -185,11 +185,11 @@ function Flap({ p, tilt, w, h }: { p: MotionValue<number>; tilt: MotionValue<num
 function Shade({ p, tilt, w, h }: { p: MotionValue<number>; tilt: MotionValue<number>; w: number; h: number }) {
   const t = useTransform([p, tilt], ([pv, tv]: number[]) => { const { xt, xb } = fold(pv, tv, w); return onFold(xt, xb, h) })
   const op = useTransform(p, [0, 0.04, 0.85, 1], [0, 1, 0.7, 0])
-  const dim = useTransform(p, [0, 1], [0.25, 0])
+  const dim = useTransform(p, [0, 1], [0.1, 0])
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-[22px]">
       <motion.div className="absolute inset-0 bg-black" style={{ opacity: dim }} />
-      <motion.div className="absolute -top-1/4 left-0 h-[150%] w-20 origin-left bg-gradient-to-r from-black/40 to-transparent" style={{ transform: t, opacity: op }} />
+      <motion.div className="absolute -top-1/4 left-0 h-[150%] w-20 origin-left bg-gradient-to-r from-black/30 to-transparent" style={{ transform: t, opacity: op }} />
     </div>
   )
 }

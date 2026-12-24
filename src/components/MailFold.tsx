@@ -12,10 +12,11 @@ const PAPER = '#f4f1ea'
  * Shown the moment a sign-in code is sent: a letter with their email folds in three,
  * slips into an airmail envelope, gets the traveller seal and flies off. Silent on purpose.
  */
-export function MailFold({ email, onDone, label = 'Code sent to' }: { email: string; onDone: () => void; label?: string }) {
+export function MailFold({ email, onDone, label = 'Code sent to', hold }: { email: string; onDone: () => void; label?: string; hold?: string }) {
   const reduce = useReducedMotion()
   const [s, setS] = useState<Stage>('show')
   useEffect(() => {
+    if (hold) { const at = AT.find(([st]) => st === hold); if (at) setS(at[0]); return }
     if (reduce) { onDone(); return }
     const ts = AT.map(([st, ms]) => setTimeout(() => { setS(st); if (st === 'seal') try { navigator.vibrate?.(12) } catch { /* ignore */ } }, ms))
     ts.push(setTimeout(onDone, 2900))
@@ -25,7 +26,7 @@ export function MailFold({ email, onDone, label = 'Code sent to' }: { email: str
   const folded = past('fold'), tucked = past('tuck'), sealed = past('seal'), flying = past('fly')
 
   return (
-    <div className="relative mx-auto h-[250px] w-full max-w-[300px] select-none [perspective:900px]" aria-live="polite">
+    <div className="relative mx-auto h-[250px] w-full max-w-[300px] select-none overflow-hidden [perspective:900px]" aria-live="polite">
       <span className="sr-only">{label} {email}</span>
       <motion.div className="absolute inset-0" animate={flying ? { x: 190, y: -150, rotate: -16, scale: 0.45, opacity: 0 } : { x: 0, y: 0, rotate: 0, scale: 1, opacity: 1 }}
         transition={flying ? { duration: 0.55, ease: [0.5, 0, 0.75, 0] } : SPRING}>

@@ -13,6 +13,7 @@ import { TripCard } from '../../components/cards'
 import { PostCard, loadPostStats, type PostStats } from '../../components/PostCard'
 import { Button, Empty, SectionHead, CardSkeletonRow, PostSkeleton } from '../../components/ui'
 import { LangSwitch } from '../../components/LangSwitch'
+import { VibeDeck } from '../../components/VibeDeck'
 
 export function GuestBanner() {
   const { t } = useT(); const { me, session, loading } = useAuth()
@@ -112,6 +113,8 @@ export default function Home() {
           <div className="no-scrollbar snap-x-mand mt-5 flex gap-4 overflow-x-auto scroll-px-5 px-5 pb-4">{trips.map((x, i) => <Rise key={x.id} i={i} className="shrink-0 snap-center"><TripCard trip={x} counts={counts[x.id]} wide /></Rise>)}</div>
         )}
       </section>
+
+      <VibeDeck />
 
       <section className="mt-10">
         <SectionHead title={t('feed_title')} />
