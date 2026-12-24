@@ -214,6 +214,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
         {err && <p role="alert" className="mt-5 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">{err}</p>}
         {info && <p className="mt-5 rounded-xl bg-teal-50 px-3.5 py-2.5 text-sm text-teal-900 dark:bg-teal-950 dark:text-teal-100">{info}</p>}
 
+        {qs.get('mailfold') && <Replay />}
         {mode === 'login' && (
           <div className="mt-5 space-y-4">
             <Seg value={loginWith} onChange={(v) => { setLoginWith(v); setCodeSent(false); setCode(''); setErr(''); setInfo('') }} options={[{ v: 'password', l: t('with_password') }, { v: 'code', l: t('with_code') }]} />
@@ -291,4 +292,10 @@ export function AuthScreen({ portal }: { portal: Portal }) {
       </motion.div>
     </div>
   )
+}
+
+/** ?mailfold=1 plays the code envelope on a loop without sending anything, for checking the look. */
+function Replay() {
+  const [n, setN] = useState(0)
+  return <div className="mt-5"><MailFold key={n} email="you@example.com" onDone={() => setTimeout(() => setN((x) => x + 1), 1200)} /></div>
 }
