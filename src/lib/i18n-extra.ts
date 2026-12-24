@@ -1,5 +1,9 @@
 // Copy added for sanchariclub. Later keys replace earlier ones with the same name.
 export const en2: Record<string, string> = {
+  code_sent_short: 'Code sent to',
+  bs_title: 'Booking steps', bs_ask: 'Ask for a seat', bs_yes: 'Host says yes', bs_pay: 'Pay', bs_in: "You're in",
+  nx_title: 'What happens next', nx_confirmed: 'Seat confirmed', nx_now: 'Just now', nx_room: 'Trip room is open', nx_room_sub: 'Say hello to your group and the host',
+  nx_pickup: 'Pickup', nx_trip: 'On the road', nx_stamp: 'Passport stamp', nx_stamp_sub: 'Lands in your Sanchaari Passport after the trip',
   land_h1: 'Travel solo. Never alone.',
   feed_title: 'From the road',
   liked_by: 'Liked by', following_tab: 'Following', follow_back: 'Follow back', follows_you: 'Follows you', fl_search: 'Search', fl_remove: 'Remove',
@@ -90,6 +94,10 @@ export const en2: Record<string, string> = {
   del_demo: 'The shared demo account cannot be deleted.', acc_demo: 'This is a shared demo account, so password and deletion are switched off.',
 }
 export const hi2: Record<string, string> = {
+  code_sent_short: 'कोड भेजा गया',
+  bs_title: 'बुकिंग के कदम', bs_ask: 'सीट माँगें', bs_yes: 'होस्ट की हाँ', bs_pay: 'भुगतान', bs_in: 'आप शामिल',
+  nx_title: 'आगे क्या होगा', nx_confirmed: 'सीट पक्की', nx_now: 'अभी', nx_room: 'ट्रिप रूम खुल गया', nx_room_sub: 'अपने ग्रुप और होस्ट को नमस्ते कहें',
+  nx_pickup: 'पिकअप', nx_trip: 'सफ़र पर', nx_stamp: 'पासपोर्ट स्टैम्प', nx_stamp_sub: 'यात्रा के बाद आपके संचारी पासपोर्ट में',
   feed_title: 'सफ़र से',
   liked_by: 'पसंद करने वाले', following_tab: 'फ़ॉलोइंग', follow_back: 'वापस फ़ॉलो करें', follows_you: 'आपको फ़ॉलो करते हैं', fl_search: 'खोजें', fl_remove: 'हटाएँ',
   fl_remove_confirm: '{name} को अपने फ़ॉलोअर्स से हटाएँ? उन्हें नहीं बताया जाएगा।', fl_removed: 'फ़ॉलोअर्स से हटा दिया',

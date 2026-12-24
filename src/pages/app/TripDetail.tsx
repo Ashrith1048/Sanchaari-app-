@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Check, Clock, Flag, MapPin, Share2, Star, Users, X, Bus, BedDouble, Sparkles, MessageCircle } from 'lucide-react'
 import { sb, TRIP_SELECT, seatCounts, type Booking, type Counts, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
+import { BookingSteps } from '../../components/BookingSteps'
 import { useT } from '../../lib/i18n'
 import { fmtDate, fmtDateTime, fmtRange, img, inr, left, nights, todayIST } from '../../lib/format'
 import { Avatar, Button, NameLine, SampleTag, Sheet, Spinner, useToast, Verified } from '../../components/ui'
@@ -172,6 +173,7 @@ export default function TripDetail() {
           </div>
         )}
 
+        {booking && ['requested', 'approved', 'confirmed'].includes(booking.status) && !ended && <section className="card mt-6 p-5"><div className="eyebrow muted mb-4">{t('bs_title')}</div><BookingSteps done={booking.status === 'requested' ? 1 : booking.status === 'approved' ? 2 : 4} /></section>}
         {/* Outside the group people see only how many are going and the mix. Names are for members. */}
         <section className="card mt-6 p-5">
           <h3 className="font-semibold">{t('crowd_title')}</h3>

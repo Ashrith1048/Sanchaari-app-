@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { ShieldCheck, CheckCircle2, FlaskConical } from 'lucide-react'
+import { ShieldCheck, FlaskConical } from 'lucide-react'
+import { BookingSteps, YellowTick, NextTimeline } from '../../components/BookingSteps'
 import { sb, TRIP_SELECT, type Booking, type Trip } from '../../lib/supabase'
 import { useT } from '../../lib/i18n'
-import { fmtRange, img, inr, left } from '../../lib/format'
+import { fmtDate, fmtRange, img, inr, left } from '../../lib/format'
 import { Button, Spinner, TopBar, useToast } from '../../components/ui'
 
 export default function Checkout() {
@@ -26,20 +27,35 @@ export default function Checkout() {
     if (error) { toast(error.message.includes('hold_expired') ? t('hold_gone') : t('something_wrong')); return }
     setDone((data as { ref: string }).ref)
   }
-  if (done || b.status === 'confirmed') return (
-    <div className="mx-auto flex min-h-dvh max-w-md flex-col items-center justify-center p-6 text-center">
-      <CheckCircle2 className="size-16 text-teal-700 dark:text-marigold-400" />
-      <h1 className="mt-4 font-display text-2xl font-semibold">{t('paid_ok')}</h1>
-      <p className="muted mt-2">{trip.title}</p>
-      {done && <p className="muted mt-1 text-xs">Ref {done} · test</p>}
-      <Button className="mt-6 w-full" onClick={() => nav(`/app/room/${trip.id}`, { replace: true })}>{t('open_room')}</Button>
-      <Link to={`/app/trip/${trip.id}`} className="muted mt-3 text-sm">{t('back')}</Link>
-    </div>
-  )
+  if (done || b.status === 'confirmed') {
+    const pick = trip.pickup_points?.[0]
+    const steps = [
+      { title: t('nx_confirmed'), when: done ? t('nx_now') : undefined, done: true },
+      { title: t('nx_room'), when: t('nx_room_sub'), done: true },
+      { title: t('nx_pickup'), when: pick ? `${pick.place} · ${pick.time}` : fmtDate(trip.start_date, lang) },
+      { title: t('nx_trip'), when: fmtRange(trip.start_date, trip.end_date, lang) },
+      { title: t('nx_stamp'), when: t('nx_stamp_sub') },
+    ]
+    return (
+      <div className="mx-auto flex min-h-dvh max-w-md flex-col px-6 pb-10 pt-14">
+        <div className="flex flex-col items-center text-center">
+          <YellowTick size={88} big delay={0.15} />
+          <h1 className="mt-5 font-display text-3xl font-semibold">{t('paid_ok')}</h1>
+          <p className="muted mt-1">{trip.title}</p>
+          {done && <p className="muted mt-1 text-xs">Ref {done} · test</p>}
+        </div>
+        <BookingSteps done={4} className="mt-8" />
+        <div className="card mt-8 p-5"><div className="eyebrow muted mb-4">{t('nx_title')}</div><NextTimeline items={steps} /></div>
+        <Button className="mt-8 w-full" onClick={() => nav(`/app/room/${trip.id}`, { replace: true })}>{t('open_room')}</Button>
+        <Link to={`/app/trip/${trip.id}`} className="muted mt-3 text-center text-sm">{t('back')}</Link>
+      </div>
+    )
+  }
   return (
     <div className="mx-auto max-w-lg pb-10">
       <TopBar title={t('checkout')} />
       <div className="space-y-4 p-5">
+        <BookingSteps done={2} className="mb-2" />
         <div className="card flex gap-3 overflow-hidden p-3">
           <img src={img(trip.cover_url || trip.place?.photo_url, 300)} alt="" className="size-20 rounded-xl object-cover" />
           <div className="min-w-0"><div className="font-semibold leading-snug">{trip.title}</div><div className="muted text-sm">{fmtRange(trip.start_date, trip.end_date, lang)} · {trip.host?.name}</div></div>

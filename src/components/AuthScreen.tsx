@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { MailFold } from './MailFold'
 import { motion } from 'motion/react'
 import { img } from '../lib/format'
 import { WordReveal } from './fx'
@@ -39,6 +40,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   const [qs] = useSearchParams()
   const [mode, setMode] = useState<Mode>(qs.get('signup') === '1' && portal !== 'admin' ? 'signup' : 'login')
   const [email, setEmail] = useState('')
+  const [mail, setMail] = useState<string | null>(null)
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [city, setCity] = useState('')
@@ -127,7 +129,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
     } })
     if (error) throw error
     if (data.session) { await after(); return }
-    setCodeType('signup'); setCode(''); setCodeSent(true); setMode('code'); setInfo(t('code_sent', { email: email.trim() }))
+    setCodeType('signup'); setCode(''); setCodeSent(true); setMode('code'); setMail(email.trim()); setInfo('')
   }) }
 
   const sendCode = (e?: FormEvent) => { e?.preventDefault(); run(async () => {
@@ -140,7 +142,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
     // a 6-digit code only, never a link: the same code signs in and lets you set a new password
     const { error } = await sb.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } })
     if (error) throw error
-    setCodeType('email'); setCode(''); setCodeSent(true); setInfo(t('code_sent', { email: email.trim() }))
+    setCodeType('email'); setCode(''); setCodeSent(true); setMail(email.trim()); setInfo('')
   }) }
 
   const verify = (e: FormEvent) => { e.preventDefault(); run(async () => {
@@ -226,7 +228,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
                 <Field label={t('email')}><input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
                 <Button className="w-full" busy={busy}>{t('send_code')}</Button>
               </form>
-            ) : (
+            ) : mail ? <MailFold email={mail} label={t('code_sent_short')} onDone={() => { setMail(null); setInfo(t('code_sent', { email: email.trim() })) }} /> : (
               <form onSubmit={verify} className="space-y-4">
                 <Field label={t('enter_code')}><input className="field text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></Field>
                 <Button className="w-full" busy={busy}>{t('login_btn')}</Button>
@@ -265,7 +267,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
                 <Field label={t('email')}><input className="field" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
                 <Button className="w-full" busy={busy}>{t('send_code')}</Button>
               </form>
-            ) : (
+            ) : mail ? <MailFold email={mail} label={t('code_sent_short')} onDone={() => { setMail(null); setInfo(t('code_sent', { email: email.trim() })) }} /> : (
               <form onSubmit={verify} className="space-y-4">
                 <Field label={t('enter_code')}><input className="field text-center text-xl tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" required maxLength={10} value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))} /></Field>
                 {mode === 'reset' && <Field label={t('new_password')} hint={t('pw_hint')}><input className="field" type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} /></Field>}
