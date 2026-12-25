@@ -56,7 +56,7 @@ export default function PassportBook() {
   const { handle } = useParams(); const { t, lang } = useT(); const { me } = useAuth(); const nav = useNavigate(); const toast = useToast()
   const [p, setP] = useState<Prof | null>(null)
   const [d, setD] = useState<PassportData | null | undefined>(undefined)
-  const [share, setShare] = useState<string | null>(null)
+  const [share, setShare] = useState<ShareItem | null>(null)
   const [jump, setJumpState] = useState({ to: 0, n: 0 })
   const setJump = (to: number) => setJumpState((x) => ({ to, n: x.n + 1 }))
   const [cur, setCur] = useState(0)
@@ -72,8 +72,8 @@ export default function PassportBook() {
   if (!d || !p) return <div className="grid min-h-dvh place-items-center bg-night-950 p-8 text-center text-white"><div><Lock className="mx-auto size-8 opacity-60" /><p className="mt-3 text-white/70">{t('private_profile')}</p></div></div>
   const mine = me?.profile.id === p.id
   // stamps: every completed trip place, plus places they have posted from
-  const stamps: { key: string; slug: string | null; name: string; state: string | null; date: string; photos: string[]; via: string }[] = []
-  for (const x of d.trips) stamps.push({ key: 'trip' + x.trip_id, slug: x.place_slug, name: (lang === 'hi' && x.place_hi) || x.place || x.title, state: x.state, date: x.start_date, photos: x.photos, via: x.title })
+  const stamps: { key: string; slug: string | null; name: string; state: string | null; date: string; photos: string[]; via: string; trip?: string; end?: string }[] = []
+  for (const x of d.trips) stamps.push({ key: 'trip' + x.trip_id, slug: x.place_slug, name: (lang === 'hi' && x.place_hi) || x.place || x.title, state: x.state, date: x.start_date, photos: x.photos, via: x.title, trip: x.trip_id, end: x.end_date })
   for (const x of d.places) if (!stamps.some((s) => s.slug === x.slug)) stamps.push({ key: 'post' + x.slug, slug: x.slug, name: (lang === 'hi' && x.name_hi) || x.name, state: x.state, date: x.first, photos: x.photos.filter(Boolean), via: '' })
   const earned = new Map(d.badges.map((b) => [b.badge, b.earned_at] as const))
   const stampPages = Math.max(1, Math.ceil(stamps.length / 2))
@@ -123,6 +123,8 @@ export default function PassportBook() {
               </StampSeal>
               <div className="min-w-0 flex-1">
                 <div className="truncate text-[15px] font-bold">{s.name}</div><div className="truncate text-xs text-ink-500">{s.state}{s.via ? ' · ' + s.via : ''}</div>
+                {mine && s.trip && <button type="button" onPointerDownCapture={(e) => e.stopPropagation()} onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShare({ key: 'trip-' + s.trip, title: s.name, sub: t('pp_stamp_sub', { date: fmtDate(s.end || s.date, lang, { day: 'numeric', month: 'short', year: 'numeric' }) }), tone, photo: s.photos[0] ?? p.avatar_url, ref: { type: 'trip', id: s.trip! } }) }}
+                  className="press mt-1.5 inline-flex h-7 items-center gap-1 rounded-full border border-ink-900/15 px-2.5 text-[11px] font-bold text-ink-700"><Share2 className="size-3" />{t('pp_share_stamp')}</button>}
                 {s.photos.length > 0 && <div className="mt-2 flex -space-x-3">{s.photos.slice(0, 4).map((u, j) => <img key={j} src={img(u, 160)} alt="" className="size-12 rounded-lg border-2 border-[#f4f1ea] object-cover shadow" style={{ transform: `rotate(${(j % 2 ? 1 : -1) * (4 + j)}deg)` }} />)}</div>}
               </div>
             </StampRow>) })}
@@ -150,19 +152,22 @@ export default function PassportBook() {
         <span className="text-[11.5px] text-white/45">{t('pp_swipe')}</span>
       </div>
       <div className="relative"><FlipBook key={jump.n} label={t('pp_title')} pages={pages} start={jump.to < 0 ? pages.length - 1 : jump.to} onPage={setCur} /></div>
-      {info && <BadgeInfo badge={info} at={earned.get(info) ?? null} canShare={mine} onClose={() => setInfo(null)} onShare={() => { setShare(info); setInfo(null) }} />}
-      {share && <BadgeShare badge={share} prof={p} member={d.member_no} photo={d.trips.flatMap((x) => x.photos).at(-1) ?? p.avatar_url} onClose={() => setShare(null)} onPosted={() => { setShare(null); toast(t('share_sent')) }} />}
+      {info && <BadgeInfo badge={info} at={earned.get(info) ?? null} canShare={mine} onClose={() => setInfo(null)} onShare={() => { setShare({ key: info, title: t('badge_' + info), sub: t('badge_d_' + info), tone: BADGES[info].tone, photo: d.trips.flatMap((x) => x.photos).at(-1) ?? p.avatar_url, ref: { type: 'badge', id: info } }); setInfo(null) }} />}
+      {share && <BadgeShare item={share} prof={p} member={d.member_no} onClose={() => setShare(null)} onPosted={() => { setShare(null); toast(t('share_sent')) }} />}
     </div>
   )
 }
 
-function BadgeShare({ badge, prof, member, photo, onClose, onPosted }: { badge: string; prof: Prof; member: number; photo: string | null; onClose: () => void; onPosted: () => void }) {
+type ShareItem = { key: string; title: string; sub: string; tone: string; photo: string | null; ref?: { type: 'badge' | 'trip'; id: string } }
+/** Shares an earned badge, or the stamp of a completed trip, as a picture card. */
+function BadgeShare({ item, prof, member, onClose, onPosted }: { item: ShareItem; prof: Prof; member: number; onClose: () => void; onPosted: () => void }) {
+  const badge = item.key
   const { t } = useT(); const { me } = useAuth(); const toast = useToast()
   const [url, setUrl] = useState<string | null>(null)
   const [blob, setBlob] = useState<Blob | null>(null)
   const [busy, setBusy] = useState(false)
   useEffect(() => {
-    badgeCard({ badge, title: t('badge_' + badge), sub: t('badge_d_' + badge), name: prof.name, handle: prof.handle, member, photo, tone: BADGES[badge].tone }).then((b) => { setBlob(b); setUrl(URL.createObjectURL(b)) })
+    badgeCard({ badge, title: item.title, sub: item.sub, name: prof.name, handle: prof.handle, member, photo: item.photo, tone: item.tone }).then((b) => { setBlob(b); setUrl(URL.createObjectURL(b)) })
   }, [badge]) // eslint-disable-line
   const file = () => new File([blob!], `sanchaari-${badge}.png`, { type: 'image/png' })
   async function toFeed() {
@@ -170,7 +175,7 @@ function BadgeShare({ badge, prof, member, photo, onClose, onPosted }: { badge: 
     setBusy(true)
     try {
       const u = await uploadMedia(me.profile.id, file(), 'badges')
-      const { data, error } = await sb.from('sn_posts').insert({ user_id: me.profile.id, caption: `${t('badge_' + badge)}. ${t('badge_d_' + badge)}.`, media: [{ url: u, type: 'image' }] }).select('id').single()
+      const { data, error } = await sb.from('sn_posts').insert({ user_id: me.profile.id, caption: `${item.title}. ${item.sub}.`, media: [{ url: u, type: 'image' }] }).select('id').single()
       if (error) throw error
       onPosted(); return data
     } catch { toast(t('something_wrong')) } finally { setBusy(false) }
@@ -178,12 +183,12 @@ function BadgeShare({ badge, prof, member, photo, onClose, onPosted }: { badge: 
   async function outside() {
     if (!blob) return
     const f = file()
-    if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f], title: t('badge_' + badge) }).catch(() => {})
-    else openShare(`/app/u/${prof.handle}/passport`, `${t('badge_' + badge)} · Sanchaari`, { type: 'badge', id: badge })
+    if (navigator.canShare?.({ files: [f] })) navigator.share({ files: [f], title: item.title }).catch(() => {})
+    else openShare(item.ref?.type === 'trip' ? `/app/trip/${item.ref.id}` : `/app/u/${prof.handle}/passport`, `${item.title} · Sanchaari`, item.ref)
   }
   return (
     <Sheet open onClose={onClose} title={t('pp_share')}>
-      {!url ? <Spinner /> : <img src={url} alt={t('badge_' + badge)} className="mx-auto w-full max-w-[300px] rounded-2xl" />}
+      {!url ? <Spinner /> : <img src={url} alt={item.title} className="mx-auto w-full max-w-[300px] rounded-2xl" />}
       <div className="mt-4 grid gap-2">
         <Button size="lg" busy={busy} onClick={toFeed} disabled={!blob}><Sparkles className="size-4" />{t('share_inside')}</Button>
         <Button size="lg" variant="outline" onClick={outside} disabled={!blob}><Share2 className="size-4" />{t('share_outside')}</Button>
