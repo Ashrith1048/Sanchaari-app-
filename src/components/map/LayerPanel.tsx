@@ -40,7 +40,11 @@ export function LayerPanel({ on, setOn, counts, onClose }: { on: Record<LayerKey
             </motion.button>
           )
         })}
-        <p className="px-2.5 pb-1.5 pt-1 text-[11px] leading-snug text-white/45">{t('map_layers_note')}</p>
+        <div className="mx-2.5 mt-1 flex flex-wrap gap-x-4 gap-y-1 border-t border-white/[.08] pt-2 text-[11.5px] text-white/65">
+          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full border-2 border-white bg-white/20" />{t('map_ring_traveller')}</span>
+          <span className="inline-flex items-center gap-1.5"><span className="size-3 rounded-full border-[3px] border-[#9fd3ff] bg-white/20" />{t('map_ring_official')}</span>
+        </div>
+        <p className="px-2.5 pb-1.5 pt-1.5 text-[11px] leading-snug text-white/45">{t('map_layers_note')}</p>
       </motion.div>
     </>
   )

@@ -99,7 +99,6 @@ export default function MapPage() {
       })
     } catch { setNoGL(true); return }
     m.touchZoomRotate.disableRotation()
-    m.on('webglcontextlost', () => setNoGL(true))
     const slowTimer = window.setTimeout(() => setSlow(true), 12000)
     m.on('load', () => {
       window.clearTimeout(slowTimer); setSlow(false)
