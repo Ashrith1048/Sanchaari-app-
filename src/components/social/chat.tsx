@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { ArrowUp, Check, CheckCheck } from 'lucide-react'
+import { Link as RouterLink } from 'react-router-dom'
 import { useT, type Lang } from '../../lib/i18n'
 import { fmtDate, fmtTime } from '../../lib/format'
 
@@ -165,5 +166,21 @@ export function Composer({ value, onChange, onSend, placeholder, left, busy, onT
         <ArrowUp className="size-5" strokeWidth={2.6} />
       </motion.button>
     </div>
+  )
+}
+
+/** Message text with web addresses made tappable. Links to Sanchaari pages open inside the app. */
+export function RichText({ text, mine }: { text: string; mine?: boolean }) {
+  const parts = text.split(/(https?:\/\/[^\s]+)/g)
+  return (
+    <p className="whitespace-pre-line break-words text-[15px] leading-snug">
+      {parts.map((p, i) => {
+        if (!/^https?:\/\//.test(p)) return <span key={i}>{p}</span>
+        let internal: string | null = null
+        try { const u = new URL(p); if (u.origin === location.origin) internal = u.pathname + u.search } catch { /* not a url */ }
+        const cls = `underline underline-offset-2 ${mine ? 'decoration-ink-900/40' : 'decoration-current/40'} break-all`
+        return internal ? <RouterLink key={i} to={internal} className={cls}>{p}</RouterLink> : <a key={i} href={p} target="_blank" rel="noopener noreferrer nofollow" className={cls}>{p}</a>
+      })}
+    </p>
   )
 }

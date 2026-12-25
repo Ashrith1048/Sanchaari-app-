@@ -11,7 +11,7 @@ import { fmtRange, fmtTime, img } from '../../lib/format'
 import { uploadMedia } from '../../lib/upload'
 import { Avatar, Button, Spinner, TopBar, useToast } from '../../components/ui'
 import { List } from './TripDetail'
-import { Composer, DaySep, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
+import { Composer, DaySep, RichText, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
 
 type Msg = { id: number; trip_id: string; user_id: string; kind: string; body: string; lat: number | null; lng: number | null; created_at: string; ref_type?: string | null; ref_id?: string | null }
 type Photo = { id: string; url: string; user_id: string; is_group_photo: boolean; created_at: string }
@@ -229,7 +229,7 @@ export default function Room() {
                           <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-ink-900 text-marigold-400"><MapPin className="size-5" /><span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-marigold-400 motion-safe:animate-ping" /></span>
                           <span className="min-w-0"><span className="block text-[14px] font-bold">{t('so_loc_card')}</span><span className="block text-[12px] underline opacity-70">{t('so_loc_open')}</span></span>
                         </a>
-                      ) : m.ref_type && m.ref_id ? <div className="-mx-1.5 my-1"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <p className="whitespace-pre-line break-words text-[15px] leading-snug">{m.body}</p>}
+                      ) : m.ref_type && m.ref_id ? <div className="-mx-1.5 my-1"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <RichText text={m.body} mine={mine} />}
                       {p.last && <Stamp iso={m.created_at} mine={mine} />}
                     </div>
                   </MsgIn>

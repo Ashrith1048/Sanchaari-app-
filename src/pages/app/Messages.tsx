@@ -2,16 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { SharedCard } from '../../components/SharedCard'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Search, MessageCircle, Inbox as InboxIcon, X } from 'lucide-react'
+import { Search, MessageCircle, Inbox as InboxIcon, X, Users } from 'lucide-react'
 import { sb, PROFILE_COLS, type Profile } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { PillTabs } from '../../components/social/PillTabs'
 import { useT } from '../../lib/i18n'
-import { ago, fmtTime } from '../../lib/format'
+import { addDays, ago, fmtTime, img, todayIST } from '../../lib/format'
 import { Avatar, Button, Empty, Shimmer, TopBar, Spinner, useToast } from '../../components/ui'
-import { Composer, DaySep, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
+import { Composer, DaySep, RichText, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
 
 type Row = { thread_id: string; other_id: string; handle: string; name: string; avatar_url: string | null; accepted: boolean; is_request: boolean; last_body: string; last_at: string; unread: number }
+type RoomChip = { id: string; title: string; end_date: string | null; cover_url: string | null }
 type Dm = { id: number; thread_id: string; sender: string; body: string; created_at: string; read_at: string | null; ref_type?: string | null; ref_id?: string | null }
 
 /** A shared card arrives as "title + link"; the inbox shows only the title line. */
@@ -21,6 +22,20 @@ export default function Messages() {
   const { t, lang } = useT(); const { me } = useAuth(); const reduce = useReducedMotion()
   const [rows, setRows] = useState<Row[] | null>(null); const [tab, setTab] = useState<'inbox' | 'req'>('inbox')
   const [q, setQ] = useState('')
+  const [rooms, setRooms] = useState<RoomChip[]>([])
+  useEffect(() => {
+    if (!me) return
+    const since = addDays(todayIST(), -14)
+    Promise.all([
+      sb.from('sn_bookings').select('trip:sn_trips(id,title,end_date,cover_url)').eq('user_id', me.profile.id).eq('status', 'confirmed'),
+      sb.from('sn_trips').select('id,title,end_date,cover_url').eq('host_id', me.profile.id).eq('status', 'published'),
+    ]).then(([b, h]) => {
+      const out = new Map<string, RoomChip>()
+      for (const r of (b.data ?? []) as unknown as { trip: RoomChip | null }[]) if (r.trip) out.set(r.trip.id, r.trip)
+      for (const r of (h.data ?? []) as RoomChip[]) out.set(r.id, r)
+      setRooms([...out.values()].filter((r) => !r.end_date || r.end_date >= since).sort((a, b) => (a.end_date ?? '').localeCompare(b.end_date ?? '')))
+    })
+  }, [me?.profile.id]) // eslint-disable-line
   useEffect(() => {
     if (!me) return
     const load = () => sb.rpc('sn_inbox').then(({ data }) => setRows((data ?? []) as Row[]))
@@ -41,6 +56,15 @@ export default function Messages() {
       <div className="space-y-3 px-4 pt-3">
         <div className="relative"><Search className="muted absolute left-3.5 top-3 size-5" /><input className="field pl-11 pr-10" placeholder={t('so_search_chats')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('so_search_chats')} />{q && <button onClick={() => setQ('')} className="muted absolute right-3 top-3" aria-label={t('remove')}><X className="size-5" /></button>}</div>
         <PillTabs id="inbox" value={tab} onChange={setTab} options={[{ v: 'inbox', l: `${t('inbox')}${unreadN ? ` · ${unreadN}` : ''}` }, { v: 'req', l: `${t('requests_tab')}${reqN ? ` (${reqN})` : ''}` }]} />
+        {tab === 'inbox' && !needle && rooms.length > 0 && (
+          <div>
+            <div className="eyebrow muted mb-2 px-1">{t('so_rooms')}</div>
+            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">{rooms.map((r) => (
+              <Link key={r.id} to={`/app/room/${r.id}`} className="press flex w-[72px] shrink-0 flex-col items-center gap-1.5 text-center">
+                <span className="rounded-[22px] bg-marigold-500 p-[2px]"><span className="block size-16 overflow-hidden rounded-[20px] bg-ink-900">{r.cover_url ? <img src={img(r.cover_url, 200)} alt="" className="size-full object-cover" /> : <Users className="m-auto mt-5 size-6 text-marigold-400" />}</span></span>
+                <span className="line-clamp-2 text-[11px] font-semibold leading-tight">{r.title}</span>
+              </Link>))}</div>
+          </div>)}
         {tab === 'req' && <p className="muted px-1 text-[12.5px]">{t('so_req_hint')}</p>}
       </div>
       {!rows ? <ul className="mt-2 space-y-1 px-5">{[0, 1, 2, 3, 4].map((i) => <li key={i} className="flex items-center gap-3 py-2.5"><Shimmer className="size-12 rounded-full" /><div className="flex-1 space-y-2"><Shimmer className="h-3.5 w-1/2 rounded" /><Shimmer className="h-3 w-3/4 rounded" /></div></li>)}</ul>
@@ -167,7 +191,7 @@ export function Thread() {
                 <MsgIn fresh={fresh} mine={mine} className={`flex items-end gap-2 ${mine ? 'justify-end' : ''} ${p.first ? 'mt-3' : 'mt-0.5'}`}>
                   {!mine && (p.last ? <Link to={other ? `/app/u/${other.handle}` : '#'} className="press shrink-0"><Avatar url={other?.avatar_url} name={other?.name ?? '?'} size={28} /></Link> : <span className="w-7 shrink-0" />)}
                   <div className={bubbleClass(mine, p)}>
-                    {m.ref_type && m.ref_id ? <div className="-mx-1.5 mb-1 mt-0.5"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <p className="whitespace-pre-line break-words text-[15px] leading-snug">{m.body}</p>}
+                    {m.ref_type && m.ref_id ? <div className="-mx-1.5 mb-1 mt-0.5"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <RichText text={m.body} mine={mine} />}
                     {p.last && <Stamp iso={m.created_at} mine={mine} read={!!m.read_at} showRead />}
                   </div>
                 </MsgIn>
