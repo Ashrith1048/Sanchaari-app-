@@ -125,6 +125,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   }
 
   const finish = (e: FormEvent) => { e.preventDefault(); run(async () => {
+    if (!name.trim()) { setErr(t('au_err_name')); return }
     if (!adult) { setErr(t('need_adult')); return }
     if (portal === 'admin') { await sb.auth.signOut(); setErr(t('something_wrong')); return }
     const { error } = await sb.rpc('sn_ensure_profile', { p_name: name.trim() })
@@ -145,6 +146,7 @@ export function AuthScreen({ portal }: { portal: Portal }) {
   }) }
 
   const onSignup = (e: FormEvent) => { e.preventDefault(); run(async () => {
+    if (!name.trim()) { setErr(t('au_err_name')); return }
     if (!emailOk()) return
     if (password.length < 8) { setTouched((x) => ({ ...x, pw: true })); setErr(t('pw_hint')); return }
     if (!adult) { setErr(t('need_adult')); return }

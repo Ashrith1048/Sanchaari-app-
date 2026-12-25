@@ -3,6 +3,7 @@ export const en: Record<string, string> = {
   // sign-in
   au_err_pw: 'That email and password do not match. Check them, or log in with an email code instead.',
   au_err_pw_empty: 'Please enter your password.',
+  au_err_name: 'Please tell us your name.',
   au_err_taken: 'This email already has an account. Please log in instead.',
   au_err_wait: 'Please wait a minute before asking for another email.',
   au_err_code: 'That code did not work. Check it, or ask for a new one.',
@@ -202,6 +203,7 @@ export const en: Record<string, string> = {
 export const hi: Record<string, string> = {
   au_err_pw: 'ईमेल और पासवर्ड मेल नहीं खाते। दोबारा जाँचें, या ईमेल कोड से लॉग इन करें।',
   au_err_pw_empty: 'कृपया अपना पासवर्ड डालें।',
+  au_err_name: 'कृपया अपना नाम बताएँ।',
   au_err_taken: 'इस ईमेल का अकाउंट पहले से है। कृपया लॉग इन करें।',
   au_err_wait: 'दूसरा ईमेल माँगने से पहले एक मिनट रुकें।',
   au_err_code: 'यह कोड काम नहीं किया। दोबारा जाँचें या नया कोड माँगें।',

@@ -4,7 +4,8 @@ import { animate, motion, useInView, useReducedMotion } from 'motion/react'
 import { Search, X } from 'lucide-react'
 
 /** A number that counts up from zero the first time it shows. Shows the final value at once with reduced motion. */
-export function CountUp({ value, format = (n) => Math.round(n).toLocaleString('en-IN') }: { value: number; format?: (n: number) => string }) {
+export function CountUp({ value: raw, format = (n) => Math.round(n).toLocaleString('en-IN') }: { value: number; format?: (n: number) => string }) {
+  const value = Number.isFinite(Number(raw)) ? Number(raw) : 0
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true })
   const reduce = useReducedMotion()
@@ -19,6 +20,7 @@ export function CountUp({ value, format = (n) => Math.round(n).toLocaleString('e
 
 export function Kpi({ label, value, format, to, tone = 'plain', hint, i = 0 }: { label: string; value: number; format?: (n: number) => string; to?: string; tone?: 'plain' | 'alert' | 'good' | 'money'; hint?: string; i?: number }) {
   const reduce = useReducedMotion()
+  value = Number(value) || 0
   const ring = { plain: '', alert: value > 0 ? 'ring-2 ring-marigold-500/70' : '', good: '', money: '' }[tone]
   const dot = { plain: 'bg-ink-500/40', alert: value > 0 ? 'bg-marigold-500 animate-pulse' : 'bg-ink-500/40', good: 'bg-emerald-500', money: 'bg-teal-500' }[tone]
   const body = (
