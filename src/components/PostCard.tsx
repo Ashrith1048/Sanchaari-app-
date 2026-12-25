@@ -162,12 +162,14 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
   const a = post.author
 
   const busyLike = useRef(false)
+  const [pop, setPop] = useState(0)
+  const reduce = useReducedMotion()
   const like = async (force?: boolean) => {
     if (!gate() || busyLike.current) return
     const was = s.liked
     if (force && was) return
     busyLike.current = true
-    if (!was) buzz(10)
+    if (!was) { buzz(10); setPop((n) => n + 1) }
     setS((x) => ({ ...x, liked: !was, likes: Math.max(0, x.likes + (was ? -1 : 1)) }))
     const r = was ? await sb.from('sn_likes').delete().match({ post_id: post.id, user_id: me!.profile.id }) : await sb.from('sn_likes').insert({ post_id: post.id, user_id: me!.profile.id })
     busyLike.current = false
@@ -220,7 +222,9 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
         <HeartBurst show={burst} />
       </div>}
       <div className="flex items-center gap-0.5 px-2 pt-2.5">
-        <motion.button whileTap={{ scale: 0.75 }} onClick={() => like()} className="grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><motion.span key={String(s.liked)} initial={s.liked ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }}><Heart className={`size-6 transition-colors ${s.liked ? 'fill-marigold-500 text-marigold-500' : ''}`} /></motion.span></motion.button>
+        <motion.button whileTap={{ scale: 0.75 }} onClick={() => like()} className="relative grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><motion.span key={String(s.liked)} initial={s.liked ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }}><Heart className={`size-6 transition-colors ${s.liked ? 'fill-marigold-500 text-marigold-500' : ''}`} /></motion.span>
+          {!reduce && pop > 0 && <span key={pop} className="pointer-events-none absolute inset-0">{Array.from({ length: 6 }).map((_, k) => { const ang = (k / 6) * Math.PI * 2 - Math.PI / 2; return <motion.span key={k} className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] size-1.5 rounded-full bg-marigold-500" initial={{ x: 0, y: 0, opacity: 1, scale: 1 }} animate={{ x: Math.cos(ang) * 20, y: Math.sin(ang) * 20, opacity: 0, scale: 0.3 }} transition={{ duration: 0.45, ease: EASE }} /> })}</span>}
+        </motion.button>
         <button onClick={() => setCm(true)} className="grid size-10 place-items-center rounded-full" aria-label={t('comment')}><MessageCircle className="size-6" /></button>
         <button onClick={() => share(`/app/p/${post.id}`, post.caption.slice(0, 60) || 'Sanchaari', toast, t, { type: 'post', id: post.id })} className="grid size-10 place-items-center rounded-full" aria-label={t('share')}><Send className="size-6" /></button>
         <button onClick={save} className="ml-auto grid size-10 place-items-center rounded-full" aria-label={t('save_post')} aria-pressed={s.saved}><Bookmark className={`size-6 ${s.saved ? 'fill-current' : ''}`} /></button>
