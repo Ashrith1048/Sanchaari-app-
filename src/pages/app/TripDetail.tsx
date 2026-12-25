@@ -84,7 +84,7 @@ export default function TripDetail() {
   useEffect(() => { load() }, [load])
 
   if (trip === undefined) return <Spinner className="py-24" />
-  if (trip === null) return <div className="p-8 text-center"><p className="muted">This trip is not available.</p><Link to="/app/explore" className="mt-3 inline-block font-semibold text-teal-800 dark:text-marigold-400">{t('nav_explore')}</Link></div>
+  if (trip === null) return <div className="p-8 text-center"><p className="muted">{t('tp_missing')}</p><Link to="/app/explore" className="mt-3 inline-block font-semibold text-teal-800 dark:text-marigold-400">{t('nav_explore')}</Link></div>
 
   const s = seatsLeft(trip, counts)
   const price = priceNow(trip, counts)
@@ -120,7 +120,9 @@ export default function TripDetail() {
   }
   const review = async () => {
     if (!me) return
-    const { error } = await sb.from('sn_reviews').insert({ trip_id: trip.id, user_id: me.profile.id, rating: rv.rating, body: rv.body })
+    setBusy(true)
+    const { error } = await sb.from('sn_reviews').insert({ trip_id: trip.id, user_id: me.profile.id, rating: rv.rating, body: rv.body.trim() })
+    setBusy(false)
     if (error) toast(t('something_wrong')); else { toast(t('saved_ok')); load() }
   }
   const messageHost = async () => {
@@ -147,7 +149,7 @@ export default function TripDetail() {
   return (
     <div className="mx-auto max-w-3xl pb-28">
       <div className="relative h-[68svh] max-h-[620px] min-h-[420px] w-full overflow-hidden bg-night-800 text-white sm:rounded-b-[36px]">
-        {cover && <motion.img initial={{ scale: 1.18 }} animate={{ scale: 1 }} transition={{ duration: 1.8, ease: EASE }} style={{ y: heroY }} src={img(cover, 1400)} alt="" className="size-full object-cover" />}
+        {cover && <motion.img initial={{ scale: reduce ? 1 : 1.18 }} animate={{ scale: 1 }} transition={{ duration: reduce ? 0 : 1.8, ease: EASE }} style={{ y: heroY }} src={img(cover, 1400)} alt="" className="size-full object-cover" />}
         <div className="absolute inset-0 bg-gradient-to-t from-night-950 via-black/30 to-black/40" />
         <div className="absolute inset-x-0 bottom-0 px-5 pb-7">
           <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8, ease: EASE }} className="flex flex-wrap items-center gap-2">
@@ -199,7 +201,7 @@ export default function TripDetail() {
             <Link to={`/app/u/${trip.host.handle}`}><Avatar url={trip.host.avatar_url} name={trip.host.name} size={52} /></Link>
             <div className="min-w-0 flex-1">
               <div className="muted text-xs">{t('trip_host')}</div>
-              <div className="flex items-center gap-1.5"><NameLine p={trip.host} />{host?.status === 'approved' && <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-800 dark:bg-night-800 dark:text-teal-500">Host</span>}</div>
+              <div className="flex items-center gap-1.5"><NameLine p={trip.host} />{host?.status === 'approved' && <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-800 dark:bg-night-800 dark:text-teal-500">{t('tp_host_badge')}</span>}</div>
               <div className="muted text-sm">{host?.brand_name && host.brand_name !== trip.host.name ? host.brand_name + ' · ' : ''}{hostStats?.rating ? <><Star className="mb-0.5 inline size-3.5 fill-marigold-500 text-marigold-500" /> {t('host_rating', { r: hostStats.rating, n: hostStats.rating_count })}</> : t('new_host')}{hostStats ? ` · ${hostStats.trips_hosted} ${t(hostStats.trips_hosted === 1 ? 'trip_hosted_1' : 'trips_hosted')}` : ''}</div>
             </div>
             {!isHost && <button onClick={messageHost} className="grid size-10 place-items-center rounded-full border hairline" aria-label={t('message')}><MessageCircle className="size-5" /></button>}
@@ -279,14 +281,14 @@ export default function TripDetail() {
           {canReview && <div className="card mb-4 p-5">
             <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => setRv({ ...rv, rating: n })} aria-label={`${n}`}><Star className={`size-7 ${n <= rv.rating ? 'fill-marigold-500 text-marigold-500' : 'text-sand-200'}`} /></button>)}</div>
             <textarea className="field mt-3 min-h-20" placeholder={t('review_ph')} maxLength={600} value={rv.body} onChange={(e) => setRv({ ...rv, body: e.target.value })} />
-            <Button className="mt-3" onClick={review}>{t('write_review')}</Button>
+            <Button className="mt-3" busy={busy} onClick={review}>{t('write_review')}</Button>
           </div>}
           <PeggedPostcards cards={reviews.filter((r) => r.body).map((r, i) => ({ key: String(i), body: r.body, rating: r.rating, name: r.author?.name ?? '', handle: r.author?.handle, where: trip.place?.name, when: fmtDate(r.created_at, lang) }))} />
         </section>}
       </div>
 
       <div className="safe-b pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:left-72">
-        <motion.div initial={{ y: 100 }} animate={{ y: 0 }} transition={{ delay: 0.5, type: 'spring', stiffness: 260, damping: 28 }} className="pointer-events-auto relative mx-auto flex max-w-3xl items-center gap-3 rounded-[26px] border border-black/5 bg-white/80 px-5 py-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/80">
+        <motion.div initial={{ y: reduce ? 0 : 100 }} animate={{ y: 0 }} transition={{ delay: reduce ? 0 : 0.5, type: 'spring', stiffness: 260, damping: 28 }} className="pointer-events-auto relative mx-auto flex max-w-3xl items-center gap-3 rounded-[26px] border border-black/5 bg-white/80 px-5 py-3 shadow-[0_20px_50px_-20px_rgba(0,0,0,.5)] backdrop-blur-2xl dark:border-white/10 dark:bg-night-800/80">
           {/* honest urgency: real seats or early bird seats left, never a made-up timer */}
           {!booking && trip.status === 'published' && !ended && (urgent || earlyLeft > 0) && <motion.span initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reduce ? 0 : 0.9, type: 'spring', stiffness: 400, damping: 24 }}
             className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[11px] font-extrabold text-ink-900 shadow-md">{urgent ? <Flame className="size-3" /> : <Sparkles className="size-3" />}{urgent ?? (earlyLeft === 1 ? t('tp_early_left_1') : t('tp_early_left', { n: earlyLeft }))}</motion.span>}
