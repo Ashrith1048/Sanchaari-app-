@@ -7,6 +7,7 @@ export const en: Record<string, string> = {
 
   tt_leaves_h: 'Leaves in {h}h {m}m',
   tc_today: 'Leaves today', tc_tomorrow: 'Leaves tomorrow', tc_in_days: 'Leaves in {n} days',
+  done_ok: 'Done',
   // trip page
   tp_glance: 'At a glance', tp_group: 'Group of {n}', tp_pickups: '{n} pickup points', tp_pickup_1: '1 pickup point',
   tp_about: 'About this trip', tp_more: 'Read more', tp_less: 'Show less',
@@ -50,6 +51,7 @@ export const hi: Record<string, string> = {
 
   tt_leaves_h: '{h}घं {m}मि में रवाना',
   tc_today: 'आज रवाना', tc_tomorrow: 'कल रवाना', tc_in_days: '{n} दिन में रवाना',
+  done_ok: 'ठीक है',
   tp_glance: 'एक नज़र में', tp_group: '{n} लोगों का ग्रुप', tp_pickups: '{n} पिकअप पॉइंट', tp_pickup_1: '1 पिकअप पॉइंट',
   tp_about: 'इस यात्रा के बारे में', tp_more: 'और पढ़ें', tp_less: 'कम दिखाएँ',
   tp_early_left: 'अर्ली बर्ड कीमत {n} और सीटों के लिए', tp_early_left_1: 'अर्ली बर्ड कीमत 1 और सीट के लिए',

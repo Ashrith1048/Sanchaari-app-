@@ -11,7 +11,8 @@ export function DepthCarousel({ items, height = 210, width = 150 }: { items: { k
   const go = (n: number) => { const v = Math.max(0, Math.min(items.length - 1, n)); if (v !== at) { setAt(v); try { navigator.vibrate?.(5) } catch { /* ignore */ } } }
   const end = (_: unknown, i: PanInfo) => { const steps = Math.round(-(i.offset.x + i.velocity.x * 0.15) / (width * 0.6)); go(at + steps) }
   return (
-    <motion.div className="relative touch-pan-y select-none [perspective:1000px]" style={{ height }} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.08} dragSnapToOrigin onDragEnd={end}>
+    <motion.div className="relative touch-pan-y select-none rounded-3xl outline-none [perspective:1000px] focus-visible:ring-2 focus-visible:ring-marigold-500" style={{ height }} drag="x" dragConstraints={{ left: 0, right: 0 }} dragElastic={0.08} dragSnapToOrigin onDragEnd={end}
+      tabIndex={0} role="group" aria-roledescription="carousel" onKeyDown={(e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1) } else if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1) } }}>
       {items.map((it, k) => {
         const off = k - at, a = Math.abs(off)
         if (a > 3) return null

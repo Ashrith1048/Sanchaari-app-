@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ArrowLeft, CalendarDays, Check, Clock, Flag, MapPin, Share2, Star, Users, X, Bus, BedDouble, Sparkles, MessageCircle, ShieldCheck, Moon, Route, Wallet, Flame, ChevronDown } from 'lucide-react'
 import { sb, TRIP_SELECT, seatCounts, type Booking, type Counts, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
-import { BookingSteps } from '../../components/BookingSteps'
+import { BookingSteps, YellowTick } from '../../components/BookingSteps'
 import { DayTimeline } from '../../components/TripTracker'
 import { DepthCarousel } from '../../components/DepthCarousel'
 import { PeggedPostcards } from '../../components/Postcards'
@@ -54,7 +54,7 @@ export default function TripDetail() {
   const [reviews, setReviews] = useState<Review[]>([])
   const [host, setHost] = useState<Host>(null)
   const [hostStats, setHostStats] = useState<{ rating: number | null; rating_count: number; trips_hosted: number } | null>(null)
-  const [ask, setAsk] = useState(false); const [note, setNote] = useState(''); const [busy, setBusy] = useState(false)
+  const [ask, setAsk] = useState(false); const [sent, setSent] = useState(false); const [note, setNote] = useState(''); const [busy, setBusy] = useState(false)
   const [rep, setRep] = useState(false); const [cancelOpen, setCancelOpen] = useState(false)
   const [rv, setRv] = useState({ rating: 5, body: '' })
 
@@ -107,7 +107,7 @@ export default function TripDetail() {
       toast(m.includes('full') ? t('full') : m.includes('travellers_only') ? t('traveller_only') : m.includes('not_open_yet') ? t('not_open', { when: fmtDateTime(trip.drop_at!, lang) }) : m.includes('declined_before') ? t('req_declined') : t('something_wrong'))
       return
     }
-    setAsk(false); toast(t('req_sent')); load()
+    setSent(true); setNote(''); load()
   }
   const cancelMine = async () => {
     if (!booking) return
@@ -238,7 +238,7 @@ export default function TripDetail() {
               { i: Moon, l: n <= 0 ? t('tp_day_trip') : `${nightsText(t, n)} · ${daysText(t, n + 1)}` },
               { i: Users, l: t('tp_group', { n: trip.seats_total }) },
               trip.pickup_points?.length ? { i: Route, l: trip.pickup_points.length === 1 ? t('tp_pickup_1') : t('tp_pickups', { n: trip.pickup_points.length }) } : null,
-              trip.seats_women > 0 ? { i: Sparkles, l: s.women === 1 ? t('women_left_1') : t('women_left', { n: s.women }) } : null,
+              s.women > 0 ? { i: Sparkles, l: s.women === 1 ? t('women_left_1') : t('women_left', { n: s.women }) } : null,
               trip.kind === 'free' ? { i: Wallet, l: t('free_trip') } : null,
             ].filter(Boolean).map((x, k) => { const I = x!.i; return (
               <motion.div key={k} initial={{ opacity: 0, y: reduce ? 0 : 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: reduce ? 0 : k * 0.06 }}
@@ -300,7 +300,14 @@ export default function TripDetail() {
         </motion.div>
       </div>
 
-      <Sheet open={ask} onClose={() => setAsk(false)} title={t('ask_seat')}>
+      <Sheet open={ask} onClose={() => { setAsk(false); setSent(false) }} title={sent ? undefined : t('ask_seat')}>
+        {sent ? <div className="flex flex-col items-center py-6 text-center">
+          <YellowTick size={76} big delay={0.05} />
+          <h3 className="mt-4 font-display text-[26px] leading-tight">{t('req_pending')}</h3>
+          <p className="muted mt-1 max-w-xs text-[14px]">{t('tp_status_requested')}</p>
+          <BookingSteps done={1} className="mt-6 w-full" />
+          <Button className="mt-6 w-full" onClick={() => { setAsk(false); setSent(false) }}>{t('done_ok')}</Button>
+        </div> : <>
         <div className="flex gap-3 rounded-2xl bg-sand-100 p-2.5 dark:bg-night-800">
           {cover && <img src={img(cover, 240)} alt="" className="size-16 shrink-0 rounded-xl object-cover" />}
           <div className="min-w-0 py-0.5"><div className="truncate font-semibold">{trip.title}</div><div className="muted text-[13px]">{fmtRange(trip.start_date, trip.end_date, lang)} · {nightsText(t, n)}</div>
@@ -318,6 +325,7 @@ export default function TripDetail() {
         {trip.kind === 'paid' && <p className="mt-3 flex gap-2 text-[13px]"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-teal-700 dark:text-marigold-400" /><span className="muted">{t('pay_held')}</span></p>}
         <Button variant="accent" size="lg" className="mt-5 w-full" busy={busy} onClick={requestSeat}>{t('as_send')}</Button>
         <p className="muted mt-2 text-center text-[12px]">{trip.kind === 'paid' ? t('as_nothing_now') : t('tp_ask_free')}</p>
+        </>}
       </Sheet>
       <Sheet open={cancelOpen} onClose={() => setCancelOpen(false)} title={t('cancel_confirm')}>
         <p className="text-[15px]">{t('tp_cancel_held')}</p>
