@@ -91,7 +91,7 @@ export function RoadProgress({ step, total, reduce }: { step: number; total: num
 export function SoundToggle({ className = '' }: { className?: string }) {
   const [on, setOn] = useState(soundOn())
   return (
-    <button type="button" onClick={() => { const n = !on; setSoundOn(n); setOn(n); if (n) { unlockAudio(); play('pop') } }}
+    <button type="button" onClick={() => { const n = !on; setSoundOn(n); setOn(n); if (n) unlockAudio(); buzz(6) }}
       aria-label={on ? 'Turn sound off' : 'Turn sound on'} aria-pressed={on}
       className={`grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 text-white/80 backdrop-blur active:scale-90 ${className}`}>
       {on ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
@@ -208,13 +208,13 @@ function Confetti() {
   )
 }
 
-/** A number that counts up with a soft tick for each step. */
+/** A number that counts up. Silent: the one sound in the app is the city stamp. */
 export function TickUp({ to, onDone }: { to: number; onDone?: () => void }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     const steps = Math.min(to, 18); let i = 0
     const id = window.setInterval(() => {
-      i++; const v = i >= steps ? to : Math.round((to * i) / steps); setN(v); play('tick', { pitch: 0.8 + i * 0.03 })
+      i++; const v = i >= steps ? to : Math.round((to * i) / steps); setN(v)
       if (i >= steps) { window.clearInterval(id); onDone?.() }
     }, 55)
     return () => window.clearInterval(id)
