@@ -5,6 +5,7 @@ import { fmtRange, img, inr } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { Avatar } from './ui'
 import { SeatMeter, Tilt } from './fx'
+import { seatsText, urgencyText, womenText } from './trips/words'
 
 export function seatsLeft(t: Trip, c?: Counts) {
   const open = Math.max(0, t.seats_total - t.seats_women - (c?.open_taken ?? 0))
@@ -50,8 +51,8 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
             {trip.host && <Avatar url={trip.host.avatar_url} name={trip.host.name} size={26} />}
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between text-[12px] font-semibold">
-                {s.total === 0 ? <b className="text-red-400">{t('full')}</b> : <span><Users className="mr-1 inline size-3.5" />{t('seats_left', { n: s.total })}</span>}
-                {s.women > 0 && <span className="text-marigold-400"><Sparkles className="mr-0.5 inline size-3" />{t('women_left', { n: s.women })}</span>}
+                {s.total === 0 ? <b className="text-red-400">{t('full')}</b> : urgencyText(t, s.total) ? <span className="text-marigold-400"><Users className="mr-1 inline size-3.5" />{urgencyText(t, s.total)}</span> : <span><Users className="mr-1 inline size-3.5" />{seatsText(t, s.total)}</span>}
+                {s.women > 0 && <span className="text-marigold-400"><Sparkles className="mr-0.5 inline size-3" />{womenText(t, s.women)}</span>}
               </div>
               <SeatMeter taken={trip.seats_total - s.total} total={trip.seats_total} className="mt-1.5" />
             </div>
