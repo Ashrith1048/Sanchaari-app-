@@ -238,15 +238,15 @@ export default function TripDetail() {
               { i: Moon, l: n <= 0 ? t('tp_day_trip') : `${nightsText(t, n)} · ${daysText(t, n + 1)}` },
               { i: Users, l: t('tp_group', { n: trip.seats_total }) },
               trip.pickup_points?.length ? { i: Route, l: trip.pickup_points.length === 1 ? t('tp_pickup_1') : t('tp_pickups', { n: trip.pickup_points.length }) } : null,
-              trip.stay ? { i: BedDouble, l: trip.stay } : null,
-              trip.transport ? { i: Bus, l: trip.transport } : null,
-              { i: Wallet, l: trip.kind === 'free' ? t('free_trip') : `${inr(price)} ${t('per_head')}` },
+              trip.seats_women > 0 ? { i: Sparkles, l: s.women === 1 ? t('women_left_1') : t('women_left', { n: s.women }) } : null,
+              trip.kind === 'free' ? { i: Wallet, l: t('free_trip') } : null,
             ].filter(Boolean).map((x, k) => { const I = x!.i; return (
               <motion.div key={k} initial={{ opacity: 0, y: reduce ? 0 : 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: reduce ? 0 : k * 0.06 }}
                 className="flex min-w-[124px] max-w-[200px] shrink-0 flex-col gap-2 rounded-2xl border hairline bg-white/60 p-3.5 dark:bg-white/[.03]">
                 <I className="size-5 text-teal-700 dark:text-marigold-400" /><span className="line-clamp-2 text-[13.5px] font-semibold leading-snug">{x!.l}</span>
               </motion.div>) })}
           </div>
+          {trip.vibes?.length > 0 && <div className="mt-3 flex flex-wrap gap-1.5">{trip.vibes.map((v) => <Link key={v} to={`/app/explore?vibe=${encodeURIComponent(v)}`} className="rounded-full bg-marigold-500/15 px-3 py-1 text-[12.5px] font-semibold text-marigold-700 transition active:scale-95 dark:text-marigold-400">{t('v_' + v)}</Link>)}</div>}
         </section>
 
         {trip.summary && <section className="mt-8"><h3 className="mb-2 font-display text-[20px] leading-tight">{t('tp_about')}</h3>
@@ -290,10 +290,10 @@ export default function TripDetail() {
           {/* honest urgency: real seats or early bird seats left, never a made-up timer */}
           {!booking && trip.status === 'published' && !ended && (urgent || earlyLeft > 0) && <motion.span initial={{ opacity: 0, y: 6, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ delay: reduce ? 0 : 0.9, type: 'spring', stiffness: 400, damping: 24 }}
             className="absolute -top-3 left-5 inline-flex items-center gap-1 rounded-full bg-marigold-500 px-2.5 py-0.5 text-[11px] font-extrabold text-ink-900 shadow-md">{urgent ? <Flame className="size-3" /> : <Sparkles className="size-3" />}{urgent ?? (earlyLeft === 1 ? t('tp_early_left_1') : t('tp_early_left', { n: earlyLeft }))}</motion.span>}
-          {trip.status === 'published' && !ended && <div className="shrink-0">
+          {trip.status === 'published' && !ended && <div className="min-w-0 shrink">
             {trip.kind === 'free' ? <div className="font-semibold text-teal-800 dark:text-teal-500">{t('free_trip')}</div> : <>
               <div className="text-[20px] font-extrabold leading-tight tracking-tight tabular-nums">{inr(price)}{price !== trip.price_per_head && <span className="muted ml-1.5 text-sm font-normal line-through">{inr(trip.price_per_head)}</span>}</div>
-              <div className="muted text-[11.5px] leading-tight">{t('per_head')}{!booking && <> · {t('tp_fee_note')}</>}</div>
+              <div className="muted truncate text-[11.5px] leading-tight">{t('per_head')}{!booking && <> {t('tp_fee_note')}</>}</div>
             </>}
           </div>}
           <div className="flex flex-1 items-center justify-end gap-2">{cta}</div>
