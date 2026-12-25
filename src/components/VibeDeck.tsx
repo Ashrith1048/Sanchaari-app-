@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence, useMotionValue, useTransform, animate, useReducedMotion, type PanInfo } from 'motion/react'
-import { MessageCircle, MapPin, RotateCcw } from 'lucide-react'
+import { MessageCircle, MapPin, RotateCcw, ArrowRight } from 'lucide-react'
 import { sb } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
 import { vibeMatch, tasteLabel, VIBE_QS, type Taste } from '../lib/vibe'
-import { Avatar } from './ui'
+import { Avatar, Shimmer, useToast } from './ui'
+import { buzz } from '../lib/sfx'
 
 type Person = { id: string; handle: string; name: string; avatar_url: string | null; home_city: string; travel_styles?: string[]; likes?: string[]; dislikes?: string[]; vibe?: Taste['vibe'] }
 type Card = Person & { pct: number; shared: string[]; agree: string[] }
@@ -37,7 +38,8 @@ export function VibeDeck() {
       setCards(list.sort((a, b) => b.pct - a.pct).slice(0, 8))
     })()
   }, [me?.profile.id]) // eslint-disable-line
-  if (!me || !cards || cards.length === 0) return null
+  if (!me || (cards && cards.length === 0)) return null
+  if (!cards) return <section className="mt-10 px-5" aria-hidden><Shimmer className="h-6 w-48" /><Shimmer className="mt-2 h-4 w-64" /><Shimmer className="mt-5 h-[300px] rounded-[28px]" /></section>
   const left = cards.slice(top, top + 3)
   return (
     <section className="mt-10 px-5">
@@ -64,21 +66,35 @@ function VibeCard({ c, depth, onGone, t, lang }: { c: Card; depth: number; onGon
   const rotate = useTransform(x, [-240, 0, 240], [-14, 0, 14])
   const glow = useTransform(x, [-160, 0, 160], [0.6, 0, 0.6])
   const front = depth === 0
-  const end = (_: unknown, info: PanInfo) => {
-    if (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 700) {
-      const dir = Math.sign(info.offset.x || info.velocity.x) || 1
-      try { navigator.vibrate?.(8) } catch { /* ignore */ }
-      animate(x, dir * 520, { duration: 0.32, ease: [0.4, 0, 1, 1] }).then(onGone)
-    } else animate(x, 0, { type: 'spring', stiffness: 420, damping: 30 })
+  const dragged = useRef(0)
+  const toast = useToast()
+  const fling = (dir: number) => {
+    buzz(8)
+    if (reduce) { onGone(); return }
+    animate(x, dir * 520, { duration: 0.32, ease: [0.4, 0, 1, 1] }).then(onGone)
   }
-  const hi = async () => { const { data } = await sb.rpc('sn_start_thread', { p_other: c.id }); if (data) nav(`/app/m/${data}`) }
+  const end = (_: unknown, info: PanInfo) => {
+    dragged.current = Date.now()
+    if (Math.abs(info.offset.x) > 110 || Math.abs(info.velocity.x) > 700) fling(Math.sign(info.offset.x || info.velocity.x) || 1)
+    else animate(x, 0, { type: 'spring', stiffness: 420, damping: 30 })
+  }
+  const [busy, setBusy] = useState(false)
+  const hi = async () => {
+    if (busy) return
+    setBusy(true)
+    const { data, error } = await sb.rpc('sn_start_thread', { p_other: c.id })
+    setBusy(false)
+    if (data) nav(`/app/m/${data}`); else if (error) toast(t('something_wrong'))
+  }
   return (
     <motion.div className="absolute inset-0" style={{ x: front ? x : 0, rotate: front ? rotate : 0, zIndex: 10 - depth }}
       initial={{ scale: 0.9, y: 30, opacity: 0 }}
       animate={{ scale: 1 - depth * 0.05, y: depth * 14, opacity: depth > 2 ? 0 : 1 }}
       exit={{ opacity: 0, transition: { duration: 0.15 } }}
       transition={{ type: 'spring', stiffness: 300, damping: 28 }}
-      drag={front && !reduce ? 'x' : false} dragElastic={0.9} dragConstraints={{ left: 0, right: 0 }} onDragEnd={end}>
+      drag={front && !reduce ? 'x' : false} dragElastic={0.9} dragConstraints={{ left: 0, right: 0 }} onDragEnd={end}
+      onClickCapture={(e) => { if (Date.now() - dragged.current < 250) { e.preventDefault(); e.stopPropagation() } }}
+      aria-hidden={!front} inert={!front || undefined}>
       <div className="relative h-full touch-pan-y select-none overflow-hidden rounded-[28px] border border-white/10 bg-night-900 p-5 text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)]">
         <motion.div className="pointer-events-none absolute inset-0 rounded-[28px] ring-2 ring-marigold-500" style={{ opacity: front ? glow : 0 }} />
         <div className="pointer-events-none absolute -right-16 -top-16 size-48 rounded-full bg-marigold-500/20 blur-3xl" />
@@ -94,8 +110,9 @@ function VibeCard({ c, depth, onGone, t, lang }: { c: Card; depth: number; onGon
         {c.shared.length > 0 && <div className="relative mt-3"><div className="eyebrow text-white/45">{t('vd_likes')}</div>
           <div className="mt-1.5 flex flex-wrap gap-1.5">{c.shared.slice(0, 4).map((l) => <span key={l} className="rounded-full border border-white/15 px-2.5 py-1 text-[12px] font-semibold">{tasteLabel(lang, 'l_' + l)}</span>)}</div></div>}
         <div className="absolute inset-x-5 bottom-5 flex gap-2">
-          <button onClick={hi} className="plunk inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-marigold-500 text-sm font-extrabold text-ink-900"><MessageCircle className="size-4" />{t('vd_hi')}</button>
+          <button onClick={hi} disabled={busy} className="plunk inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-2xl bg-marigold-500 text-sm font-extrabold text-ink-900"><MessageCircle className="size-4" />{t('vd_hi')}</button>
           <Link to={`/app/u/${c.handle}`} className="press inline-flex h-11 items-center rounded-2xl border border-white/15 px-4 text-sm font-bold">{t('vd_profile')}</Link>
+          <button type="button" onClick={() => fling(1)} className="grid size-11 shrink-0 place-items-center rounded-2xl border border-white/15" aria-label={t('hm_vd_skip')}><ArrowRight className="size-4" /></button>
         </div>
       </div>
     </motion.div>
