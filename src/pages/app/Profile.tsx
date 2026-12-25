@@ -1,14 +1,20 @@
 import { useEffect, useState } from 'react'
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { MapPin, MoreHorizontal, Settings, Lock, MessageCircle, Flag, Ban, Star, Grid3x3, Ticket, ArrowRight, BarChart3 } from 'lucide-react'
 import { LogoMark } from '../../components/Logo'
-import { Meelu } from '../../components/Meelu'
 import { completion, tasteLabel, vibeMatch, type Taste } from '../../lib/vibe'
 import { sb, TRIP_SELECT, POST_SELECT, seatCounts, type Counts, type Post, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
 import { img, todayIST } from '../../lib/format'
-import { Avatar, Button, Sheet, Spinner, TopBar, useToast, Verified } from '../../components/ui'
+import { Button, Sheet, Shimmer, TopBar, useToast, Verified } from '../../components/ui'
+import { AvatarRing } from '../../components/profile/AvatarRing'
+import { CountUp } from '../../components/profile/CountUp'
+import { VibeMatchCard } from '../../components/profile/VibeMatchCard'
+import { PhotoTile, GridSkeleton } from '../../components/profile/PhotoTile'
+import { TravelledTrips } from '../../components/profile/TravelledTrips'
+import type { PassportData } from './PassportBook'
 import { TripCard } from '../../components/cards'
 import { FallingChips } from '../../components/FallingChips'
 import { PeggedPostcards, type Card as Postcard } from '../../components/Postcards'
@@ -28,12 +34,18 @@ export default function Profile() {
   const [posts, setPosts] = useState<Post[]>([]); const [trips, setTrips] = useState<Trip[]>([]); const [counts, setCounts] = useState<Record<string, Counts>>({})
   const [taste, setTaste] = useState<Taste | null>(null)
   const [cards, setCards] = useState<Postcard[]>([])
+  const [pass, setPass] = useState<PassportData | null>(null)
+  const [postsReady, setPostsReady] = useState(false)
+  const reduce = useReducedMotion()
   const [tab, setTab] = useState<'posts' | 'trips'>('posts'); const [menu, setMenu] = useState(false); const [rep, setRep] = useState(false)
   const load = async () => {
     const { data } = await sb.rpc('sn_get_profile', { p_handle: handle })
     setP((data as P) ?? null)
     if (!data) return
     const pr = data as P
+    // completed trips come from the passport, which keeps its own privacy check
+    if (pr.account_type === 'traveller' && pr.can_see) sb.rpc('sn_passport', { p_user: pr.id }).then(({ data: pd }) => setPass((pd as PassportData) ?? null))
+    else setPass(null)
     const [ps, ts] = await Promise.all([
       sb.from('sn_posts').select(POST_SELECT).eq('user_id', pr.id).is('removed_at', null).order('created_at', { ascending: false }).limit(60),
       sb.from('sn_trips').select(TRIP_SELECT).eq('host_id', pr.id).in('status', ['published']).gte('end_date', todayIST()).order('start_date'),
@@ -42,13 +54,17 @@ export default function Profile() {
       .then(({ data: rv }) => setCards(((rv ?? []) as unknown as { rating: number; body: string; created_at: string; author: { name: string; handle: string } | null; trip: { place: { name: string } | null } | null }[]).filter((r) => r.body).map((r, k) => ({ key: String(k), body: r.body, rating: r.rating, name: r.author?.name ?? '', handle: r.author?.handle, where: r.trip?.place?.name ?? '', when: new Date(r.created_at).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { month: 'short', year: 'numeric' }) }))))
     else setCards([])
     sb.from('sn_profiles').select('likes,dislikes,vibe').eq('id', pr.id).maybeSingle().then(({ data: x }) => setTaste(x ? ({ ...(x as object), travel_styles: (pr as { travel_styles?: string[] }).travel_styles ?? [] } as Taste) : null))
-    setPosts((ps.data ?? []) as Post[]); const tl = (ts.data ?? []) as Trip[]; setCounts(await seatCounts(tl.map((x) => x.id))); setTrips(tl)
+    setPosts((ps.data ?? []) as Post[]); setPostsReady(true); const tl = (ts.data ?? []) as Trip[]; setCounts(await seatCounts(tl.map((x) => x.id))); setTrips(tl)
   }
   useEffect(() => { load() }, [handle, me?.profile.id]) // eslint-disable-line
 
-  if (p === undefined) return <Spinner className="py-24" />
+  if (p === undefined) return <ProfileSkeleton />
   if (p === null) return <><TopBar /><p className="muted p-8 text-center">This profile is not available.</p></>
   const mine = me?.profile.id === p.id
+  const isHost = p.account_type === 'host'
+  const tripN = isHost ? p.trips_hosted : p.trips_done
+  const done = pass?.trips ?? []
+  const openTab = (x: 'posts' | 'trips') => { setTab(x); document.getElementById('pf-tabs')?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) }
 
   const follow = async () => {
     if (!gate()) return
@@ -82,14 +98,14 @@ export default function Profile() {
         ? <Link to="/app/settings" className="grid size-10 place-items-center" aria-label={t('settings')}><Settings className="size-5" /></Link>
         : <button onClick={() => (gate() ? setMenu(true) : null)} className="grid size-10 place-items-center" aria-label={t('more')}><MoreHorizontal className="size-5" /></button>} />
       <div className="px-5 pt-5">
-        <div className="flex items-center gap-5">
-          <Avatar url={p.avatar_url} name={p.name || p.handle} size={84} />
+        <div className="flex items-center gap-4">
+          <AvatarRing url={p.avatar_url} name={p.name || p.handle} size={84} stamps={p.account_type === 'traveller' ? p.stamps.length : 0} to={`/app/u/${p.handle}/passport`} label={t('pf_stamps_open', { n: p.stamps.length })} />
           {/* Every count opens what it counts, like Instagram. */}
           <div className="grid flex-1 grid-cols-4 text-center">
-            <Stat n={p.posts} l={t('posts')} onClick={() => { setTab('posts'); document.getElementById('pf-tabs')?.scrollIntoView({ behavior: 'smooth' }) }} />
-            <Stat n={p.followers} l={t('followers')} to={`/app/u/${p.handle}/follows?tab=followers`} />
-            <Stat n={p.following} l={t('following_tab')} to={`/app/u/${p.handle}/follows?tab=following`} />
-            <Stat n={p.account_type === 'host' ? p.trips_hosted : p.trips_done} l={t('stat_trips')} onClick={() => p.account_type === 'host' ? (setTab('trips'), document.getElementById('pf-tabs')?.scrollIntoView({ behavior: 'smooth' })) : nav(`/app/u/${p.handle}/passport`)} />
+            <Stat n={p.posts} l={p.posts === 1 ? t('pf_post_one') : t('posts')} i={0} onClick={() => openTab('posts')} />
+            <Stat n={p.followers} l={p.followers === 1 ? t('pf_follower_one') : t('followers')} i={1} to={`/app/u/${p.handle}/follows?tab=followers`} />
+            <Stat n={p.following} l={t('following_tab')} i={2} to={`/app/u/${p.handle}/follows?tab=following`} />
+            <Stat n={tripN} l={tripN === 1 ? t('pf_trip_one') : t('stat_trips')} i={3} onClick={() => openTab('trips')} />
           </div>
         </div>
         <div className="mt-4">
@@ -123,15 +139,13 @@ export default function Profile() {
               <div className="relative grid size-12 place-items-center"><svg viewBox="0 0 36 36" className="absolute inset-0 -rotate-90"><circle cx="18" cy="18" r="15.5" fill="none" stroke="currentColor" strokeOpacity=".12" strokeWidth="3" /><circle cx="18" cy="18" r="15.5" fill="none" className="stroke-marigold-500" strokeWidth="3" strokeDasharray={`${c.pct * 0.974} 100`} strokeLinecap="round" /></svg><span className="text-[12px] font-extrabold">{c.pct}%</span></div>
               <div className="min-w-0 flex-1"><div className="font-bold">{t('complete', { n: c.pct })}</div><div className="muted text-[13px]">{t('edit_profile')}</div></div><ArrowRight className="size-4" />
             </Link>) })()}
-          {!mine && me && taste && (() => { const v = vibeMatch(me.profile as Taste, taste); return v != null && (
-            <div className="mt-5 flex items-center gap-3 rounded-3xl bg-night-900 p-5 text-white">
-              <Meelu size={58} plate={`${v}%`} bob={false} label={`Vibe match ${v} percent`} />
-              <div className="min-w-0 flex-1"><div className="font-bold">{t('vibe_match', { n: v })}</div><div className="text-[12.5px] text-white/60">{(taste.likes ?? []).filter((x) => (me.profile.likes ?? []).includes(x)).slice(0, 3).map((x) => tasteLabel(lang, 'l_' + x)).join(' · ')}</div></div>
-            </div>) })()}
+          {!mine && me && taste && !p.blocked && !p.blocked_me && (() => { const v = vibeMatch(me.profile as Taste, taste); return v != null && (
+            <VibeMatchCard pct={v} name={p.name || p.handle} shared={(taste.likes ?? []).filter((x) => (me.profile.likes ?? []).includes(x))}
+              styles={(p.travel_styles ?? []).filter((x) => (me.profile.travel_styles ?? []).includes(x))} onMessage={p.can_see ? () => message() : undefined} />) })()}
           <Link to={`/app/u/${p.handle}/passport`} className="group relative mt-5 flex items-center gap-4 overflow-hidden rounded-3xl p-5 text-white" style={{ background: 'radial-gradient(120% 120% at 0% 0%, var(--brand-700), var(--night-950))' }}>
             <div className="pointer-events-none absolute inset-2 rounded-[20px] border border-marigold-400/25" />
             <LogoMark size={44} tone="light" />
-            <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{t('pp_open')}</div><div className="text-[12px] text-white/60">{t('pp_stamps')} · {t('pp_badges')}</div></div>
+            <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{t('pp_open')}</div><div className="text-[12px] text-white/60">{p.stamps.length === 1 ? t('pf_stamp_one') : t('pf_stamps_n', { n: p.stamps.length })} · {t('pp_badges')}</div></div>
             <div className="relative flex -space-x-3">{p.stamps.slice(0, 3).map((s, i) => <span key={s.slug} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-marigold-400 bg-night-950/60 text-[8px] font-bold uppercase text-marigold-400" style={{ transform: `rotate(${(i - 1) * 10}deg)` }}>{(lang === 'hi' ? s.name_hi || s.name : s.name).slice(0, 7)}</span>)}</div>
           </Link>
           {mine && <Link to="/app/recap" className="card mt-3 flex items-center gap-3 p-5"><BarChart3 className="size-5" /><span className="flex-1 font-bold">{t('pp_recap', { year: new Date().getFullYear() })}</span><ArrowRight className="size-4" /></Link>}
@@ -140,13 +154,23 @@ export default function Profile() {
 
       {cards.length > 0 && <section className="mt-8 px-5"><h2 className="font-semibold">{t('pc_title')}</h2><p className="muted text-sm">{t('pc_sub', { n: cards.length })}</p><PeggedPostcards cards={cards} /></section>}
       {p.can_see && <>
-        <div id="pf-tabs" className="mt-6 flex scroll-mt-16 border-b hairline">
-          <button onClick={() => setTab('posts')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'posts' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Grid3x3 className="size-4" />{t('posts')}</button>
-          <button onClick={() => setTab('trips')} className={`flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold ${tab === 'trips' ? 'border-b-2 border-ink-900 dark:border-sand-100' : 'muted'}`}><Ticket className="size-4" />{t('trips')} ({trips.length})</button>
+        <LayoutGroup id={'pf-' + p.id}>
+          <div id="pf-tabs" role="tablist" className="sticky top-16 z-10 mt-6 flex scroll-mt-16 border-b hairline bg-sand-50/90 backdrop-blur-xl dark:bg-night-950/85">
+            <TabBtn on={tab === 'posts'} onClick={() => setTab('posts')} icon={<Grid3x3 className="size-4" />} label={t('posts')} n={p.posts} />
+            <TabBtn on={tab === 'trips'} onClick={() => setTab('trips')} icon={<Ticket className="size-4" />} label={isHost ? t('pf_hosting') : t('pf_travelled')} n={isHost ? trips.length : done.length} />
+          </div>
+        </LayoutGroup>
+        <div className="overflow-hidden">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={tab} initial={reduce ? false : { opacity: 0, x: tab === 'trips' ? 40 : -40 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: tab === 'trips' ? -40 : 40 }} transition={{ type: 'spring', stiffness: 320, damping: 32 }}>
+              {tab === 'posts'
+                ? (!postsReady ? <GridSkeleton /> : posts.length === 0 ? <p className="muted p-8 text-center">{t('no_posts')}</p> : <div className="grid grid-cols-3 gap-0.5">{posts.map((x, k) => <PhotoTile key={x.id} post={x} i={k} />)}</div>)
+                : isHost
+                  ? (trips.length === 0 ? <p className="muted p-8 text-center">{t('no_trips_here')}</p> : <div className="grid gap-4 p-5 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>)
+                  : <TravelledTrips trips={done} />}
+            </motion.div>
+          </AnimatePresence>
         </div>
-        {tab === 'posts' ? (posts.length === 0 ? <p className="muted p-8 text-center">{t('no_posts')}</p> : <div className="grid grid-cols-3 gap-0.5">{posts.map((x) => (
-          <Link key={x.id} to={`/app/p/${x.id}`} className="relative aspect-square bg-sand-100 dark:bg-night-800">{x.media[0]?.type === 'video' ? <video src={x.media[0].url} className="size-full object-cover" muted /> : <img src={img(x.media[0]?.url, 400)} alt="" loading="lazy" className="size-full object-cover" />}{x.media.length > 1 && <span className="absolute right-1.5 top-1.5 size-3 rounded-sm border-2 border-white" />}</Link>
-        ))}</div>) : (trips.length === 0 ? <p className="muted p-8 text-center">{t('no_trips_here')}</p> : <div className="grid gap-4 p-5 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>)}
       </>}
 
       <Sheet open={menu} onClose={() => setMenu(false)}>
@@ -158,8 +182,29 @@ export default function Profile() {
   )
 }
 
-function Stat({ n, l, to, onClick }: { n: number; l: string; to?: string; onClick?: () => void }) {
-  const inner = <><div className="text-lg font-bold tabular-nums">{n}</div><div className="muted text-[11.5px]">{l}</div></>
-  const cls = 'press rounded-2xl py-1.5 hover:bg-sand-100 dark:hover:bg-white/[.05]'
+function Stat({ n, l, to, onClick, i = 0 }: { n: number; l: string; to?: string; onClick?: () => void; i?: number }) {
+  const inner = <><div className="font-display text-[20px] leading-none"><CountUp value={n} delay={0.1 + i * 0.08} /></div><div className="muted mt-1 text-[11.5px]">{l}</div></>
+  const cls = 'press rounded-2xl py-2 hover:bg-sand-100 dark:hover:bg-white/[.05]'
   return to ? <Link to={to} className={cls}>{inner}</Link> : <button type="button" onClick={onClick} className={cls}>{inner}</button>
+}
+
+/** A tab with a yellow underline that slides between tabs. */
+function TabBtn({ on, onClick, icon, label, n }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; n: number }) {
+  return (
+    <button role="tab" aria-selected={on} onClick={onClick} className={`relative flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors ${on ? '' : 'muted'}`}>
+      {icon}{label}<span className="rounded-full bg-sand-100 px-1.5 text-[11px] tabular-nums dark:bg-night-800">{n}</span>
+      {on && <motion.span layoutId="pf-tab-line" className="absolute inset-x-6 -bottom-px h-[3px] rounded-full bg-marigold-500" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+    </button>
+  )
+}
+
+function ProfileSkeleton() {
+  return (
+    <div className="mx-auto max-w-3xl px-5 pt-20">
+      <div className="flex items-center gap-4"><Shimmer className="size-[100px] rounded-full" /><div className="grid flex-1 grid-cols-4 gap-3">{[0, 1, 2, 3].map((k) => <div key={k} className="space-y-2"><Shimmer className="mx-auto h-5 w-8" /><Shimmer className="mx-auto h-2.5 w-12" /></div>)}</div></div>
+      <Shimmer className="mt-5 h-4 w-40" /><Shimmer className="mt-2 h-3 w-24" /><Shimmer className="mt-4 h-3 w-full" /><Shimmer className="mt-2 h-3 w-2/3" />
+      <div className="mt-5 flex gap-2"><Shimmer className="h-11 flex-1 rounded-xl" /><Shimmer className="h-11 flex-1 rounded-xl" /></div>
+      <div className="mt-8"><GridSkeleton n={6} /></div>
+    </div>
+  )
 }
