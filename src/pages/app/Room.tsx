@@ -5,10 +5,11 @@ import { Link, useParams } from 'react-router-dom'
 import { MapPin, Phone, Link2, Siren, ImagePlus, Camera, ShieldAlert, Copy, Loader2 } from 'lucide-react'
 import { sb, TRIP_SELECT, type Profile, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
+import { PillTabs } from '../../components/social/PillTabs'
 import { useT } from '../../lib/i18n'
 import { fmtRange, fmtTime, img } from '../../lib/format'
 import { uploadMedia } from '../../lib/upload'
-import { Avatar, Button, Seg, Spinner, TopBar, useToast } from '../../components/ui'
+import { Avatar, Button, Spinner, TopBar, useToast } from '../../components/ui'
 import { List } from './TripDetail'
 import { Composer, DaySep, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
 
@@ -27,7 +28,7 @@ function SosButton({ tripId }: { tripId: string }) {
   const { t } = useT(); const toast = useToast()
   const [holding, setHolding] = useState(false); const [sent, setSent] = useState(false); const [noLoc, setNoLoc] = useState(false)
   const timer = useRef<number>(0)
-  const start = () => { setHolding(true); timer.current = window.setTimeout(fire, 2000) }
+  const start = () => { clearTimeout(timer.current); setHolding(true); try { navigator.vibrate?.(15) } catch { /* ignore */ } timer.current = window.setTimeout(fire, 2000) }
   const stop = () => { setHolding(false); clearTimeout(timer.current) }
   const fire = async () => {
     setHolding(false)
@@ -43,7 +44,8 @@ function SosButton({ tripId }: { tripId: string }) {
       <h3 className="flex items-center justify-center gap-2 font-semibold"><ShieldAlert className="size-5 text-red-600" />{t('sos_title')}</h3>
       <p className="muted mx-auto mt-1 max-w-xs text-sm">{t('sos_sub')}</p>
       <button
-        onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !holding) { e.preventDefault(); start() } }} onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stop() }}
         className="relative mx-auto mt-5 grid size-36 select-none place-items-center rounded-full bg-red-600 text-white shadow-lg shadow-red-900/30 active:scale-95"
         aria-label={t('sos_hold')}>
         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="5" />
@@ -188,7 +190,7 @@ export default function Room() {
   return (
     <div className="mx-auto flex max-w-2xl flex-col" style={{ height: vh ? vh + 'px' : '100dvh' }}>
       <TopBar title={<Link to={`/app/trip/${trip.id}`} className="block leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></Link>} />
-      <div className="border-b hairline p-2"><Seg value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
+      <div className="border-b hairline p-2"><PillTabs id="room" value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
 
       {tab === 'chat' && <>
         <div className="relative min-h-0 flex-1">

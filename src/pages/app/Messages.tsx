@@ -5,9 +5,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Search, MessageCircle, Inbox as InboxIcon, X } from 'lucide-react'
 import { sb, PROFILE_COLS, type Profile } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
+import { PillTabs } from '../../components/social/PillTabs'
 import { useT } from '../../lib/i18n'
 import { ago, fmtTime } from '../../lib/format'
-import { Avatar, Button, Empty, Seg, Shimmer, TopBar, Spinner, useToast } from '../../components/ui'
+import { Avatar, Button, Empty, Shimmer, TopBar, Spinner, useToast } from '../../components/ui'
 import { Composer, DaySep, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
 
 type Row = { thread_id: string; other_id: string; handle: string; name: string; avatar_url: string | null; accepted: boolean; is_request: boolean; last_body: string; last_at: string; unread: number }
@@ -39,7 +40,7 @@ export default function Messages() {
       <TopBar title={t('inbox')} />
       <div className="space-y-3 px-4 pt-3">
         <div className="relative"><Search className="muted absolute left-3.5 top-3 size-5" /><input className="field pl-11 pr-10" placeholder={t('so_search_chats')} value={q} onChange={(e) => setQ(e.target.value)} aria-label={t('so_search_chats')} />{q && <button onClick={() => setQ('')} className="muted absolute right-3 top-3" aria-label={t('remove')}><X className="size-5" /></button>}</div>
-        <Seg value={tab} onChange={setTab} options={[{ v: 'inbox', l: `${t('inbox')}${unreadN ? ` · ${unreadN}` : ''}` }, { v: 'req', l: `${t('requests_tab')}${reqN ? ` (${reqN})` : ''}` }]} />
+        <PillTabs id="inbox" value={tab} onChange={setTab} options={[{ v: 'inbox', l: `${t('inbox')}${unreadN ? ` · ${unreadN}` : ''}` }, { v: 'req', l: `${t('requests_tab')}${reqN ? ` (${reqN})` : ''}` }]} />
         {tab === 'req' && <p className="muted px-1 text-[12.5px]">{t('so_req_hint')}</p>}
       </div>
       {!rows ? <ul className="mt-2 space-y-1 px-5">{[0, 1, 2, 3, 4].map((i) => <li key={i} className="flex items-center gap-3 py-2.5"><Shimmer className="size-12 rounded-full" /><div className="flex-1 space-y-2"><Shimmer className="h-3.5 w-1/2 rounded" /><Shimmer className="h-3 w-3/4 rounded" /></div></li>)}</ul>

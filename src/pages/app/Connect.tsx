@@ -5,9 +5,10 @@ import { RouteHero, SafetyCard, StatusChip } from '../../components/social/Conne
 import { TrainFront, Bus, Search, Plus, Inbox, ArrowRight, Check, X, Trash2, EyeOff } from 'lucide-react'
 import { sb } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
+import { PillTabs } from '../../components/social/PillTabs'
 import { useT } from '../../lib/i18n'
 import { addDays, fmtDate, todayIST } from '../../lib/format'
-import { Avatar, Button, Empty, Field, Seg, Spinner, TopBar, useToast } from '../../components/ui'
+import { Avatar, Button, Empty, Field, Spinner, TopBar, useToast } from '../../components/ui'
 import { CityInput } from '../../components/CityInput'
 
 type Journey = { id: string; user_id: string; mode: 'train' | 'bus'; train_no: string | null; train_name: string | null; from_city: string; to_city: string; travel_date: string; note: string; person?: { id: string; handle: string; name: string; avatar_url: string | null } }
@@ -25,7 +26,7 @@ export default function Connect() {
       <TopBar title={t('nav_connect')} />
       <div className="px-5 pt-4">
         <RouteHero title={t('cn_title')} sub={t('cn_sub')} />
-        <div className="mt-4"><Seg value={tab} onChange={setTab} options={[{ v: 'find', l: t('cn_search') }, { v: 'post', l: t('cn_post') }, { v: 'mine', l: t('cn_requests') }]} /></div>
+        <div className="mt-4"><PillTabs id="connect" value={tab} onChange={setTab} options={[{ v: 'find', l: t('cn_search') }, { v: 'post', l: t('cn_post') }, { v: 'mine', l: t('cn_requests') }]} /></div>
       </div>
       <div className="px-5 pt-4">{tab === 'find' ? <Find onPost={() => setTab('post')} /> : tab === 'post' ? <PostJourney onDone={() => setTab('mine')} /> : <Mine onPost={() => setTab('post')} />}</div>
     </div>
