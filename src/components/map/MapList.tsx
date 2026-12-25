@@ -80,6 +80,8 @@ export function MapList({ data, people, onBack, onMap, note, near }: {
 
       <section className="mt-8 px-4">
         <h2 className="font-display text-[22px]">{near ? t('map_nearby') : t('map_hot')}</h2>
+        {data && places.length === 0 && <p className="mt-3 rounded-3xl border border-dashed border-white/12 p-5 text-center text-[13.5px] leading-relaxed text-white/55">{t('map_no_places')}</p>}
+        {!data && <div className="mt-3 space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-52 animate-pulse rounded-3xl bg-white/[.05] motion-reduce:animate-none" />)}</div>}
         <ul className="mt-3 space-y-3">
           {places.map(({ p, s, d }, i) => (
             <motion.li key={p.slug} initial={{ opacity: 0, y: still ? 0 : 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-40px' }} transition={{ duration: 0.4, delay: still ? 0 : Math.min(i, 4) * 0.04 }}>
