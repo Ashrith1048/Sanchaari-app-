@@ -4,19 +4,21 @@ import { ArrowLeft, Share2, Lock, Sparkles, BarChart3 } from 'lucide-react'
 import { sb } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
-import { fmtDate, img, initials } from '../../lib/format'
+import { fmtDate, img, initials, todayIST } from '../../lib/format'
 import { Button, Sheet, Spinner, useToast } from '../../components/ui'
 import { FlipBook } from '../../components/FlipBook'
 import { LogoMark } from '../../components/Logo'
 import { BADGES, badgeCard } from '../../lib/badges'
 import { BadgeShelf } from '../../components/profile/BadgeShelf'
+import { TicketStubs } from '../../components/profile/TicketStubs'
 import { uploadMedia } from '../../lib/upload'
 import { openShare } from '../../components/ShareSheet'
 import { motion, useReducedMotion } from 'motion/react'
 import { buzz } from '../../lib/sfx'
 
 /** A city stamp that slams onto the page each time its page is opened (no sound: sound is kept for the passport stamp moments). */
-function StampSeal({ tone, rot, delay, children }: { tone: string; rot: number; delay: number; children: React.ReactNode }) {
+function StampSeal({ tone, rot, delay, rect, children }: { tone: string; rot: number; delay: number; rect?: boolean; children: React.ReactNode }) {
+  const shape = rect ? 'h-28 w-36 rounded-2xl' : 'size-32 rounded-full'
   const reduce = useReducedMotion()
   useEffect(() => {
     if (reduce) return
@@ -24,14 +26,14 @@ function StampSeal({ tone, rot, delay, children }: { tone: string; rot: number; 
     return () => clearTimeout(t)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <div className="relative size-32 shrink-0">
-      {!reduce && <motion.span className="absolute inset-0 rounded-full border-2" style={{ borderColor: tone }}
+    <div className={`relative shrink-0 ${rect ? 'h-28 w-36' : 'size-32'}`}>
+      {!reduce && <motion.span className={`absolute inset-0 border-2 ${rect ? 'rounded-2xl' : 'rounded-full'}`} style={{ borderColor: tone }}
         initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: [0.9, 1.6], opacity: [0, 0.5, 0] }} transition={{ delay: delay + 0.2, duration: 0.6, ease: 'easeOut' }} />}
-      <motion.div className="relative grid size-32 place-items-center rounded-full border-[4px] border-double text-center mix-blend-multiply" style={{ borderColor: tone, color: tone }}
+      <motion.div className={`relative grid place-items-center border-[4px] border-double text-center mix-blend-multiply ${shape}`} style={{ borderColor: tone, color: tone }}
         initial={reduce ? false : { scale: 2.3, opacity: 0, rotate: rot - 24, y: -30 }}
         animate={{ scale: 1, opacity: 1, rotate: rot, y: 0 }}
         transition={{ delay, type: 'spring', stiffness: 700, damping: 24, mass: 1.1 }}>
-        <div className="absolute inset-2 rounded-full border-2" style={{ borderColor: tone }} />
+        <div className={`absolute inset-2 border-2 ${rect ? 'rounded-xl' : 'rounded-full'}`} style={{ borderColor: tone }} />
         {children}
       </motion.div>
     </div>
@@ -116,7 +118,7 @@ export default function PassportBook() {
           <div className="eyebrow text-ink-500">{t('pp_stamps')} · {String(i + 1).padStart(2, '0')}</div>
           {pair.map((s, k) => { const tone = STAMP_TONES[(i * 2 + k) % STAMP_TONES.length]; return (
             <StampRow key={s.key} to={s.slug ? `/app/place/${s.slug}` : null}>
-              <StampSeal tone={tone} rot={k ? 8 : -10} delay={0.5 + k * 0.55}>
+              <StampSeal tone={tone} rot={k ? 8 : -10} delay={0.5 + k * 0.55} rect={(i * 2 + k) % 3 === 1}>
                 <div className="px-3"><div className="text-[8px] font-extrabold uppercase tracking-[.25em]">Sanchaari</div><div className="font-display text-[19px] leading-none">{s.name}</div><div className="mt-1 text-[8.5px] font-extrabold uppercase tracking-[.14em]">{fmtDate(s.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
               </StampSeal>
               <div className="min-w-0 flex-1">
@@ -125,6 +127,8 @@ export default function PassportBook() {
               </div>
             </StampRow>) })}
         </div>))),
+    // train and bus journeys, as ticket stubs
+    ...chunk((d.journeys ?? []).filter((j) => j.travel_date <= todayIST()).sort((a, b) => b.travel_date.localeCompare(a.travel_date)), 4).map((list, k) => <TicketStubs key={'j' + k} list={list} page={k + 1} />),
     // badges page
     <div key="badges"><BadgeShelf earned={earned} tips={d.tips} alerts={d.alerts} onPick={setInfo} />
       {mine && earned.size > 0 && <p className="mt-3 text-center text-[12px] font-semibold text-ink-500">{t('pp_share_hint')}</p>}
