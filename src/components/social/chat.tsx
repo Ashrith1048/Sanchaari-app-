@@ -111,8 +111,10 @@ export function useStickToBottom(dep: unknown, active = true) {
   const near = useRef(true)
   const [unseen, setUnseen] = useState(false)
   const first = useRef(true)
+  const lastEl = useRef<HTMLDivElement | null>(null)
   useLayoutEffect(() => {
     const el = box.current; if (!el || !active) return
+    if (lastEl.current !== el) { lastEl.current = el; first.current = true; near.current = true }
     if (first.current || near.current) {
       el.scrollTo({ top: el.scrollHeight, behavior: first.current ? 'auto' : 'smooth' })
       setUnseen(false)
