@@ -22,7 +22,7 @@ export const en: Record<string, string> = {
   so_cn_hide_note: 'Hiding removes this journey from search. Chats you already accepted stay in Messages.',
   so_cn_pending: 'Waiting for reply', so_cn_accepted: 'Connected', so_cn_declined: 'Not this time', so_cn_none_mine: 'You have not posted a journey yet.',
   so_cn_empty_hint: 'Post your journey so others on the same train can find you.', so_cn_post_cta: 'Post my journey',
-  so_share_sent_n: 'Sent to {n}', so_share_recent: 'Recent chats and trip rooms',
+  so_n_generic: 'You have a new update.', so_share_sent_n: 'Sent to {n}', so_share_recent: 'Recent chats and trip rooms',
 }
 export const hi: Record<string, string> = {
   so_today: 'आज', so_yesterday: 'कल', so_seen: 'देखा गया', so_sent: 'भेजा गया', so_seen_at: '{time} पर देखा',
@@ -47,5 +47,5 @@ export const hi: Record<string, string> = {
   so_cn_hide_note: 'छिपाने से यह यात्रा खोज से हट जाती है। जिन चैट को आपने स्वीकार किया है, वे संदेशों में बनी रहती हैं।',
   so_cn_pending: 'जवाब का इंतज़ार', so_cn_accepted: 'जुड़ गए', so_cn_declined: 'इस बार नहीं', so_cn_none_mine: 'आपने अभी तक कोई यात्रा पोस्ट नहीं की है।',
   so_cn_empty_hint: 'अपनी यात्रा पोस्ट करें ताकि उसी ट्रेन के लोग आपको ढूँढ सकें।', so_cn_post_cta: 'मेरी यात्रा पोस्ट करें',
-  so_share_sent_n: '{n} को भेजा', so_share_recent: 'हाल की चैट और ट्रिप रूम',
+  so_n_generic: 'आपके लिए एक नई अपडेट है।', so_share_sent_n: '{n} को भेजा', so_share_recent: 'हाल की चैट और ट्रिप रूम',
 }
