@@ -23,7 +23,7 @@ export const en: Record<string, string> = {
   h_s_live: 'Live trips', h_s_waiting: 'Requests waiting', h_s_waiting_hint: 'Tap to approve or decline', h_s_travellers: 'Travellers confirmed', h_s_rating: '{r} from {n} reviews',
   h_s_payout: 'Your payout', h_s_payout_hint: 'After the {pct}% Sanchaari margin. Test mode.',
   h_needs: 'Needs your action', h_act_none: 'You are all caught up.', h_act_none_sub: 'New requests and reminders will show up here.',
-  h_act_req1: '1 traveller is waiting for your answer', h_act_reqN: '{n} travellers are waiting for your answer', h_act_req_sub: 'Quick answers fill seats faster.',
+  h_act_req1: '1 traveller is waiting for your answer', h_act_reqN: '{n} travellers are waiting for your answer', h_act_req_sub: 'Answer soon so they can plan their trip.',
   h_act_pay1: '1 approved traveller has not paid yet', h_act_payN: '{n} approved travellers have not paid yet', h_act_pay_sub: 'They have 24 hours to pay. A nudge in the trip room helps.',
   h_act_host: 'Your host approval is pending', h_act_host_sub: 'Keep your details complete so the team can approve you quickly.',
   h_act_draft: '{title} is still a draft', h_act_draft_sub: 'Open it and publish when it is ready.',
@@ -40,7 +40,7 @@ export const en: Record<string, string> = {
   h_rtab_requested: 'Waiting', h_rtab_approved: 'Awaiting payment', h_rtab_confirmed: 'Confirmed', h_rtab_all: 'All',
   h_req_none: 'No requests here.', h_approve: 'Approve', h_decline: 'Decline', h_undo: 'Undo',
   h_req_approving: 'Approving in 5 seconds', h_req_declining: 'Declining in 5 seconds',
-  h_req_ok_pay: 'Approved. They have 24 hours to pay.', h_req_ok_conf: 'Approved and confirmed.', h_req_declined: 'Declined. They have been told kindly.', h_req_full: 'No seats left for this person.',
+  h_req_ok_pay: 'Approved. They have 24 hours to pay.', h_req_ok_conf: 'Approved and confirmed.', h_req_declined: 'Declined.', h_req_full: 'No seats left for this person.',
   h_req_woman: 'Woman', h_req_womens_seat: "Women's seat", h_req_first: 'First trip on Sanchaari', h_req_trip1: '1 trip done', h_req_tripsN: '{n} trips done',
   h_req_awaiting_pay: 'Awaiting payment, {left}', h_req_profile: 'Open the profile of {name}', h_req_asked: 'Asked {ago} ago', h_req_asked_now: 'Asked just now', h_req_asked_on: 'Asked on {d}',
 
@@ -50,7 +50,7 @@ export const en: Record<string, string> = {
   h_cancelled_reason: 'Cancelled: {r}', h_s_confirmed: 'Confirmed', h_s_seats_left: 'Seats left', h_s_women_left: "{n} of {total} women's seats left", h_s_of_total: 'Out of {total} seats',
   h_s_collected: 'Collected for you', h_test_mode: 'Test mode', h_s_price: 'Price', h_s_eb: 'Early bird {p} for {n} seats', h_travellers: 'Travellers', h_payments: 'Payments',
   h_cancel_h: 'Cancel this trip', h_cancel_p: 'Everyone who paid gets a full refund, including the Sanchaari fee. Cancelling hurts your host rating, so use it only when you must.',
-  h_cancel_btn: 'Cancel trip', h_cancel_sheet: 'Cancel trip and refund everyone?', h_cancel_sheet_p: '{n} confirmed travellers will be told and refunded in full.',
+  h_cancel_btn: 'Cancel trip', h_cancel_sheet: 'Cancel trip and refund everyone?', h_cancel_sheet_p: '{n} confirmed travellers will be told. Everyone who paid is refunded in full.',
   h_cancel_reason: 'Reason (travellers will see this)', h_cancel_reason_ph: 'For example, heavy rain has closed the road to the camp.', h_cancel_reason_short: 'Please write a short reason for travellers.',
   h_keep_trip: 'Keep trip', h_cancel_refund: 'Cancel and refund', h_cancel_done: 'Trip cancelled. {n} paid travellers refunded in full.',
 
@@ -99,7 +99,7 @@ export const hi: Record<string, string> = {
   h_s_live: 'लाइव यात्राएँ', h_s_waiting: 'इंतज़ार में अनुरोध', h_s_waiting_hint: 'मंज़ूर या मना करने के लिए टैप करें', h_s_travellers: 'पक्के यात्री', h_s_rating: '{n} रिव्यू से {r}',
   h_s_payout: 'आपका भुगतान', h_s_payout_hint: '{pct}% संचारी मार्जिन के बाद। टेस्ट मोड।',
   h_needs: 'आपके ध्यान के लिए', h_act_none: 'सब काम हो चुका है।', h_act_none_sub: 'नए अनुरोध और रिमाइंडर यहाँ दिखेंगे।',
-  h_act_req1: '1 यात्री आपके जवाब का इंतज़ार कर रहा है', h_act_reqN: '{n} यात्री आपके जवाब का इंतज़ार कर रहे हैं', h_act_req_sub: 'जल्दी जवाब से सीटें जल्दी भरती हैं।',
+  h_act_req1: '1 यात्री आपके जवाब का इंतज़ार कर रहा है', h_act_reqN: '{n} यात्री आपके जवाब का इंतज़ार कर रहे हैं', h_act_req_sub: 'जल्दी जवाब दें ताकि वे अपनी यात्रा की योजना बना सकें।',
   h_act_pay1: '1 मंज़ूर यात्री ने अभी भुगतान नहीं किया', h_act_payN: '{n} मंज़ूर यात्रियों ने अभी भुगतान नहीं किया', h_act_pay_sub: 'उनके पास भुगतान के लिए 24 घंटे हैं। ट्रिप रूम में याद दिलाना मदद करता है।',
   h_act_host: 'आपकी होस्ट मंज़ूरी बाकी है', h_act_host_sub: 'अपनी जानकारी पूरी रखें ताकि टीम जल्दी मंज़ूर कर सके।',
   h_act_draft: '{title} अभी ड्राफ़्ट है', h_act_draft_sub: 'तैयार होने पर खोलें और पब्लिश करें।',
@@ -116,7 +116,7 @@ export const hi: Record<string, string> = {
   h_rtab_requested: 'इंतज़ार में', h_rtab_approved: 'भुगतान बाकी', h_rtab_confirmed: 'पक्के', h_rtab_all: 'सभी',
   h_req_none: 'यहाँ कोई अनुरोध नहीं है।', h_approve: 'मंज़ूर करें', h_decline: 'मना करें', h_undo: 'वापस लें',
   h_req_approving: '5 सेकंड में मंज़ूर होगा', h_req_declining: '5 सेकंड में मना होगा',
-  h_req_ok_pay: 'मंज़ूर। उनके पास भुगतान के लिए 24 घंटे हैं।', h_req_ok_conf: 'मंज़ूर और पक्का।', h_req_declined: 'मना कर दिया। उन्हें विनम्रता से बता दिया गया है।', h_req_full: 'इस व्यक्ति के लिए सीट नहीं बची।',
+  h_req_ok_pay: 'मंज़ूर। उनके पास भुगतान के लिए 24 घंटे हैं।', h_req_ok_conf: 'मंज़ूर और पक्का।', h_req_declined: 'मना कर दिया।', h_req_full: 'इस व्यक्ति के लिए सीट नहीं बची।',
   h_req_woman: 'महिला', h_req_womens_seat: 'महिला सीट', h_req_first: 'संचारी पर पहली यात्रा', h_req_trip1: '1 यात्रा पूरी', h_req_tripsN: '{n} यात्राएँ पूरी',
   h_req_awaiting_pay: 'भुगतान बाकी, {left}', h_req_profile: '{name} की प्रोफ़ाइल खोलें', h_req_asked: '{ago} पहले पूछा', h_req_asked_now: 'अभी पूछा', h_req_asked_on: '{d} को पूछा',
 
@@ -126,7 +126,7 @@ export const hi: Record<string, string> = {
   h_cancelled_reason: 'रद्द: {r}', h_s_confirmed: 'पक्के', h_s_seats_left: 'बाकी सीटें', h_s_women_left: '{total} में से {n} महिला सीटें बाकी', h_s_of_total: '{total} सीटों में से',
   h_s_collected: 'आपके लिए जमा', h_test_mode: 'टेस्ट मोड', h_s_price: 'कीमत', h_s_eb: '{n} सीटों के लिए अर्ली बर्ड {p}', h_travellers: 'यात्री', h_payments: 'भुगतान',
   h_cancel_h: 'यह यात्रा रद्द करें', h_cancel_p: 'जिन्होंने भुगतान किया है, उन्हें संचारी फ़ीस समेत पूरा रिफ़ंड मिलेगा। रद्द करने से आपकी होस्ट रेटिंग घटती है, इसलिए ज़रूरत हो तभी करें।',
-  h_cancel_btn: 'यात्रा रद्द करें', h_cancel_sheet: 'यात्रा रद्द करके सबको रिफ़ंड दें?', h_cancel_sheet_p: '{n} पक्के यात्रियों को बताया जाएगा और पूरा रिफ़ंड मिलेगा।',
+  h_cancel_btn: 'यात्रा रद्द करें', h_cancel_sheet: 'यात्रा रद्द करके सबको रिफ़ंड दें?', h_cancel_sheet_p: '{n} पक्के यात्रियों को बताया जाएगा। जिसने भी भुगतान किया है, उसे पूरा रिफ़ंड मिलेगा।',
   h_cancel_reason: 'कारण (यात्री इसे देखेंगे)', h_cancel_reason_ph: 'जैसे, भारी बारिश से कैंप का रास्ता बंद है।', h_cancel_reason_short: 'कृपया यात्रियों के लिए छोटा सा कारण लिखें।',
   h_keep_trip: 'यात्रा रखें', h_cancel_refund: 'रद्द करें और रिफ़ंड दें', h_cancel_done: 'यात्रा रद्द हुई। {n} भुगतान करने वाले यात्रियों को पूरा रिफ़ंड मिला।',
 
