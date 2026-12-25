@@ -1,14 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { AnimatePresence } from 'motion/react'
 import { SharedCard } from '../../components/SharedCard'
 import { Link, useParams } from 'react-router-dom'
-import { Send, MapPin, Phone, Link2, Siren, ImagePlus, Camera, ShieldAlert, Copy } from 'lucide-react'
+import { MapPin, Phone, Link2, Siren, ImagePlus, Camera, ShieldAlert, Copy, Loader2 } from 'lucide-react'
 import { sb, TRIP_SELECT, type Profile, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
+import { PillTabs } from '../../components/social/PillTabs'
 import { useT } from '../../lib/i18n'
 import { fmtRange, fmtTime, img } from '../../lib/format'
 import { uploadMedia } from '../../lib/upload'
-import { Avatar, Button, Seg, Spinner, TopBar, useToast } from '../../components/ui'
+import { Avatar, Button, Spinner, TopBar, useToast } from '../../components/ui'
 import { List } from './TripDetail'
+import { Composer, DaySep, RichText, MsgIn, NewBelow, Stamp, TypingDots, bubbleClass, groupPositions, useStickToBottom, useVisualHeight } from '../../components/social/chat'
 
 type Msg = { id: number; trip_id: string; user_id: string; kind: string; body: string; lat: number | null; lng: number | null; created_at: string; ref_type?: string | null; ref_id?: string | null }
 type Photo = { id: string; url: string; user_id: string; is_group_photo: boolean; created_at: string }
@@ -25,7 +28,7 @@ function SosButton({ tripId }: { tripId: string }) {
   const { t } = useT(); const toast = useToast()
   const [holding, setHolding] = useState(false); const [sent, setSent] = useState(false); const [noLoc, setNoLoc] = useState(false)
   const timer = useRef<number>(0)
-  const start = () => { setHolding(true); timer.current = window.setTimeout(fire, 2000) }
+  const start = () => { clearTimeout(timer.current); setHolding(true); try { navigator.vibrate?.(15) } catch { /* ignore */ } timer.current = window.setTimeout(fire, 2000) }
   const stop = () => { setHolding(false); clearTimeout(timer.current) }
   const fire = async () => {
     setHolding(false)
@@ -41,7 +44,8 @@ function SosButton({ tripId }: { tripId: string }) {
       <h3 className="flex items-center justify-center gap-2 font-semibold"><ShieldAlert className="size-5 text-red-600" />{t('sos_title')}</h3>
       <p className="muted mx-auto mt-1 max-w-xs text-sm">{t('sos_sub')}</p>
       <button
-        onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onContextMenu={(e) => e.preventDefault()}
+        onPointerDown={start} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onContextMenu={(e) => e.preventDefault()}
+        onKeyDown={(e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !holding) { e.preventDefault(); start() } }} onKeyUp={(e) => { if (e.key === ' ' || e.key === 'Enter') stop() }}
         className="relative mx-auto mt-5 grid size-36 select-none place-items-center rounded-full bg-red-600 text-white shadow-lg shadow-red-900/30 active:scale-95"
         aria-label={t('sos_hold')}>
         <svg className="absolute inset-0 -rotate-90" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="5" />
@@ -92,7 +96,14 @@ export default function Room() {
   const [body, setBody] = useState('')
   const [photos, setPhotos] = useState<Photo[]>([])
   const [up, setUp] = useState(false)
-  const endRef = useRef<HTMLDivElement>(null)
+  const [sending, setSending] = useState(false); const [locBusy, setLocBusy] = useState(false)
+  const [typer, setTyper] = useState<string | null>(null)
+  const initial = useRef<Set<number> | null>(null)
+  const chRef = useRef<ReturnType<typeof sb.channel> | null>(null)
+  const lastPing = useRef(0); const typingOff = useRef<number>(0)
+  const vh = useVisualHeight()
+  const { box, onScroll, unseen, jump } = useStickToBottom(`${tab}:${msgs.length}:${typer ? 1 : 0}`, tab === 'chat')
+  const pos = useMemo(() => groupPositions(msgs, (m) => m.user_id, (m) => m.created_at, (m) => m.kind === 'system' || m.kind === 'sos'), [msgs])
 
   useEffect(() => {
     if (!me || !id) return
@@ -108,7 +119,9 @@ export default function Room() {
         sb.from('sn_album').select('*').eq('trip_id', id).order('created_at', { ascending: false }),
         sb.rpc('sn_room_people', { p_trip: id }),
       ])
-      setMsgs((m.data ?? []) as Msg[]); setDays(d.data ?? []); setPhotos((ph.data ?? []) as Photo[])
+      const list = (m.data ?? []) as Msg[]
+      initial.current = new Set(list.map((x) => x.id))
+      setMsgs(list); setDays(d.data ?? []); setPhotos((ph.data ?? []) as Photo[])
       const map: Record<string, Profile> = {}
       for (const r of (mem.data ?? []) as Profile[]) map[r.id] = r
       if (tr?.host) map[(tr as Trip).host!.id] = (tr as Trip).host!
@@ -119,31 +132,45 @@ export default function Room() {
   useEffect(() => {
     if (!allowed || !id) return
     const ch = sb.channel('room-' + id).on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sn_trip_messages', filter: `trip_id=eq.${id}` }, (p) => {
-      setMsgs((x) => (x.some((m) => m.id === (p.new as Msg).id) ? x : [...x, p.new as Msg]))
+      const n = p.new as Msg
+      setMsgs((x) => (x.some((m) => m.id === n.id) ? x : [...x, n]))
+      setTyper((u) => (u === n.user_id ? null : u))
+    }).on('broadcast', { event: 'typing' }, ({ payload }) => {
+      const u = (payload as { u?: string })?.u
+      if (!u || u === me?.profile.id) return
+      setTyper(u); clearTimeout(typingOff.current); typingOff.current = window.setTimeout(() => setTyper(null), 3500)
     }).subscribe()
-    return () => { sb.removeChannel(ch) }
-  }, [allowed, id])
-  useEffect(() => { if (tab === 'chat') endRef.current?.scrollIntoView({ block: 'end' }) }, [msgs.length, tab])
+    chRef.current = ch
+    return () => { clearTimeout(typingOff.current); sb.removeChannel(ch); chRef.current = null }
+  }, [allowed, id]) // eslint-disable-line
 
   if (!me) return <div className="p-8 text-center"><Link className="font-semibold text-teal-800 dark:text-marigold-400" to="/app/login">{t('land_login')}</Link></div>
   if (allowed === null || !trip) return <><TopBar title="…" /><Spinner /></>
   if (!allowed) return <><TopBar title={trip.title} /><p className="muted p-8 text-center">{t('not_member')}</p></>
 
+  const ping = () => {
+    const now = Date.now(); if (now - lastPing.current < 2500 || !chRef.current) return
+    lastPing.current = now
+    chRef.current.send({ type: 'broadcast', event: 'typing', payload: { u: me.profile.id } }).catch(() => {})
+  }
   const send = async () => {
-    const b = body.trim(); if (!b) return
-    setBody('')
+    const b = body.trim(); if (!b || sending) return
+    setBody(''); setSending(true)
     const { data, error } = await sb.from('sn_trip_messages').insert({ trip_id: trip.id, user_id: me.profile.id, body: b }).select().single()
+    setSending(false)
     if (error) { toast(t('something_wrong')); setBody(b); return }
     setMsgs((x) => (x.some((m) => m.id === data.id) ? x : [...x, data as Msg]))
   }
   const shareLoc = async () => {
+    if (locBusy) return
+    setLocBusy(true); toast(t('so_sending_loc'))
     const pos = await getPos()
-    if (!pos) { toast(t('loc_denied')); return }
+    if (!pos) { setLocBusy(false); toast(t('loc_denied')); return }
     const { latitude: lat, longitude: lng } = pos.coords
     await sb.from('sn_locations').upsert({ user_id: me.profile.id, lat, lng, updated_at: new Date().toISOString() })
     const { data } = await sb.from('sn_trip_messages').insert({ trip_id: trip.id, user_id: me.profile.id, kind: 'location', body: 'location', lat, lng }).select().single()
-    if (data) setMsgs((x) => [...x, data as Msg])
-    toast(t('location_shared'))
+    if (data) setMsgs((x) => (x.some((m) => m.id === (data as Msg).id) ? x : [...x, data as Msg]))
+    setLocBusy(false); toast(t('location_shared'))
   }
   const addPhotos = async (files: FileList | null, group = false) => {
     if (!files?.length) return
@@ -161,44 +188,63 @@ export default function Room() {
   const name = (uid: string) => people[uid]?.name?.split(' ')[0] ?? '…'
 
   return (
-    <div className="mx-auto flex h-dvh max-w-2xl flex-col">
-      <TopBar title={<Link to={`/app/trip/${trip.id}`} className="block leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></Link>} />
-      <div className="border-b hairline p-2"><Seg value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
+    <div className="mx-auto flex max-w-2xl flex-col" style={{ height: vh ? vh + 'px' : '100dvh' }}>
+      <TopBar title={<Link to={`/app/trip/${trip.id}`} className="block leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></Link>}
+        right={<Link to={`/app/trip/${trip.id}`} className="press flex -space-x-2.5 pr-1" aria-label={trip.title}>{Object.values(people).slice(0, 3).map((p) => <span key={p.id} className="rounded-full ring-2 ring-sand-50 dark:ring-night-950"><Avatar url={p.avatar_url} name={p.name} size={28} /></span>)}{Object.keys(people).length > 3 && <span className="grid size-7 place-items-center rounded-full bg-marigold-500 text-[10px] font-bold text-ink-900 ring-2 ring-sand-50 dark:ring-night-950">+{Object.keys(people).length - 3}</span>}</Link>} />
+      <div className="border-b hairline p-2"><PillTabs id="room" value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
 
       {tab === 'chat' && <>
-        <div className="flex-1 space-y-4 overflow-y-auto p-5">
-          {msgs.length === 0 && (
-            <div className="mx-auto mt-16 max-w-xs text-center">
-              <div className="font-display text-[34px] leading-none">{lang === 'hi' ? 'नमस्ते कहें' : 'Say hello'}</div>
-              <p className="muted mt-3 text-[14px]">{lang === 'hi' ? 'यह सिर्फ़ इस ट्रिप के लोगों के लिए है। पिकअप, कमरे या प्लान की बात यहीं करें।' : 'Only people on this trip can see this. Sort out pickups, rooms and plans here.'}</p>
-            </div>
-          )}
-          {msgs.map((m) => {
-            const mine = m.user_id === me.profile.id
-            if (m.kind === 'system') return <p key={m.id} className="muted text-center text-xs">{m.body === 'trip_cancelled' ? t('sys_trip_cancelled') : m.body}</p>
-            if (m.kind === 'sos') return (
-              <div key={m.id} className="rounded-2xl border-2 border-red-500 bg-red-50 p-3 text-red-800 dark:bg-red-950/50 dark:text-red-200">
-                <div className="flex items-center gap-2 font-bold"><Siren className="size-5" />{t('sos_msg', { name: name(m.user_id) })} · {fmtTime(m.created_at, lang)}</div>
-                <div className="mt-2 flex gap-2">{m.lat != null && <a className="rounded-lg bg-white px-3 py-1.5 text-sm font-semibold text-red-700" href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer">{t('sos_view_map')}</a>}<a className="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-semibold text-white" href="tel:112">{t('call_112')}</a></div>
+        <div className="relative min-h-0 flex-1">
+          <div ref={box} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-4 pb-3 pt-2">
+            {msgs.length === 0 && (
+              <div className="mx-auto mt-16 max-w-xs text-center">
+                <div className="mx-auto mb-4 flex justify-center -space-x-3">{Object.values(people).slice(0, 5).map((p) => <span key={p.id} className="rounded-full ring-2 ring-sand-50 dark:ring-night-950"><Avatar url={p.avatar_url} name={p.name} size={44} /></span>)}</div>
+                <div className="font-display text-[34px] leading-none">{t('so_room_hello')}</div>
+                <p className="muted mt-3 text-[14px]">{t('so_room_hello_sub')}</p>
               </div>
-            )
-            return (
-              <div key={m.id} className={`flex gap-2 ${mine ? 'flex-row-reverse' : ''}`}>
-                {!mine && (people[m.user_id]?.handle ? <Link to={`/app/u/${people[m.user_id].handle}`} className="press self-end"><Avatar url={people[m.user_id]?.avatar_url} name={people[m.user_id]?.name ?? '?'} size={28} /></Link> : <Avatar url={people[m.user_id]?.avatar_url} name={people[m.user_id]?.name ?? '?'} size={28} />)}
-                <div className={`max-w-[78%] rounded-2xl px-3.5 py-2 ${mine ? 'rounded-br-md bg-teal-800 text-white dark:bg-teal-600' : 'rounded-bl-md bg-white dark:bg-night-800'}`}>
-                  {!mine && <Link to={people[m.user_id]?.handle ? `/app/u/${people[m.user_id].handle}` : '#'} className="block text-xs font-semibold text-teal-800 hover:underline dark:text-teal-400">{name(m.user_id)}{m.user_id === trip.host_id && ' · Host'}</Link>}
-                  {m.kind === 'location' && m.lat != null ? <a href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 font-medium underline"><MapPin className="size-4" />{t('location_shared')}</a> : m.ref_type && m.ref_id ? <div className="-mx-1.5 my-1"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <p className="whitespace-pre-line text-[15px]">{m.body}</p>}
-                  <div className={`mt-0.5 text-right text-[10px] ${mine ? 'text-white/70' : 'muted'}`}>{fmtTime(m.created_at, lang)}</div>
+            )}
+            {msgs.map((m, i) => {
+              const mine = m.user_id === me.profile.id; const p = pos[i]
+              const fresh = !!initial.current && !initial.current.has(m.id)
+              const person = people[m.user_id]
+              const sep = p.newDay ? <DaySep iso={m.created_at} /> : null
+              if (m.kind === 'system') return <div key={m.id}>{sep}<p className="muted my-3 text-center text-xs">{m.body === 'trip_cancelled' ? t('sys_trip_cancelled') : m.body}</p></div>
+              if (m.kind === 'sos') return (
+                <div key={m.id}>{sep}<MsgIn fresh={fresh} mine={false} className="my-3">
+                  <div className="rounded-2xl border-2 border-red-500 bg-red-50 p-3.5 text-red-800 dark:bg-red-950/50 dark:text-red-200" role="alert">
+                    <div className="eyebrow text-[10px] text-red-600 dark:text-red-300">{t('so_sos_badge')}</div>
+                    <div className="mt-1 flex items-center gap-2 font-bold"><Siren className="size-5 shrink-0" />{t('sos_msg', { name: name(m.user_id) })} · {fmtTime(m.created_at, lang)}</div>
+                    <div className="mt-3 flex flex-wrap gap-2">{m.lat != null && <a className="rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-red-700" href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer">{t('sos_view_map')}</a>}<a className="rounded-xl bg-red-600 px-3.5 py-2 text-sm font-semibold text-white" href="tel:112">{t('call_112')}</a></div>
+                  </div>
+                </MsgIn></div>
+              )
+              const prof = person?.handle ? `/app/u/${person.handle}` : null
+              return (
+                <div key={m.id}>{sep}
+                  <MsgIn fresh={fresh} mine={mine} className={`flex items-end gap-2 ${mine ? 'justify-end' : ''} ${p.first ? 'mt-3' : 'mt-0.5'}`}>
+                    {!mine && (p.last ? (prof ? <Link to={prof} className="press shrink-0"><Avatar url={person?.avatar_url} name={person?.name ?? '?'} size={28} /></Link> : <Avatar url={person?.avatar_url} name={person?.name ?? '?'} size={28} />) : <span className="w-7 shrink-0" />)}
+                    <div className={bubbleClass(mine, p)}>
+                      {!mine && p.first && (prof ? <Link to={prof} className="mb-0.5 block text-xs font-bold text-teal-700 hover:underline dark:text-marigold-400">{name(m.user_id)}{m.user_id === trip.host_id && <span className="ml-1 rounded bg-marigold-500 px-1 text-[9px] font-bold uppercase text-ink-900">{t('so_host')}</span>}</Link> : <span className="mb-0.5 block text-xs font-bold">{name(m.user_id)}</span>)}
+                      {m.kind === 'location' && m.lat != null ? (
+                        <a href={mapUrl(m.lat, m.lng!)} target="_blank" rel="noopener noreferrer" className="press -mx-1.5 my-0.5 flex w-60 max-w-full items-center gap-3 rounded-2xl bg-black/[.06] p-2.5 dark:bg-white/[.06]">
+                          <span className="relative grid size-11 shrink-0 place-items-center rounded-xl bg-ink-900 text-marigold-400"><MapPin className="size-5" /><span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-marigold-400 motion-safe:animate-ping" /></span>
+                          <span className="min-w-0"><span className="block text-[14px] font-bold">{t('so_loc_card')}</span><span className="block text-[12px] underline opacity-70">{t('so_loc_open')}</span></span>
+                        </a>
+                      ) : m.ref_type && m.ref_id ? <div className="-mx-1.5 my-1"><SharedCard type={m.ref_type} id={m.ref_id} body={m.body} mine={mine} /></div> : <RichText text={m.body} mine={mine} />}
+                      {p.last && <Stamp iso={m.created_at} mine={mine} />}
+                    </div>
+                  </MsgIn>
                 </div>
-              </div>
-            )
-          })}
-          <div ref={endRef} />
+              )
+            })}
+            <AnimatePresence>{typer && <TypingDots key="typing" name={name(typer)} />}</AnimatePresence>
+          </div>
+          <NewBelow show={unseen} onClick={jump} />
         </div>
-        <div className="safe-b flex gap-2 border-t hairline p-3">
-          <button onClick={shareLoc} className="grid size-11 shrink-0 place-items-center rounded-xl border hairline" aria-label={t('share_location')}><MapPin className="size-5" /></button>
-          <input className="field" placeholder={t('room_ph')} value={body} maxLength={2000} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} />
-          <Button onClick={send} aria-label={t('send')}><Send className="size-4" /></Button>
+        <div className="safe-b border-t hairline bg-sand-50/90 p-3 backdrop-blur dark:bg-night-950/90">
+          {!body && <div className="no-scrollbar -mx-3 mb-2 flex gap-2 overflow-x-auto px-3">{['so_quick_1', 'so_quick_2', 'so_quick_3'].map((k) => <button key={k} onClick={() => setBody(t(k))} className="press shrink-0 rounded-full border hairline px-3 py-1.5 text-[12.5px] font-semibold">{t(k)}</button>)}</div>}
+          <Composer value={body} onChange={setBody} onSend={send} onTyping={ping} busy={sending} placeholder={t('room_ph')}
+            left={<button onClick={shareLoc} disabled={locBusy} className="press grid size-11 shrink-0 place-items-center rounded-full border hairline" aria-label={t('share_location')}>{locBusy ? <Loader2 className="size-5 animate-spin" /> : <MapPin className="size-5" />}</button>} />
         </div>
       </>}
 
@@ -230,7 +276,7 @@ export default function Room() {
           <label className="flex-1"><input type="file" accept="image/*" hidden onChange={(e) => addPhotos(e.target.files, true)} /><span className="flex h-11 cursor-pointer items-center justify-center gap-2 rounded-xl bg-marigold-500 font-semibold text-ink-900"><Camera className="size-5" />{t('group_photo')}</span></label>
         </div>
         <p className="muted mt-2 text-xs">{t('group_photo_cap', { title: trip.title })}</p>
-        {photos.length === 0 ? <p className="muted py-10 text-center text-sm">{t('album_empty')}</p> : <div className="mt-4 grid grid-cols-3 gap-1">{photos.map((p) => <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="relative aspect-square overflow-hidden rounded-lg"><img src={img(p.url, 400)} alt="" className="size-full object-cover" />{p.is_group_photo && <span className="absolute bottom-1 left-1 rounded bg-marigold-500 px-1 text-[10px] font-bold">Group</span>}</a>)}</div>}
+        {photos.length === 0 ? <p className="muted py-10 text-center text-sm">{t('album_empty')}</p> : <div className="mt-4 grid grid-cols-3 gap-1">{photos.map((p) => <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="relative aspect-square overflow-hidden rounded-lg"><img src={img(p.url, 400)} alt="" className="size-full object-cover" />{p.is_group_photo && <span className="absolute bottom-1 left-1 rounded bg-marigold-500 px-1 text-[10px] font-bold text-ink-900">{t('group_photo')}</span>}</a>)}</div>}
       </div>}
     </div>
   )
