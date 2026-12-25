@@ -7,8 +7,9 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
  * corner and see the next one underneath; drag right to bring the last page back.
  * The fold follows your finger, leans with where you grabbed it, and casts a shadow.
  */
-export function FlipBook({ pages, label, start = 0 }: { pages: ReactNode[]; label?: string; start?: number }) {
+export function FlipBook({ pages, label, start = 0, onPage }: { pages: ReactNode[]; label?: string; start?: number; onPage?: (i: number) => void }) {
   const [i, setI] = useState(start)
+  useEffect(() => { onPage?.(i) }, [i]) // eslint-disable-line react-hooks/exhaustive-deps
   const reduce = useReducedMotion()
   const box = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ w: 360, h: 520 })
@@ -95,7 +96,7 @@ export function FlipBook({ pages, label, start = 0 }: { pages: ReactNode[]; labe
   const under = turn === 'next' ? i + 1 : turn === 'back' ? i : null
 
   return (
-    <div>
+    <div tabIndex={0} aria-label={label} onKeyDown={(e) => { if (e.key === 'ArrowRight') go(i + 1); else if (e.key === 'ArrowLeft') go(i - 1) }} className="outline-none">
       <div className="relative mx-auto w-full max-w-[380px]">
         {i < pages.length - 1 && <div className="absolute inset-0 translate-x-1.5 translate-y-1.5 rounded-[22px] bg-[#e6dcc8]" />}
         {i < pages.length - 2 && <div className="absolute inset-0 translate-x-3 translate-y-3 rounded-[22px] bg-[#ddd2bc]" />}
