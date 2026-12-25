@@ -7,9 +7,10 @@ export const en: Record<string, string> = {
   pf_travelled: 'Travelled', pf_hosting: 'Upcoming', pf_done_stamp: 'Completed',
   pf_no_travelled: 'No completed trips yet. Each trip lands here with a stamp once it ends.',
   fl_match: '{n}% match',
-  pp_cover_sub: 'A record of the roads travelled', pp_cover_hint: 'Turn the page to begin',
+  pp_cover_word: 'Passport', pp_cover_sub: 'A record of the roads travelled', pp_cover_hint: 'Turn the page to begin',
   pp_badges_count: '{a} of {b} earned', pp_badge_earned: 'Earned on {date}', pp_badge_locked: 'Not earned yet',
   pp_badge_how: 'How to earn it', pp_badge_close: 'Close', pp_page: 'Page {n}', pp_jump_badges: 'Badges', pp_jump_stamps: 'Stamps',
+  pp_shelf_travel: 'On the road', pp_shelf_map: 'For the map', pp_shelf_map_sub: '{tips} tips and {alerts} alerts shared with other travellers',
   rc_summary: 'Your year at a glance', rc_save: 'Save image', rc_share_img: 'Share my year card', rc_pause: 'Paused. Lift your finger to carry on.',
   rc_again: 'Watch again', rc_open_passport: 'Open my passport', rc_km_short: 'km', rc_people_short: 'co-travellers',
 }
@@ -21,9 +22,10 @@ export const hi: Record<string, string> = {
   pf_travelled: 'की गई यात्राएँ', pf_hosting: 'आने वाली', pf_done_stamp: 'पूरी',
   pf_no_travelled: 'अभी कोई ट्रिप पूरी नहीं हुई। ट्रिप खत्म होते ही मुहर के साथ यहाँ दिखेगी।',
   fl_match: '{n}% मैच',
-  pp_cover_sub: 'तय किए गए रास्तों का रिकॉर्ड', pp_cover_hint: 'शुरू करने के लिए पन्ना पलटें',
+  pp_cover_word: 'पासपोर्ट', pp_cover_sub: 'तय किए गए रास्तों का रिकॉर्ड', pp_cover_hint: 'शुरू करने के लिए पन्ना पलटें',
   pp_badges_count: '{b} में से {a} मिले', pp_badge_earned: '{date} को मिला', pp_badge_locked: 'अभी नहीं मिला',
   pp_badge_how: 'कैसे मिलेगा', pp_badge_close: 'बंद करें', pp_page: 'पन्ना {n}', pp_jump_badges: 'बैज', pp_jump_stamps: 'मुहरें',
+  pp_shelf_travel: 'सफ़र में', pp_shelf_map: 'नक्शे के लिए', pp_shelf_map_sub: 'दूसरे यात्रियों के साथ {tips} सुझाव और {alerts} अलर्ट साझा किए',
   rc_summary: 'एक नज़र में आपका साल', rc_save: 'तस्वीर सेव करें', rc_share_img: 'मेरा साल कार्ड साझा करें', rc_pause: 'रुका हुआ है। उँगली हटाएँ तो आगे चलेगा।',
   rc_again: 'फिर से देखें', rc_open_passport: 'मेरा पासपोर्ट खोलें', rc_km_short: 'किमी', rc_people_short: 'साथी यात्री',
 }

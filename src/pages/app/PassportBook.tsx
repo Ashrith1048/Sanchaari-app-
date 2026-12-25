@@ -8,7 +8,8 @@ import { fmtDate, img, initials } from '../../lib/format'
 import { Button, Sheet, Spinner, useToast } from '../../components/ui'
 import { FlipBook } from '../../components/FlipBook'
 import { LogoMark } from '../../components/Logo'
-import { BADGES, ALL_BADGES, badgeCard } from '../../lib/badges'
+import { BADGES, badgeCard } from '../../lib/badges'
+import { BadgeShelf } from '../../components/profile/BadgeShelf'
 import { uploadMedia } from '../../lib/upload'
 import { openShare } from '../../components/ShareSheet'
 import { motion, useReducedMotion } from 'motion/react'
@@ -54,7 +55,10 @@ export default function PassportBook() {
   const [p, setP] = useState<Prof | null>(null)
   const [d, setD] = useState<PassportData | null | undefined>(undefined)
   const [share, setShare] = useState<string | null>(null)
-  const [jump, setJump] = useState(0)
+  const [jump, setJumpState] = useState({ to: 0, n: 0 })
+  const setJump = (to: number) => setJumpState((x) => ({ to, n: x.n + 1 }))
+  const [cur, setCur] = useState(0)
+  const [info, setInfo] = useState<string | null>(null)
   useEffect(() => {
     sb.from('sn_profiles').select('id,handle,name,avatar_url').eq('handle', handle!).maybeSingle().then(async ({ data }) => {
       if (!data) { setD(null); return }
@@ -69,9 +73,23 @@ export default function PassportBook() {
   const stamps: { key: string; slug: string | null; name: string; state: string | null; date: string; photos: string[]; via: string }[] = []
   for (const x of d.trips) stamps.push({ key: 'trip' + x.trip_id, slug: x.place_slug, name: (lang === 'hi' && x.place_hi) || x.place || x.title, state: x.state, date: x.start_date, photos: x.photos, via: x.title })
   for (const x of d.places) if (!stamps.some((s) => s.slug === x.slug)) stamps.push({ key: 'post' + x.slug, slug: x.slug, name: (lang === 'hi' && x.name_hi) || x.name, state: x.state, date: x.first, photos: x.photos.filter(Boolean), via: '' })
-  const earned = new Set(d.badges.map((b) => b.badge))
+  const earned = new Map(d.badges.map((b) => [b.badge, b.earned_at] as const))
+  const stampPages = Math.max(1, Math.ceil(stamps.length / 2))
 
   const pages = [
+    // cover
+    <div key="cover" className="-m-6 flex min-h-[520px] flex-col items-center justify-between rounded-[22px] bg-night-950 p-8 text-center text-marigold-400">
+      <div className="text-[10px] font-extrabold uppercase tracking-[.4em] text-marigold-400/70">{t('pp_cover_sub')}</div>
+      <div>
+        <div className="mx-auto grid size-28 place-items-center rounded-full border-[3px] border-double border-marigold-500/70"><LogoMark size={64} tone="light" /></div>
+        <div className="mt-6 font-display text-[34px] uppercase leading-none tracking-[.12em]">Sanchaari</div>
+        <div className="mt-2 text-[13px] font-extrabold uppercase tracking-[.5em]">{t('pp_cover_word')}</div>
+      </div>
+      <div className="space-y-1">
+        <div className="font-mono text-[12px] tracking-[.2em] text-marigold-400/80">№ {String(d.member_no).padStart(6, '0')}</div>
+        <div className="text-[11px] text-white/45">{t('pp_cover_hint')}</div>
+      </div>
+    </div>,
     // identity page
     <div key="id">
       <div className="flex items-center justify-between"><span className="eyebrow text-ink-700">{t('pp_title')}</span><LogoMark size={28} tone="dark" /></div>
@@ -85,7 +103,7 @@ export default function PassportBook() {
         </div>
       </div>
       <div className="mt-6 grid grid-cols-3 gap-2 text-center">
-        <Stat n={stamps.length} l={t('pp_stamps')} onClick={() => setJump(1)} /><Stat n={d.badges.length} l={t('pp_badges')} onClick={() => setJump(-1)} /><Stat n={d.co_travellers} l={t('rc_people')} onClick={mine ? () => nav('/app/trips?tab=past') : undefined} />
+        <Stat n={stamps.length} l={t('pp_stamps')} onClick={() => setJump(2)} /><Stat n={d.badges.length} l={t('pp_badges')} onClick={() => setJump(-1)} /><Stat n={d.co_travellers} l={t('rc_people')} onClick={mine ? () => nav('/app/trips?tab=past') : undefined} />
       </div>
       <div className="mt-4 rounded-2xl border border-ink-900/10 bg-white/50 p-3 text-[13px]"><b>{t('pp_reviewer')}:</b> {t('level_' + d.reviewer.level)} · {d.reviewer.points} pts</div>
       <p className="mt-5 text-[11px] font-semibold text-ink-500">{t('pp_readonly')}</p>
@@ -97,7 +115,7 @@ export default function PassportBook() {
         <div key={'s' + i} className="space-y-5">
           <div className="eyebrow text-ink-500">{t('pp_stamps')} · {String(i + 1).padStart(2, '0')}</div>
           {pair.map((s, k) => { const tone = STAMP_TONES[(i * 2 + k) % STAMP_TONES.length]; return (
-            <Link key={s.key} to={s.slug ? `/app/place/${s.slug}` : '#'} viewTransition className="flex items-center gap-4">
+            <StampRow key={s.key} to={s.slug ? `/app/place/${s.slug}` : null}>
               <StampSeal tone={tone} rot={k ? 8 : -10} delay={0.5 + k * 0.55}>
                 <div className="px-3"><div className="text-[8px] font-extrabold uppercase tracking-[.25em]">Sanchaari</div><div className="font-display text-[19px] leading-none">{s.name}</div><div className="mt-1 text-[8.5px] font-extrabold uppercase tracking-[.14em]">{fmtDate(s.date, lang, { day: 'numeric', month: 'short', year: 'numeric' })}</div></div>
               </StampSeal>
@@ -105,19 +123,11 @@ export default function PassportBook() {
                 <div className="truncate text-[15px] font-bold">{s.name}</div><div className="truncate text-xs text-ink-500">{s.state}{s.via ? ' · ' + s.via : ''}</div>
                 {s.photos.length > 0 && <div className="mt-2 flex -space-x-3">{s.photos.slice(0, 4).map((u, j) => <img key={j} src={img(u, 160)} alt="" className="size-12 rounded-lg border-2 border-[#f4f1ea] object-cover shadow" style={{ transform: `rotate(${(j % 2 ? 1 : -1) * (4 + j)}deg)` }} />)}</div>}
               </div>
-            </Link>) })}
+            </StampRow>) })}
         </div>))),
     // badges page
-    <div key="badges">
-      <div className="eyebrow text-ink-500">{t('pp_badges')}</div>
-      <div className="mt-4 grid grid-cols-3 gap-3">
-        {ALL_BADGES.map((b) => { const B = BADGES[b]; const got = earned.has(b); return (
-          <button key={b} type="button" disabled={!got || !mine} onClick={() => setShare(b)} className={`flex flex-col items-center gap-1.5 text-center ${got ? '' : 'opacity-35 grayscale'}`}>
-            <span className="grid size-16 place-items-center rounded-full border-4 border-double" style={{ borderColor: B.tone, color: B.tone }}><B.icon className="size-7" /></span>
-            <span className="text-[11px] font-bold leading-tight">{t('badge_' + b)}</span>
-          </button>) })}
-      </div>
-      {mine && earned.size > 0 && <p className="mt-5 text-center text-[12px] font-semibold text-ink-500">{t('pp_share_hint')}</p>}
+    <div key="badges"><BadgeShelf earned={earned} tips={d.tips} alerts={d.alerts} onPick={setInfo} />
+      {mine && earned.size > 0 && <p className="mt-3 text-center text-[12px] font-semibold text-ink-500">{t('pp_share_hint')}</p>}
     </div>,
   ]
 
@@ -129,8 +139,14 @@ export default function PassportBook() {
         <div className="flex-1 font-display text-[22px]">{t('pp_title')}</div>
         {mine && <Link to="/app/recap" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-marigold-500 px-4 text-sm font-bold text-ink-900"><BarChart3 className="size-4" />{new Date().getFullYear()}</Link>}
       </div>
-      <p className="relative mb-4 text-center text-[12px] text-white/50">{t('pp_swipe')}</p>
-      <div className="relative"><FlipBook key={jump} pages={pages} start={jump < 0 ? pages.length - 1 : jump} /></div>
+      <div className="relative mb-4 flex items-center justify-center gap-2">
+        {[{ k: 'pp_jump_stamps', to: 2, on: cur >= 2 && cur < 2 + stampPages }, { k: 'pp_jump_badges', to: -1, on: cur === pages.length - 1 }].map((c) => (
+          <button key={c.k} type="button" onClick={() => setJump(c.to)} className={`press h-8 rounded-full px-3.5 text-[12px] font-bold transition-colors ${c.on ? 'bg-marigold-500 text-ink-900' : 'border border-white/15 bg-white/5 text-white/75'}`}>{t(c.k)}</button>
+        ))}
+        <span className="text-[11.5px] text-white/45">{t('pp_swipe')}</span>
+      </div>
+      <div className="relative"><FlipBook key={jump.n} label={t('pp_title')} pages={pages} start={jump.to < 0 ? pages.length - 1 : jump.to} onPage={setCur} /></div>
+      {info && <BadgeInfo badge={info} at={earned.get(info) ?? null} canShare={mine} onClose={() => setInfo(null)} onShare={() => { setShare(info); setInfo(null) }} />}
       {share && <BadgeShare badge={share} prof={p} member={d.member_no} photo={d.trips.flatMap((x) => x.photos).at(-1) ?? p.avatar_url} onClose={() => setShare(null)} onPosted={() => { setShare(null); toast(t('share_sent')) }} />}
     </div>
   )
@@ -178,3 +194,28 @@ function Row({ k, v, big }: { k: string; v: string; big?: boolean }) {
   return <div><div className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-500">{k}</div><div className={`truncate ${big ? 'font-display text-[24px] leading-tight' : 'text-[14px] font-bold'}`}>{v}</div></div>
 }
 function Stat({ n, l, onClick }: { n: number; l: string; onClick?: () => void }) { return <div role={onClick ? 'button' : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick} onKeyDown={(e) => e.key === 'Enter' && onClick?.()} onPointerDownCapture={(e) => onClick && e.stopPropagation()} className={`rounded-2xl bg-ink-900 py-3 text-sand-50 ${onClick ? 'press cursor-pointer' : ''}`}><div className="font-display text-[28px] leading-none">{n}</div><div className="mt-1 text-[10px] font-bold uppercase tracking-wider opacity-70">{l}</div></div> }
+
+function StampRow({ to, children }: { to: string | null; children: React.ReactNode }) {
+  return to ? <Link to={to} viewTransition className="flex items-center gap-4">{children}</Link> : <div className="flex items-center gap-4">{children}</div>
+}
+
+/** What a badge means, when it was earned, or how to earn it. The owner can share an earned badge from here. */
+function BadgeInfo({ badge, at, canShare, onClose, onShare }: { badge: string; at: string | null; canShare: boolean; onClose: () => void; onShare: () => void }) {
+  const { t, lang } = useT(); const B = BADGES[badge]
+  if (!B) return null
+  return (
+    <Sheet open onClose={onClose}>
+      <div className="flex flex-col items-center pb-2 pt-2 text-center">
+        <motion.span initial={{ scale: 0.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }}
+          className={`grid size-24 place-items-center rounded-full border-[6px] border-double ${at ? '' : 'opacity-50 grayscale'}`} style={{ borderColor: B.tone, color: B.tone }}><B.icon className="size-10" /></motion.span>
+        <div className="mt-4 font-display text-[24px] leading-tight">{t('badge_' + badge)}</div>
+        <div className="eyebrow mt-1">{at ? t('pp_badge_earned', { date: fmtDate(at, lang, { day: 'numeric', month: 'short', year: 'numeric' }) }) : t('pp_badge_locked')}</div>
+        <p className="muted mt-3 max-w-xs text-[14px]">{at ? t('badge_d_' + badge) + '.' : `${t('pp_badge_how')}: ${t('badge_d_' + badge)}.`}</p>
+        <div className="mt-5 grid w-full gap-2">
+          {at && canShare && <Button size="lg" onClick={onShare}><Share2 className="size-4" />{t('pp_share')}</Button>}
+          <Button size="lg" variant="outline" onClick={onClose}>{t('pp_badge_close')}</Button>
+        </div>
+      </div>
+    </Sheet>
+  )
+}
