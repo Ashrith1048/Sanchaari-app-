@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
   h_act_fill: '{title} has {n} seats left', h_act_fill_sub: 'Share the trip link with your followers.',
   h_req_waiting_h: 'Requests waiting', h_all_requests: 'All requests', h_upcoming: 'Upcoming trips', h_all_trips: 'All trips',
   h_first_trip_h: 'List your first trip', h_first_trip_p: 'Add the plan day by day, set seats and a price, and publish. Travellers can ask for a seat straight away.',
-  h_trip_on_now: 'On now', h_trip_tomorrow: 'Starts tomorrow', h_trip_in_days: 'In {n} days',
+  h_trip_on_now: 'On now', h_trip_ended: 'Ended {d}', h_trip_tomorrow: 'Starts tomorrow', h_trip_in_days: 'In {n} days',
 
   h_trips_title: 'Your trips', h_tab_upcoming: 'Upcoming', h_tab_draft: 'Drafts', h_tab_past: 'Past', h_tab_cancelled: 'Cancelled',
   h_tab_empty_upcoming: 'No upcoming trips right now.', h_tab_empty_draft: 'No drafts. Trips you save as drafts appear here.', h_tab_empty_past: 'Trips you have run will appear here.', h_tab_empty_cancelled: 'No cancelled trips.',
@@ -107,7 +107,7 @@ export const hi: Record<string, string> = {
   h_act_fill: '{title} में {n} सीटें बाकी हैं', h_act_fill_sub: 'अपने फ़ॉलोअर्स के साथ ट्रिप का लिंक शेयर करें।',
   h_req_waiting_h: 'इंतज़ार में अनुरोध', h_all_requests: 'सभी अनुरोध', h_upcoming: 'आने वाली यात्राएँ', h_all_trips: 'सभी यात्राएँ',
   h_first_trip_h: 'अपनी पहली यात्रा जोड़ें', h_first_trip_p: 'दिन के हिसाब से प्लान, सीटें और कीमत जोड़कर पब्लिश करें। यात्री तुरंत सीट माँग सकते हैं।',
-  h_trip_on_now: 'अभी चल रही है', h_trip_tomorrow: 'कल शुरू', h_trip_in_days: '{n} दिन में',
+  h_trip_on_now: 'अभी चल रही है', h_trip_ended: '{d} को खत्म', h_trip_tomorrow: 'कल शुरू', h_trip_in_days: '{n} दिन में',
 
   h_trips_title: 'आपकी यात्राएँ', h_tab_upcoming: 'आने वाली', h_tab_draft: 'ड्राफ़्ट', h_tab_past: 'पिछली', h_tab_cancelled: 'रद्द',
   h_tab_empty_upcoming: 'अभी कोई आने वाली यात्रा नहीं है।', h_tab_empty_draft: 'कोई ड्राफ़्ट नहीं। ड्राफ़्ट के रूप में सेव की गई यात्राएँ यहाँ दिखेंगी।', h_tab_empty_past: 'आपकी चलाई यात्राएँ यहाँ दिखेंगी।', h_tab_empty_cancelled: 'कोई रद्द यात्रा नहीं।',

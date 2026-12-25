@@ -3,7 +3,7 @@ import { useReducedMotion, motion } from 'motion/react'
 import { Inbox, FileEdit, Clock, MessageSquare, Megaphone, UserCheck, ChevronRight, CheckCircle2, CalendarDays, Plus } from 'lucide-react'
 import type { Counts, Trip } from '../../lib/supabase'
 import { useT } from '../../lib/i18n'
-import { fmtRange, img, inr, todayIST } from '../../lib/format'
+import { fmtDate, fmtRange, img, inr, todayIST } from '../../lib/format'
 import { seatsLeft } from '../cards'
 import { Button } from '../ui'
 import { FillBar } from './CountUp'
@@ -15,7 +15,8 @@ export function UpcomingTripCard({ trip, counts, i = 0 }: { trip: Trip; counts?:
   const l = seatsLeft(trip, counts); const taken = Math.max(0, trip.seats_total - l.total)
   const d = daysUntil(trip.start_date, todayIST())
   const cover = trip.cover_url ?? trip.place?.photo_url
-  const when = d <= 0 ? t('h_trip_on_now') : d === 1 ? t('h_trip_tomorrow') : t('h_trip_in_days', { n: d })
+  const today = todayIST()
+  const when = trip.end_date < today ? t('h_trip_ended', { d: fmtDate(trip.end_date, lang) }) : d <= 0 ? t('h_trip_on_now') : d === 1 ? t('h_trip_tomorrow') : t('h_trip_in_days', { n: d })
   return (
     <motion.div initial={reduce ? false : { opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 26, delay: Math.min(i, 5) * 0.06 }}>
       <Link to={`/host/trips/${trip.id}`} className="card press block overflow-hidden">
