@@ -106,7 +106,7 @@ export default function Explore() {
       </div>
       <SearchSheet open={searching} initial={q} places={places} trips={trips} onClose={(v) => { setSearching(false); if (v != null) setQ(v) }} />
       <GuestBanner />
-      {tab === 'trips' && !filtersOn && <ExploreHome places={places} trips={trips} onVibe={setVibe} />}
+      {tab === 'trips' && !filtersOn && <ExploreHome places={places} trips={trips} onVibe={(v) => { setVibe(v); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) }} onWeekend={() => { setWhen('wk1'); scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }) }} />}
       {!filtersOn && <div className="grid grid-cols-2 gap-3 px-5 pt-4">
         <Link to="/app/map" viewTransition className="group relative overflow-hidden rounded-3xl bg-night-900 p-5 text-white">
           <div className="pointer-events-none absolute -right-6 -top-6 size-24 rounded-full bg-marigold-500/30 blur-2xl transition group-hover:scale-125" />
@@ -176,7 +176,7 @@ function NoMatch({ onClear, places }: { onClear: () => void; places: Place[] }) 
 const VIBE_ICON: Record<string, typeof Mountain> = { trek: Mountain, beach: Waves, slow: Leaf, budget: Wallet, ride: Bike, culture: Landmark, food: Soup, nature: Trees, mountains: MountainSnow }
 
 /** What Explore opens on: places people are heading to, and a way in by vibe. */
-function ExploreHome({ places, trips, onVibe }: { places: Place[]; trips: Trip[] | null; onVibe: (v: string) => void }) {
+function ExploreHome({ places, trips, onVibe, onWeekend }: { places: Place[]; trips: Trip[] | null; onVibe: (v: string) => void; onWeekend: () => void }) {
   const { t, lang } = useT()
   const reduce = useReducedMotion()
   const n = (slug: string) => trips?.filter((x) => x.place_slug === slug).length ?? 0
@@ -184,6 +184,8 @@ function ExploreHome({ places, trips, onVibe }: { places: Place[]; trips: Trip[]
   // which pulled the row past its first card
   const ranked = useMemo(() => !trips ? [] : [...places].filter((p) => p.photo_url).sort((a, b) => n(b.slug) - n(a.slug)).slice(0, 8), [places, trips]) // eslint-disable-line
   const row = useRef<HTMLDivElement>(null)
+  const sat = weekends(1)[0]
+  const wk = trips?.filter((x) => fitsWeekend(x.start_date, x.end_date, sat)).length ?? 0
   useLayoutEffect(() => { if (row.current) row.current.scrollLeft = 0 }, [ranked])
   return (
     <div className="pt-6">
@@ -203,6 +205,12 @@ function ExploreHome({ places, trips, onVibe }: { places: Place[]; trips: Trip[]
             </motion.div>)
         })}
       </div>
+      {wk > 0 && <motion.button onClick={onWeekend} initial={{ opacity: 0, y: reduce ? 0 : 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: reduce ? 0 : 0.3, type: 'spring', stiffness: 320, damping: 28 }}
+        className="relative mx-5 mt-6 flex w-[calc(100%-2.5rem)] items-center gap-4 overflow-hidden rounded-3xl bg-marigold-500 p-5 text-left text-ink-900">
+        <span className="font-display text-[44px] leading-none tabular-nums">{wk}</span>
+        <span className="min-w-0 flex-1"><span className="block font-display text-[19px] leading-tight">{t(wk === 1 ? 'xp_wknd_one' : 'xp_wknd_many', { n: wk })}</span><span className="block text-[13px] font-semibold opacity-70">{t('xp_wknd_cta')}</span></span>
+        <ArrowRight className="size-5 shrink-0" />
+      </motion.button>}
       <h2 className="mt-8 px-5 font-display text-[22px] font-semibold leading-tight">{t('ex_by_vibe')}</h2>
       <div className="mt-4 grid grid-cols-3 gap-2.5 px-5">
         {VIBES.map((v, k) => { const I = VIBE_ICON[v] ?? Mountain; return (

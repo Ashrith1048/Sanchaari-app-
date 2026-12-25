@@ -48,6 +48,7 @@ export default function Place() {
     sb.rpc('sn_place_page', { p_slug: slug! }).then(({ data }) => { if (live) setPd(data as PlaceData) })
     return () => { live = false }
   }, [slug, me?.profile.id, load])
+  useEffect(() => { if (!p) return; const prev = document.title; document.title = `${lang === 'hi' ? p.name_hi || p.name : p.name} · Sanchaari`; return () => { document.title = prev } }, [p, lang])
   useEffect(() => { sb.from('sn_places').select('*').order('sort').then(({ data }) => setAll((data ?? []) as P[])) }, [])
 
   // parallax: the photo drifts slower than the page and stretches a little on pull-down

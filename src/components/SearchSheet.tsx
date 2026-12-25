@@ -42,7 +42,7 @@ export function SearchSheet({ open, onClose, places, trips, initial = '' }: { op
   useEffect(() => {
     if (!open) return
     setQ(initial); setCursor(-1)
-    const h = setTimeout(() => input.current?.focus(), reduce ? 0 : 120)
+    const h = setTimeout(() => { input.current?.focus(); input.current?.select() }, reduce ? 0 : 120)
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'
     return () => { clearTimeout(h); document.body.style.overflow = prev }
   }, [open]) // eslint-disable-line

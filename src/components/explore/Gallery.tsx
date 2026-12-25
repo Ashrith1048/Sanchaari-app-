@@ -64,7 +64,7 @@ export function Lightbox({ shots, start, onClose }: { shots: Shot[]; start: numb
     <motion.div className="fixed inset-0 z-[70] flex flex-col bg-black text-white" role="dialog" aria-modal aria-label={t('pl_photo_of', { i: i + 1, n })}
       initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduce ? 0 : 0.2 }}>
       <div className="safe-t flex items-center justify-between px-3 pt-3">
-        <button onClick={onClose} className="grid size-11 place-items-center rounded-full bg-white/10 active:scale-90" aria-label={t('close')}><X className="size-5" /></button>
+        <button autoFocus onClick={onClose} className="grid size-11 place-items-center rounded-full bg-white/10 active:scale-90" aria-label={t('close')}><X className="size-5" /></button>
         <span className="text-[13px] font-bold tabular-nums text-white/70">{i + 1} / {n}</span>
         {s.post_id ? <Link to={`/app/p/${s.post_id}`} onClick={onClose} className="inline-flex h-11 items-center gap-1 rounded-full bg-white/10 px-4 text-[13px] font-bold">{t('pl_open_post')}<ArrowUpRight className="size-4" /></Link> : <span className="w-11" />}
       </div>
