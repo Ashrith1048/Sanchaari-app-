@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from 'motion/react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { MapPin, MoreHorizontal, Settings, Lock, MessageCircle, Flag, Ban, Star, Grid3x3, Ticket, ArrowRight, BarChart3 } from 'lucide-react'
+import { MapPin, MoreHorizontal, Settings, Lock, MessageCircle, Flag, Ban, Star, Grid3x3, Ticket, ArrowRight, BarChart3, Share2 } from 'lucide-react'
 import { LogoMark } from '../../components/Logo'
 import { completion, tasteLabel, vibeMatch, type Taste } from '../../lib/vibe'
 import { sb, TRIP_SELECT, POST_SELECT, seatCounts, type Counts, type Post, type Trip } from '../../lib/supabase'
@@ -19,6 +19,7 @@ import { TripCard } from '../../components/cards'
 import { FallingChips } from '../../components/FallingChips'
 import { PeggedPostcards, type Card as Postcard } from '../../components/Postcards'
 import { ReportSheet } from '../../components/ReportSheet'
+import { openShare } from '../../components/ShareSheet'
 import { useGuestGate } from '../../components/AppShell'
 
 type P = {
@@ -124,6 +125,7 @@ export default function Profile() {
             <Button className="flex-1" variant={p.is_following ? 'outline' : 'primary'} onClick={follow}>{p.is_following ? t('following') : t('follow')}</Button>
             <Button variant="outline" className="flex-1" onClick={() => message()}><MessageCircle className="size-4" />{t('message')}</Button>
           </>}
+          {!p.blocked && !p.blocked_me && <button type="button" aria-label={t('pf_share')} title={t('pf_share')} onClick={() => openShare(`/app/u/${p.handle}`, t('pf_share_title', { name: p.name || '@' + p.handle }))} className="press grid size-12 shrink-0 place-items-center rounded-xl border border-sand-200 bg-white hover:bg-sand-100 dark:border-white/12 dark:bg-white/[.03] dark:hover:bg-white/[.07]"><Share2 className="size-4" /></button>}
         </div>
         {p.blocked && <p className="muted mt-3 text-sm">{t('blocked_note')}</p>}
         {!p.can_see && <p className="mt-4 flex items-center gap-2 rounded-xl bg-sand-100 px-3.5 py-3 text-sm dark:bg-night-800"><Lock className="size-4" />{t('private_profile')}</p>}
