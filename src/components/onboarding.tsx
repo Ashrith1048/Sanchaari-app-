@@ -91,7 +91,7 @@ export function RoadProgress({ step, total, reduce }: { step: number; total: num
 export function SoundToggle({ className = '' }: { className?: string }) {
   const [on, setOn] = useState(soundOn())
   return (
-    <button type="button" onClick={() => { const n = !on; setSoundOn(n); setOn(n); if (n) { unlockAudio(); play('pop') } }}
+    <button type="button" onClick={() => { const n = !on; setSoundOn(n); setOn(n); if (n) unlockAudio(); buzz(6) }}
       aria-label={on ? 'Turn sound off' : 'Turn sound on'} aria-pressed={on}
       className={`grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 text-white/80 backdrop-blur active:scale-90 ${className}`}>
       {on ? <Volume2 className="size-5" /> : <VolumeX className="size-5" />}
@@ -208,13 +208,13 @@ function Confetti() {
   )
 }
 
-/** A number that counts up with a soft tick for each step. */
+/** A number that counts up. Silent: the one sound in the app is the city stamp. */
 export function TickUp({ to, onDone }: { to: number; onDone?: () => void }) {
   const [n, setN] = useState(0)
   useEffect(() => {
     const steps = Math.min(to, 18); let i = 0
     const id = window.setInterval(() => {
-      i++; const v = i >= steps ? to : Math.round((to * i) / steps); setN(v); play('tick', { pitch: 0.8 + i * 0.03 })
+      i++; const v = i >= steps ? to : Math.round((to * i) / steps); setN(v)
       if (i >= steps) { window.clearInterval(id); onDone?.() }
     }, 55)
     return () => window.clearInterval(id)
@@ -246,6 +246,12 @@ export function CitySlam({ city, local, onDone }: { city: string; local?: string
         animate={hit && !reduce ? { x: [0, -16, 12, -8, 5, 0], y: [0, 10, -7, 4, -2, 0], rotate: [0, -1.4, 1, -0.5, 0] } : {}}
         transition={{ duration: 0.5 }}>
         {hit && !reduce && <>
+          {/* a camera-flash at impact, a second shock ring and a dust cloud behind the ink */}
+          {createPortal(<motion.div className="pointer-events-none fixed inset-0 z-[121] bg-[#fff7dc]" initial={{ opacity: 0.4 }} animate={{ opacity: 0 }} transition={{ duration: 0.45, ease: 'easeOut' }} />, document.body)}
+          <motion.span className="absolute left-1/2 top-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(120,100,70,.35),transparent_65%)]"
+            initial={{ scale: 0.8, opacity: 0.9 }} animate={{ scale: 2.8, opacity: 0 }} transition={{ duration: 1.1, ease: 'easeOut' }} />
+          <motion.span className="absolute left-1/2 top-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-2" style={{ borderColor: '#ffc400' }}
+            initial={{ scale: 1, opacity: 0.8 }} animate={{ scale: 3.1, opacity: 0 }} transition={{ duration: 0.9, delay: 0.08, ease: 'easeOut' }} />
           <motion.span className="absolute left-1/2 top-1/2 size-56 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px]" style={{ borderColor: ink }}
             initial={{ scale: 0.9, opacity: 0.7 }} animate={{ scale: 2.4, opacity: 0 }} transition={{ duration: 0.7, ease: 'easeOut' }} />
           {Array.from({ length: 14 }, (_, k) => { const ang = (k / 14) * Math.PI * 2 + (k % 3) * 0.3; const r = 130 + (k % 4) * 28; const d = 5 + (k % 4) * 2; return (
