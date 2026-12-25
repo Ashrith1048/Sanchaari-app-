@@ -21,8 +21,10 @@ export function OtpInput({ value, onChange, onComplete, length = 6, error, autoF
     return v
   }
   const put = (i: number, raw: string) => {
-    const d = raw.replace(/\D/g, '')
+    let d = raw.replace(/\D/g, '')
     if (!d) return
+    // typing into a box that already holds a digit: keep only the new digit
+    if (d.length === 2 && digits[i] && d.includes(digits[i])) d = d[0] === digits[i] ? d[1] : d[0]
     if (d.length > 1) { const v = commit(d); focus(v.length); return } // autofill or fast typing
     const arr = digits.slice(); arr[i] = d
     const v = commit(arr.join('').slice(0, length))
@@ -51,7 +53,7 @@ export function OtpInput({ value, onChange, onComplete, length = 6, error, autoF
             inputMode="numeric" pattern="[0-9]*" maxLength={length} autoComplete={i === 0 ? 'one-time-code' : 'off'}
             aria-label={`${label} ${i + 1}`}
             onChange={(e) => put(i, e.target.value)} onKeyDown={(e) => onKey(i, e)} onPaste={onPaste}
-            onFocus={(e) => e.target.select()}
+            onFocus={(e) => { if (i > value.length) { focus(value.length); return } e.target.select() }}
             className={`h-14 w-full min-w-0 rounded-2xl border bg-white text-center font-display text-[24px] tabular-nums outline-none transition focus:ring-4 dark:bg-night-800 ${error ? 'border-red-500 focus:ring-red-500/20' : d ? 'border-ink-900 dark:border-marigold-500' : 'border-sand-200 dark:border-white/10'} focus:border-teal-600 focus:ring-teal-600/15 dark:focus:border-marigold-400 dark:focus:ring-marigold-400/15`} />
         ))}
       </motion.div>
