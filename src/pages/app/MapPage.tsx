@@ -27,6 +27,9 @@ import { arc, cometGradient, HEAT_STOPS, INDIA_BOUNDS, kmBetween, reducedMotion,
 const ACCENT = '#FFC400'
 const CHALK = '#F4F1EA'
 const TARMAC = '#17150F'
+// routes are split into a few groups whose comets run out of step, so the country feels alive rather than drilled
+const COMETS = 3
+const cometIds = Array.from({ length: COMETS }, (_, i) => 'flows-comet-' + i)
 
 export default function MapPage() {
   const { t, lang } = useT(); const { me } = useAuth(); const nav = useNavigate(); const toast = useToast()
@@ -36,6 +39,7 @@ export default function MapPage() {
   const map = useRef<MLMap | null>(null)
   const [data, setData] = useState<MapData | null>(null)
   const dataRef = useRef<MapData | null>(null); dataRef.current = data
+  const placeRef = useRef<MapPlace | null>(null)
   const [cities, setCities] = useState<City[]>([])
   const [ready, setReady] = useState(false)
   const [introDone, setIntroDone] = useState(false)
@@ -43,6 +47,7 @@ export default function MapPage() {
   const [on, setOn] = useState<Record<LayerKey, boolean>>(() => Object.fromEntries(ALL_LAYERS.map((k) => [k, true])) as Record<LayerKey, boolean>)
   const [panel, setPanel] = useState(false)
   const [place, setPlace] = useState<MapPlace | null>(null)
+  placeRef.current = place
   const [alert, setAlert] = useState<MapAlert | null>(null)
   const [focus, setFocus] = useState<City | null>(null)
   const [report, setReport] = useState(false)
@@ -64,7 +69,7 @@ export default function MapPage() {
       const to = toP ? { lat: toP.lat, lng: toP.lng } : findCity(cities, f.to_name); if (!to) return null
       if (Math.abs(from.lat - to.lat) + Math.abs(from.lng - to.lng) < 0.05) return null
       return { type: 'Feature' as const, properties: { n: f.n, from: f.from_city, to: f.to_name }, geometry: { type: 'LineString' as const, coordinates: arc([from.lng, from.lat], [to.lng, to.lat]) } }
-    }).filter((x): x is NonNullable<typeof x> => !!x) : []
+    }).filter((x): x is NonNullable<typeof x> => !!x).map((f, i) => ({ ...f, properties: { ...f.properties, g: i % COMETS } })) : []
     const ends = flows.map((f) => ({ type: 'Feature' as const, properties: { n: f.properties.n }, geometry: { type: 'Point' as const, coordinates: f.geometry.coordinates[f.geometry.coordinates.length - 1] } }))
     const people = data.flows.reduce((x, f) => x + f.n, 0)
     const places = data.places.map((p) => ({ type: 'Feature' as const, properties: { slug: p.slug, name: lang === 'hi' ? p.name_hi || p.name : p.name, w: p.posts * 2 + p.travellers * 3 + p.trips * 2 + p.tips + 1, trips: p.trips }, geometry: { type: 'Point' as const, coordinates: [p.lng, p.lat] } }))
@@ -117,13 +122,11 @@ export default function MapPage() {
   }, [noGL])
 
   // data layers, added once and then updated in place
-  const wired = useRef(false)
   useEffect(() => {
     const m = map.current; if (!m || !ready || !geo) return
     const set = (id: string, d: unknown, extra: Record<string, unknown> = {}) => { const s = m.getSource(id) as GeoJSONSource | undefined; if (s) s.setData(d as never); else m.addSource(id, { type: 'geojson', data: d as never, ...extra } as never) }
     set('flows', geo.flows, { lineMetrics: true }); set('flow-ends', geo.ends); set('places', geo.places); set('alerts', geo.alerts)
-    if (wired.current) return
-    wired.current = true
+    if (m.getLayer('heat')) return
     m.addLayer({ id: 'heat', type: 'heatmap', source: 'places', maxzoom: 12, paint: {
       'heatmap-weight': ['interpolate', ['linear'], ['get', 'w'], 0, 0.3, 20, 1],
       'heatmap-intensity': ['interpolate', ['linear'], ['zoom'], 3, 1.5, 9, 3],
@@ -132,7 +135,7 @@ export default function MapPage() {
       'heatmap-color': ['interpolate', ['linear'], ['heatmap-density'], ...HEAT_STOPS.flat()] as never,
     } })
     m.addLayer({ id: 'flows-base', type: 'line', source: 'flows', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': ACCENT, 'line-opacity': 0.26, 'line-width': ['interpolate', ['linear'], ['get', 'n'], 1, 1, 10, 3] } })
-    m.addLayer({ id: 'flows-comet', type: 'line', source: 'flows', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': ['interpolate', ['linear'], ['get', 'n'], 1, 2.2, 10, 5], 'line-blur': 0.6, 'line-gradient': cometGradient(0.6, ACCENT) as never } })
+    cometIds.forEach((id, g) => m.addLayer({ id, type: 'line', source: 'flows', filter: ['==', ['get', 'g'], g], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-width': ['interpolate', ['linear'], ['get', 'n'], 1, 2.2, 10, 5], 'line-blur': 0.6, 'line-gradient': cometGradient(0.35 + g * 0.25, ACCENT) as never } }))
     m.addLayer({ id: 'flow-ends', type: 'circle', source: 'flow-ends', paint: { 'circle-radius': 2.5, 'circle-color': ACCENT, 'circle-opacity': 0.8 } })
     m.addLayer({ id: 'trip-rings', type: 'circle', source: 'places', filter: ['>', ['get', 'trips'], 0], paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 7, 9, 16], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-width': 1.5, 'circle-stroke-color': ACCENT, 'circle-stroke-opacity': 0.75 } })
     m.addLayer({ id: 'places', type: 'circle', source: 'places', paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 3, 3.5, 9, 9], 'circle-color': CHALK, 'circle-stroke-width': 2, 'circle-stroke-color': TARMAC } })
@@ -150,7 +153,15 @@ export default function MapPage() {
     pick('alerts', (f) => { const a = dataRef.current?.alerts.find((x) => x.id === f.properties.id); if (a) { lastAlertTap = Date.now(); setPanel(false); setPlace(null); setFocus(null); setAlert(a); try { navigator.vibrate?.([8, 30, 8]) } catch { /* ignore */ } } })
     pick('places', (f) => {
       if (Date.now() - lastAlertTap < 300) return
-      const p = dataRef.current?.places.find((x) => x.slug === f.properties.slug); if (p) selectPlace(p)
+      const p = dataRef.current?.places.find((x) => x.slug === f.properties.slug); if (!p) return
+      // a second tap on the chosen place opens its page with photos
+      if (placeRef.current?.slug === p.slug) { nav(`/app/place/${p.slug}`, { viewTransition: true }); return }
+      selectPlace(p)
+    })
+    // a tap on open map closes the place or alert card
+    m.on('click', (e) => {
+      const hit = m.queryRenderedFeatures(e.point, { layers: ['places', 'alerts', 'trip-rings'].filter((id) => m.getLayer(id)) })
+      if (!hit.length) { setPlace(null); setAlert(null) }
     })
   }, [ready, geo]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -164,7 +175,9 @@ export default function MapPage() {
       if (document.hidden || (frame++ & 1)) return // about 30 updates a second is plenty
       const s = (now - t0) / 1000
       try {
-        if (m.getLayer('flows-comet') && m.getLayoutProperty('flows-comet', 'visibility') !== 'none') m.setPaintProperty('flows-comet', 'line-gradient', cometGradient(((s / 2.8) % 1) * 1.25 - 0.05, ACCENT) as never)
+        cometIds.forEach((id, g) => {
+          if (m.getLayer(id) && m.getLayoutProperty(id, 'visibility') !== 'none') m.setPaintProperty(id, 'line-gradient', cometGradient((((s + g * 1.1) / 3.2) % 1) * 1.3 - 0.05, ACCENT) as never)
+        })
         if (m.getLayer('heat') && frame % 4 === 0) { const k = 1 + 0.16 * Math.sin(s * 1.6); m.setPaintProperty('heat', 'heatmap-intensity', ['interpolate', ['linear'], ['zoom'], 3, 1.5 * k, 9, 3 * k]) }
         if (m.getLayer('alerts-halo')) { const ph = (s / 1.8) % 1; m.setPaintProperty('alerts-halo', 'circle-radius', 9 + ph * 16); m.setPaintProperty('alerts-halo', 'circle-opacity', 0.42 * (1 - ph)) }
       } catch { /* the map is being torn down */ }
@@ -177,7 +190,7 @@ export default function MapPage() {
   useEffect(() => {
     const m = map.current; if (!m || !ready || !m.getLayer('heat')) return
     const vis = (id: string, v: boolean) => { if (m.getLayer(id)) m.setLayoutProperty(id, 'visibility', v ? 'visible' : 'none') }
-    vis('flows-base', on.travel); vis('flows-comet', on.travel); vis('flow-ends', on.travel); vis('heat', on.photos); vis('trip-rings', on.trips)
+    vis('flows-base', on.travel); cometIds.forEach((id) => vis(id, on.travel)); vis('flow-ends', on.travel); vis('heat', on.photos); vis('trip-rings', on.trips)
     const kinds = (['scam', 'road', 'weather'] as const).filter((k) => on[k])
     for (const id of ['alerts', 'alerts-halo']) m.setFilter(id, ['in', ['get', 'kind'], ['literal', kinds]])
   }, [on, ready, geo])
@@ -196,10 +209,16 @@ export default function MapPage() {
     try { navigator.vibrate?.(8) } catch { /* ignore */ }
   }
 
+  const handled = useRef<string | null>(null)
   // deep links: ?place= opens that place, ?city= flies to the city and shows what is around it
   useEffect(() => {
     const m = map.current; if (!m || !ready || !introDone || !data) return
     const slug = sp.get('place'); const city = sp.get('city')
+    // run once per link, so a vote or a data refresh never moves the camera again
+    const key = sp.toString()
+    if (handled.current === key) return
+    if (city && !slug && !cities.length) return // wait for the city list
+    handled.current = key
     cityMarker.current?.remove(); cityMarker.current = null
     const dur = reducedMotion() ? 0 : 2200
     if (slug) {
@@ -248,7 +267,11 @@ export default function MapPage() {
   const alertPlace = alert?.place_slug ? data?.places.find((p) => p.slug === alert.place_slug) : null
   const sheetOpen = !!(place || alert || focus)
 
-  if (noGL) return <MapList data={data} people={geo?.people ?? 0} onBack={goBack} note={t('map_nogl')} near={focus} />
+  const cityParam = sp.get('city')
+  const near = focus ?? (cityParam && cities.length ? findCity(cities, cityParam) : null)
+  const jump = (c: string | null) => { const n = new URLSearchParams(sp); n.delete('place'); if (c) n.set('city', c); else n.delete('city'); if (c) setSp(n, { replace: true }); else showIndia() }
+
+  if (noGL) return <MapList data={data} people={geo?.people ?? 0} onBack={goBack} note={t('map_nogl')} near={near} />
   return (
     <div className="fixed inset-0 z-40 overflow-hidden bg-night-950 lg:relative lg:h-dvh">
       {/* the map box is absolutely sized by a fixed or full-height parent, with a floor so it can never collapse */}
@@ -280,6 +303,21 @@ export default function MapPage() {
         <button type="button" onClick={() => setList(true)} className="pointer-events-auto grid size-11 place-items-center rounded-full border border-white/12 bg-night-950/70 text-white backdrop-blur-xl active:scale-90" aria-label={t('map_list')}><List className="size-5" /></button>
         <button type="button" onClick={() => setPanel((x) => !x)} className={`pointer-events-auto grid size-11 place-items-center rounded-full border backdrop-blur-xl active:scale-90 ${panel ? 'border-marigold-500 bg-marigold-500 text-ink-900' : 'border-white/12 bg-night-950/70 text-white'}`} aria-label={t('map_layers')} aria-expanded={panel}><Layers className="size-5" /></button>
       </div>
+
+      {/* quick jumps to the launch cities */}
+      <AnimatePresence>{introDone && !place && !alert && !panel && (
+        <motion.div key="chips" initial={{ opacity: 0, y: still ? 0 : -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: still ? 0 : 0.3 }}
+          className="absolute inset-x-0 top-[calc(env(safe-area-inset-top)+70px)] z-10 flex gap-2 overflow-x-auto px-3 pb-1 [scrollbar-width:none]">
+          {([null, 'Bengaluru', 'Hyderabad', 'Chennai', 'Mumbai'] as const).map((c) => {
+            const active = c ? focus?.name === c || cityParam === c : !focus && !cityParam
+            return (
+              <button type="button" key={c ?? 'all'} onClick={() => jump(c)} aria-pressed={active}
+                className={`h-9 shrink-0 rounded-full border px-3.5 text-[13px] font-semibold backdrop-blur-xl transition active:scale-95 ${active ? 'border-marigold-500 bg-marigold-500 text-ink-900' : 'border-white/12 bg-night-950/70 text-white'}`}>
+                {c ? t('map_city_' + c.toLowerCase()) : t('map_all_india_short')}
+              </button>)
+          })}
+        </motion.div>)}
+      </AnimatePresence>
 
       <AnimatePresence>{panel && <LayerPanel on={on} setOn={(k) => setOn((x) => ({ ...x, [k]: !x[k] }))} counts={counts} onClose={() => setPanel(false)} />}</AnimatePresence>
 
@@ -341,7 +379,7 @@ export default function MapPage() {
 
       <AnimatePresence>{list && (
         <motion.div key="list" initial={{ opacity: 0, y: still ? 0 : 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: still ? 0 : 30 }} transition={{ duration: still ? 0 : 0.3 }} className="absolute inset-0 z-50 overflow-y-auto bg-night-950">
-          <MapList data={data} people={geo?.people ?? 0} onBack={() => setList(false)} onMap={() => setList(false)} near={focus} />
+          <MapList data={data} people={geo?.people ?? 0} onBack={() => setList(false)} onMap={() => setList(false)} near={near} />
         </motion.div>)}
       </AnimatePresence>
 
