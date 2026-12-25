@@ -162,7 +162,7 @@ export default function Profile() {
       {cards.length > 0 && <section className="mt-8 px-5"><h2 className="font-semibold">{t('pc_title')}</h2><p className="muted text-sm">{t('pc_sub', { n: cards.length })}</p><PeggedPostcards cards={cards} /></section>}
       {p.can_see && <>
         <LayoutGroup id={'pf-' + p.id}>
-          <div id="pf-tabs" role="tablist" className="sticky top-16 z-10 mt-6 flex scroll-mt-16 border-b hairline bg-sand-50/90 backdrop-blur-xl dark:bg-night-950/85">
+          <div id="pf-tabs" role="tablist" className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-10 mt-6 flex scroll-mt-20 border-b hairline bg-sand-50/90 backdrop-blur-xl dark:bg-night-950/85">
             <TabBtn on={tab === 'posts'} onClick={() => setTab('posts')} icon={<Grid3x3 className="size-4" />} label={t('posts')} n={p.posts} />
             <TabBtn on={tab === 'trips'} onClick={() => setTab('trips')} icon={<Ticket className="size-4" />} label={isHost ? t('pf_hosting') : t('pf_travelled')} n={isHost ? trips.length : done.length} />
           </div>
