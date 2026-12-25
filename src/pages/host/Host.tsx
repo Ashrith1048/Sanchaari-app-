@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { LayoutDashboard, Ticket, Inbox, Wallet, Bell, UserRound, Plus, LogOut, ExternalLink, MessageSquare, AlertTriangle, Users, IndianRupee, Armchair, Tag, Link2, Pencil, Star, ClipboardCheck, ShieldCheck, BadgeCheck } from 'lucide-react'
 import { sb, TRIP_SELECT, seatCounts, type Counts, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
@@ -7,7 +7,7 @@ import { useT } from '../../lib/i18n'
 import { fmtRange, inr, todayIST } from '../../lib/format'
 import { Logo } from '../../components/Logo'
 import { LangSwitch } from '../../components/LangSwitch'
-import { Avatar, Button, Empty, Field, Sheet, Spinner, useToast } from '../../components/ui'
+import { Avatar, Button, Empty, Field, Sheet, Shimmer, Spinner, useToast } from '../../components/ui'
 import { TripForm } from '../../components/TripForm'
 import { seatsLeft } from '../../components/cards'
 import { CityInput } from '../../components/CityInput'
@@ -129,10 +129,10 @@ export function HostDashboard() {
       <p className="muted text-sm font-semibold">{greet(t)}</p>
       <h1 className="font-display text-3xl font-semibold">{t('h_hi', { name: me?.profile.name.split(' ')[0] ?? '' })}</h1>
       <p className="muted">{t('h_dash_sub')}</p>
-      {!s ? <Spinner /> : <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {!s ? <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">{[0, 1, 2, 3].map((i) => <Shimmer key={i} className="h-28 rounded-2xl" />)}</div> : <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <HostStat label={t('h_s_live')} value={s.trips_live} icon={<Ticket className="size-4" />} to="/host/trips" />
         <HostStat label={t('h_s_waiting')} value={s.requests} icon={<Inbox className="size-4" />} accent={s.requests > 0} hint={s.requests > 0 ? t('h_s_waiting_hint') : undefined} to="/host/requests" />
-        <HostStat label={t('h_s_travellers')} value={s.travellers} icon={<Users className="size-4" />} hint={s.reviews > 0 && s.rating != null ? <span className="inline-flex items-center gap-1"><Star className="size-3 fill-marigold-500 text-marigold-500" />{t('h_s_rating', { r: Number(s.rating).toFixed(1), n: s.reviews })}</span> : undefined} to="/host/trips" />
+        <HostStat label={t('h_s_travellers')} value={s.travellers} icon={<Users className="size-4" />} hint={s.reviews > 0 && s.rating != null ? <span className="inline-flex items-center gap-1"><Star className="size-3 fill-marigold-500 text-marigold-500" />{t('h_s_rating', { r: Number(s.rating).toFixed(1), n: s.reviews })}</span> : undefined} to="/host/requests?tab=confirmed" />
         <HostStat label={t('h_s_payout')} value={s.payout} money icon={<IndianRupee className="size-4" />} hint={t('h_s_payout_hint', { pct: s.margin_pct })} to="/host/payouts" />
       </div>}
       <section className="mt-8"><h2 className="flex items-center gap-2 text-lg font-semibold"><ClipboardCheck className="size-5 text-marigold-500" />{t('h_needs')}</h2>
@@ -166,7 +166,11 @@ export function HostTrips() {
 type ReqTab = 'requested' | 'approved' | 'confirmed' | 'all'
 export function HostRequests() {
   const { t } = useT()
-  const [rows, setRows] = useState<HReq[] | null>(null); const [tab, setTab] = useState<ReqTab>('requested')
+  const [sp, setSp] = useSearchParams()
+  const [rows, setRows] = useState<HReq[] | null>(null)
+  const q = sp.get('tab') as ReqTab | null
+  const tab: ReqTab = q && ['requested', 'approved', 'confirmed', 'all'].includes(q) ? q : 'requested'
+  const setTab = (k: ReqTab) => setSp(k === 'requested' ? {} : { tab: k }, { replace: true })
   const load = () => sb.rpc('sn_host_requests').then(({ data }) => setRows((data ?? []) as HReq[]))
   useEffect(() => { load() }, [])
   const tabs: ReqTab[] = ['requested', 'approved', 'confirmed', 'all']

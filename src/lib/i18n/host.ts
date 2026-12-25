@@ -42,7 +42,7 @@ export const en: Record<string, string> = {
   h_req_approving: 'Approving in 5 seconds', h_req_declining: 'Declining in 5 seconds',
   h_req_ok_pay: 'Approved. They have 24 hours to pay.', h_req_ok_conf: 'Approved and confirmed.', h_req_declined: 'Declined. They have been told kindly.', h_req_full: 'No seats left for this person.',
   h_req_woman: 'Woman', h_req_womens_seat: "Women's seat", h_req_first: 'First trip on Sanchaari', h_req_trip1: '1 trip done', h_req_tripsN: '{n} trips done',
-  h_req_awaiting_pay: 'Awaiting payment, {left}', h_req_profile: 'Open the profile of {name}',
+  h_req_awaiting_pay: 'Awaiting payment, {left}', h_req_profile: 'Open the profile of {name}', h_req_asked: 'Asked {ago} ago', h_req_asked_now: 'Asked just now', h_req_asked_on: 'Asked on {d}',
 
   h_trip_missing: 'We could not find this trip.', h_back_trips: 'Your trips', h_back_trip: 'Back to the trip', h_edit_trip: 'Edit trip',
   h_paid_draft_note: 'Paid trips stay as drafts until you are approved.', h_paid_wait: 'Paid trips go live once Sanchaari approves your host account.',
@@ -118,7 +118,7 @@ export const hi: Record<string, string> = {
   h_req_approving: '5 सेकंड में मंज़ूर होगा', h_req_declining: '5 सेकंड में मना होगा',
   h_req_ok_pay: 'मंज़ूर। उनके पास भुगतान के लिए 24 घंटे हैं।', h_req_ok_conf: 'मंज़ूर और पक्का।', h_req_declined: 'मना कर दिया। उन्हें विनम्रता से बता दिया गया है।', h_req_full: 'इस व्यक्ति के लिए सीट नहीं बची।',
   h_req_woman: 'महिला', h_req_womens_seat: 'महिला सीट', h_req_first: 'संचारी पर पहली यात्रा', h_req_trip1: '1 यात्रा पूरी', h_req_tripsN: '{n} यात्राएँ पूरी',
-  h_req_awaiting_pay: 'भुगतान बाकी, {left}', h_req_profile: '{name} की प्रोफ़ाइल खोलें',
+  h_req_awaiting_pay: 'भुगतान बाकी, {left}', h_req_profile: '{name} की प्रोफ़ाइल खोलें', h_req_asked: '{ago} पहले पूछा', h_req_asked_now: 'अभी पूछा', h_req_asked_on: '{d} को पूछा',
 
   h_trip_missing: 'यह यात्रा नहीं मिली।', h_back_trips: 'आपकी यात्राएँ', h_back_trip: 'यात्रा पर वापस', h_edit_trip: 'यात्रा बदलें',
   h_paid_draft_note: 'मंज़ूरी तक पेड यात्राएँ ड्राफ़्ट रहती हैं।', h_paid_wait: 'संचारी आपका होस्ट अकाउंट मंज़ूर करे, तब पेड यात्राएँ लाइव होंगी।',

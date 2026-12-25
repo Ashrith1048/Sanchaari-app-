@@ -61,7 +61,7 @@ export function ActionList({ trips, counts, reqs, hostStatus }: { trips: Trip[];
   const waiting = reqs.filter((r) => r.status === 'requested')
   if (waiting.length) items.push({ key: 'req', icon: Inbox, urgent: true, title: t(waiting.length === 1 ? 'h_act_req1' : 'h_act_reqN', { n: waiting.length }), sub: t('h_act_req_sub'), to: '/host/requests' })
   const unpaid = reqs.filter((r) => r.status === 'approved' && r.pay_by)
-  if (unpaid.length) items.push({ key: 'pay', icon: Clock, title: t(unpaid.length === 1 ? 'h_act_pay1' : 'h_act_payN', { n: unpaid.length }), sub: t('h_act_pay_sub'), to: unpaid.length === 1 || new Set(unpaid.map((u) => u.trip_id)).size === 1 ? `/host/trips/${unpaid[0].trip_id}` : '/host/requests' })
+  if (unpaid.length) items.push({ key: 'pay', icon: Clock, title: t(unpaid.length === 1 ? 'h_act_pay1' : 'h_act_payN', { n: unpaid.length }), sub: t('h_act_pay_sub'), to: new Set(unpaid.map((u) => u.trip_id)).size === 1 ? `/host/trips/${unpaid[0].trip_id}` : '/host/requests?tab=approved' })
   if (hostStatus && hostStatus !== 'approved') items.push({ key: 'host', icon: UserCheck, title: t('h_act_host'), sub: t('h_act_host_sub'), to: '/host/apply' })
   for (const x of trips) {
     if (x.end_date < today || x.status === 'cancelled') continue

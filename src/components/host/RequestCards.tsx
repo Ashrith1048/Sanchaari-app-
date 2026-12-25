@@ -4,13 +4,20 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { Check, X, Undo2, MapPin, Footprints, Sparkles, CalendarDays, Inbox } from 'lucide-react'
 import { sb } from '../../lib/supabase'
 import { useT } from '../../lib/i18n'
-import { fmtDate, left } from '../../lib/format'
+import { ago, fmtDate, left } from '../../lib/format'
 import { tasteLabel, type VibeAnswers } from '../../lib/vibe'
 import { Avatar, Button, Empty, useToast } from '../ui'
 import { statusText, type HReq } from './types'
 
 type Taste = { id: string; travel_styles?: string[] | null; likes?: string[] | null; vibe?: VibeAnswers | null }
 const UNDO_MS = 5000
+
+function askedText(t: (k: string, v?: Record<string, string | number>) => string, lang: 'en' | 'hi', at: string) {
+  const s = (Date.now() - new Date(at).getTime()) / 1000
+  if (s < 60) return t('h_req_asked_now')
+  if (s < 604800) return t('h_req_asked', { ago: ago(at, lang) })
+  return t('h_req_asked_on', { d: fmtDate(at, lang) })
+}
 
 /** Loads the vibe answers and likes of the travellers on screen, so a host can see who they are approving. */
 function useTastes(ids: string[]) {
@@ -96,6 +103,7 @@ export function RequestCards({ rows, onChange, compact, limit }: { rows: HReq[];
                   </div>
                   <div className="muted mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs">
                     {r.home_city && <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" />{r.home_city}</span>}
+                    {r.status === 'requested' && <span>{askedText(t, lang, r.created_at)}</span>}
                     <span className="inline-flex items-center gap-1"><Footprints className="size-3.5" />{r.trips_done ? t(r.trips_done === 1 ? 'h_req_trip1' : 'h_req_tripsN', { n: r.trips_done }) : t('h_req_first')}</span>
                   </div>
                   {!compact && <Link to={`/host/trips/${r.trip_id}`} className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-teal-800 hover:underline dark:text-marigold-400"><CalendarDays className="size-3.5" />{r.trip_title} · {fmtDate(r.start_date, lang)}</Link>}
