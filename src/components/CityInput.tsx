@@ -36,6 +36,7 @@ export function CityInput({ value, onChange, placeholder, id, className = '', on
   const showList = open && q.length >= 2
   return (
     <div ref={box} className={`relative ${className}`}>
+      <div className="relative">
       <input ref={input} id={id} className="field pr-10" value={value} placeholder={placeholder} autoComplete="off" autoFocus={autoFocus} enterKeyHint="search" spellCheck={false}
         role="combobox" aria-expanded={showList && list.length > 0} aria-controls={listId} aria-autocomplete="list" aria-activedescendant={showList && list.length ? optId(hi) : undefined}
         onChange={(e) => { onChange(e.target.value); setOpen(true); setHi(0) }} onFocus={() => setOpen(true)}
@@ -49,7 +50,8 @@ export function CityInput({ value, onChange, placeholder, id, className = '', on
         }} />
       {value && <button type="button" aria-label={t('ob_city_clear')} onClick={() => { onChange(''); setOpen(true); input.current?.focus() }}
         className="absolute right-1.5 top-1/2 grid size-8 -translate-y-1/2 place-items-center rounded-full opacity-60 transition hover:opacity-100 active:scale-90"><X className="size-4" /></button>}
-      {open && q.length === 1 && <p className="muted mt-1.5 px-1 text-[12px] font-semibold">{t('ob_city_more')}</p>}
+      </div>
+      {open && q.length === 1 && <p className="absolute inset-x-0 top-full z-40 mt-1.5 rounded-xl border hairline bg-sand-50 px-3 py-2 text-[12px] font-semibold text-ink-500 shadow-lg dark:bg-night-900 dark:text-white/60">{t('ob_city_more')}</p>}
       {showList && (
         <ul ref={ul} id={listId} role="listbox" className="absolute inset-x-0 top-full z-40 mt-1.5 max-h-72 overflow-y-auto overscroll-contain rounded-2xl border hairline bg-sand-50 p-1.5 text-ink-900 shadow-2xl dark:bg-night-900 dark:text-sand-50">
           {list.length === 0 ? <li className="muted px-3 py-2.5 text-sm">{all.length ? t('city_none') : '…'}</li> : list.map((c, i) => (
