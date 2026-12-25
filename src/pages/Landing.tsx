@@ -91,6 +91,8 @@ export default function Landing() {
   const [bar, setBar] = useState(false)
   const [hideHead, setHideHead] = useState(false)
   const cd = useCountdown(drop?.drop_at)
+  const wide = useWide()
+  const still = reduce || !wide
   const { scrollY, scrollYProgress } = useScroll()
   const progress = useSpring(scrollYProgress, { stiffness: 200, damping: 40 })
   const heroY = useTransform(scrollY, [0, 700], [0, -90])
@@ -105,7 +107,7 @@ export default function Landing() {
   // The header slides away while you read downward and comes back the moment you scroll up.
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0
-    setHideHead(y > 240 && y > prev + 2 ? true : y < prev - 2 ? false : hideHead)
+    setHideHead((h) => (y > 240 && y > prev + 2 ? true : y < prev - 2 ? false : h))
     setBar(y > innerHeight * 0.9)
   })
   const markers = useMemo(() => HUBS.map(([a, b], i) => ({ location: [a, b] as [number, number], size: i < 4 ? 0.07 : 0.04 })), [])
@@ -140,17 +142,17 @@ export default function Landing() {
       {/* HERO: kinetic type over a night highway */}
       <section className="relative mx-auto grid max-w-6xl items-center gap-4 px-5 pb-8 pt-24 sm:pt-28 lg:min-h-[100svh] lg:grid-cols-[1.08fr_1fr] lg:gap-10 lg:pb-16">
         <div className="glow pointer-events-none absolute left-1/2 top-1/3 size-[620px] -translate-x-1/2 rounded-full bg-marigold-500/[.07] blur-[140px]" />
-        <motion.div style={reduce ? undefined : { y: heroY, opacity: heroFade }} className="relative z-10">
+        <motion.div style={still ? undefined : { y: heroY, opacity: heroFade }} className="relative z-10">
           <motion.div initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: EASE }} className="inline-flex max-w-full items-center gap-2 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[12px] font-semibold text-white/70">
             <span className="relative flex size-2 shrink-0"><span className="absolute inset-0 animate-ping rounded-full bg-marigold-400 opacity-75" /><span className="relative size-2 rounded-full bg-marigold-500" /></span>
             <span className="truncate">{drop ? fill(c.drop, { date: fmtDateTime(drop.drop_at, lang) }) : c.drop_none}</span>
           </motion.div>
-          <h1 className="mt-6 font-display text-[clamp(56px,16vw,72px)] leading-[.9] sm:text-[92px] lg:text-[108px]" aria-label={`${c.hero_a} ${c.hero_b}`}>
+          <h1 className="mt-6 font-display text-[clamp(48px,13.5vw,72px)] leading-[.9] sm:text-[92px] lg:text-[108px]" aria-label={`${c.hero_a} ${c.hero_b}`}>
             <Kinetic text={c.hero_a} reduce={reduce} />
             <span className="relative block text-marigold-500">
               <Kinetic text={c.hero_b} reduce={reduce} delay={0.35} />
               <svg aria-hidden viewBox="0 0 300 14" preserveAspectRatio="none" className="mt-1 h-3 w-[86%] max-w-[560px] overflow-visible">
-                <motion.path d="M2 8 C 80 2, 180 14, 298 6" stroke="#ffc400" strokeWidth="4" strokeLinecap="round" strokeDasharray="0 1" fill="none"
+                <motion.path d="M2 8 C 80 2, 180 14, 298 6" stroke="#ffc400" strokeWidth="4" strokeLinecap="round" fill="none"
                   initial={reduce ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ delay: 1.05, duration: 0.9, ease: EASE }} />
               </svg>
             </span>
@@ -165,7 +167,7 @@ export default function Landing() {
           </motion.div>}
           <p className="mt-7 max-w-md text-[13px] leading-relaxed text-white/40"><MapPin className="mr-1 inline size-3.5" />{c.cities}</p>
         </motion.div>
-        <motion.div style={reduce ? undefined : { y: sceneY }} className="relative -mx-5 sm:mx-0">
+        <motion.div style={still ? undefined : { y: sceneY }} className="relative -mx-5 sm:mx-0">
           <HighwayScene reduce={reduce} places={places} />
         </motion.div>
         <motion.a href="#trips" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2 }} className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 items-center gap-2 text-[12px] font-semibold text-white/40 hover:text-white/70 lg:flex">
@@ -177,7 +179,7 @@ export default function Landing() {
       {tripPlaces.length >= 3 && <Signs places={tripPlaces} />}
 
       {/* SWIPE DECK: trips as tickets, no photos */}
-      {trips.length > 0 && <section id="trips" className={SEC}>
+      {trips.length > 0 && <section id="trips" className={`${SEC} scroll-mt-16`}>
         <Head e={c.deck_e} h={c.deck_h} p={c.deck_p} />
         <Deck trips={trips} counts={counts} c={c} />
       </section>}
@@ -185,7 +187,7 @@ export default function Landing() {
       <RoadLine />
 
       {/* HOW IT WORKS: a road with four milestones, drawn as you scroll */}
-      <section id={trips.length ? undefined : 'trips'} className={SEC}>
+      <section id={trips.length ? undefined : 'trips'} className={`${SEC} scroll-mt-16`}>
         <Head e={c.how_e} h={c.how_h} />
         <div className="mx-auto max-w-3xl"><RoadStory steps={steps} km={c.km} reduce={reduce} /></div>
       </section>
@@ -245,20 +247,30 @@ export default function Landing() {
   )
 }
 
+/** True on screens at least 1024px wide; parallax and fades run only there so phone readers keep full contrast. */
+function useWide() {
+  const q = '(min-width: 1024px)'
+  const [w, setW] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches)
+  useEffect(() => { const m = matchMedia(q); const on = () => setW(m.matches); m.addEventListener('change', on); return () => m.removeEventListener('change', on) }, [])
+  return w
+}
+
 /** A headline line whose letters rise and settle one after another, like a sign being put up. */
 function Kinetic({ text, reduce, delay = 0 }: { text: string; reduce: boolean | null; delay?: number }) {
   const words = text.split(' ')
+  // Letters only for Latin script; Devanagari matras must stay with their letter, so those lines move word by word.
+  const latin = /^[\u0000-\u024F\u2018-\u201D]*$/.test(text)
   let n = 0
   return (
     <span className="block" aria-hidden>
       {words.map((w, wi) => (
         <span key={wi} className="inline-block whitespace-nowrap">
-          {Array.from(w).map((ch, ci) => {
+          {(latin ? Array.from(w) : [w]).map((ch, ci) => {
             const k = n++
             return (
               <span key={ci} className="inline-block overflow-hidden pb-[.08em] align-bottom">
                 <motion.span className="inline-block" initial={reduce ? false : { y: '105%', rotate: 8 }} animate={{ y: 0, rotate: 0 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 24, delay: delay + k * 0.028 }}>{ch}</motion.span>
+                  transition={{ type: 'spring', stiffness: 380, damping: 24, delay: delay + k * (latin ? 0.028 : 0.12) }}>{ch}</motion.span>
               </span>
             )
           })}
@@ -470,7 +482,7 @@ function Founders({ fs, c }: { fs: Founding; c: typeof C['en'] }) {
   const left = Math.max(0, CAP - fs.members)
   const cities = ['Bengaluru', 'Chennai', 'Hyderabad', 'Mumbai']
   return (
-    <section className="mx-auto max-w-7xl px-5 py-20">
+    <section className="mx-auto max-w-6xl px-5 pb-20 sm:pb-28">
       <Reveal className="relative overflow-hidden rounded-[36px] border border-white/10 bg-gradient-to-br from-white/[.05] to-transparent p-7 sm:p-12">
         <div className="glow pointer-events-none absolute -right-20 -top-20 size-72 rounded-full bg-marigold-500/15 blur-3xl" />
         <div className="eyebrow text-marigold-400">{c.wl_e}</div>

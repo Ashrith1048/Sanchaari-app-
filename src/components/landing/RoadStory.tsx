@@ -16,8 +16,8 @@ export function RoadStory({ steps, km, reduce }: { steps: Step[]; km: string; re
   const [passed, setPassed] = useState(reduce ? steps.length : 0)
   useMotionValueEvent(p, 'change', (v) => {
     if (reduce) return
-    const n = Math.min(steps.length, Math.floor(v * steps.length + 0.35))
-    if (n !== passed) { setPassed(n); try { if (n > passed) navigator.vibrate?.(6) } catch { /* ignore */ } }
+    const n = Math.min(steps.length, Math.floor(v * steps.length + 0.75))
+    if (n !== passed) setPassed(n)
   })
   return (
     <ol ref={ref} className="relative mt-14 space-y-6 pl-[76px] sm:pl-[104px]">
