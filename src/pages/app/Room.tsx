@@ -189,7 +189,8 @@ export default function Room() {
 
   return (
     <div className="mx-auto flex max-w-2xl flex-col" style={{ height: vh ? vh + 'px' : '100dvh' }}>
-      <TopBar title={<Link to={`/app/trip/${trip.id}`} className="block leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></Link>} />
+      <TopBar title={<Link to={`/app/trip/${trip.id}`} className="block leading-tight"><div className="truncate">{trip.title}</div><div className="muted text-xs font-normal">{fmtRange(trip.start_date, trip.end_date, lang)} · {t('room_members', { n: Object.keys(people).length })}</div></Link>}
+        right={<Link to={`/app/trip/${trip.id}`} className="press flex -space-x-2.5 pr-1" aria-label={trip.title}>{Object.values(people).slice(0, 3).map((p) => <span key={p.id} className="rounded-full ring-2 ring-sand-50 dark:ring-night-950"><Avatar url={p.avatar_url} name={p.name} size={28} /></span>)}{Object.keys(people).length > 3 && <span className="grid size-7 place-items-center rounded-full bg-marigold-500 text-[10px] font-bold text-ink-900 ring-2 ring-sand-50 dark:ring-night-950">+{Object.keys(people).length - 3}</span>}</Link>} />
       <div className="border-b hairline p-2"><PillTabs id="room" value={tab} onChange={setTab} options={[{ v: 'chat', l: t('room_chat') }, { v: 'plan', l: t('room_plan') }, { v: 'safety', l: t('room_safety') }, { v: 'album', l: t('room_album') }]} /></div>
 
       {tab === 'chat' && <>

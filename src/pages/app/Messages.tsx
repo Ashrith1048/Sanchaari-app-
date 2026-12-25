@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { SharedCard } from '../../components/SharedCard'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Search, MessageCircle, Inbox as InboxIcon, X, Users } from 'lucide-react'
+import { Search, MessageCircle, Inbox as InboxIcon, X, Users, Flag } from 'lucide-react'
+import { ReportSheet } from '../../components/ReportSheet'
 import { sb, PROFILE_COLS, type Profile } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { PillTabs } from '../../components/social/PillTabs'
@@ -97,6 +98,7 @@ export function Thread() {
   const q = sp.get('q')
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
+  const [rep, setRep] = useState(false)
   const initial = useRef<Set<number> | null>(null)
   const chRef = useRef<ReturnType<typeof sb.channel> | null>(null)
   const lastPing = useRef(0); const typingOff = useRef<number>(0)
@@ -171,7 +173,9 @@ export function Thread() {
   const firstName = other?.name?.split(' ')[0]
   return (
     <div className="mx-auto flex max-w-xl flex-col" style={{ height: vh ? vh + 'px' : '100dvh' }}>
-      <TopBar title={other ? <Link to={`/app/u/${other.handle}`} className="press flex min-w-0 items-center gap-2.5"><Avatar url={other.avatar_url} name={other.name} size={34} /><span className="min-w-0 leading-tight"><span className="block truncate text-[15px] font-bold tracking-tight">{other.name || '@' + other.handle}</span><span className="muted block truncate text-[11.5px] font-normal">{typing ? t('so_typing') : '@' + other.handle}</span></span></Link> : ''} />
+      <TopBar title={other ? <Link to={`/app/u/${other.handle}`} className="press flex min-w-0 items-center gap-2.5"><Avatar url={other.avatar_url} name={other.name} size={34} /><span className="min-w-0 leading-tight"><span className="block truncate text-[15px] font-bold tracking-tight">{other.name || '@' + other.handle}</span><span className="muted block truncate text-[11.5px] font-normal">{typing ? t('so_typing') : '@' + other.handle}</span></span></Link> : ''}
+        right={other ? <button onClick={() => setRep(true)} className="press grid size-10 place-items-center rounded-full" aria-label={t('so_report')}><Flag className="size-[18px]" /></button> : undefined} />
+      {other && <ReportSheet open={rep} onClose={() => setRep(false)} type="profile" id={other.id} />}
       <div className="relative min-h-0 flex-1">
         <div ref={box} onScroll={onScroll} className="h-full overflow-y-auto overscroll-contain px-4 pb-3 pt-2">
           {other && msgs.length === 0 && (
