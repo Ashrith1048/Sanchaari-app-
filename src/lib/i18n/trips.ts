@@ -5,6 +5,8 @@ export const en: Record<string, string> = {
   tp_day_trip: 'Day trip', tp_nights: '{n} nights', tp_night_1: '1 night', tp_days: '{n} days', tp_day_1: '1 day',
   c_other: 'other', c_others: 'others', tp_travelling: 'travelling', tp_travelling_1: 'traveller so far',
 
+  tt_leaves_h: 'Leaves in {h}h {m}m',
+  tc_today: 'Leaves today', tc_tomorrow: 'Leaves tomorrow', tc_in_days: 'Leaves in {n} days',
   // trip page
   tp_glance: 'At a glance', tp_group: 'Group of {n}', tp_pickups: '{n} pickup points', tp_pickup_1: '1 pickup point',
   tp_about: 'About this trip', tp_more: 'Read more', tp_less: 'Show less',
@@ -46,6 +48,8 @@ export const hi: Record<string, string> = {
   tp_day_trip: 'एक दिन की यात्रा', tp_nights: '{n} रातें', tp_night_1: '1 रात', tp_days: '{n} दिन', tp_day_1: '1 दिन',
   c_other: 'अन्य', c_others: 'अन्य', tp_travelling: 'यात्री', tp_travelling_1: 'यात्री अब तक',
 
+  tt_leaves_h: '{h}घं {m}मि में रवाना',
+  tc_today: 'आज रवाना', tc_tomorrow: 'कल रवाना', tc_in_days: '{n} दिन में रवाना',
   tp_glance: 'एक नज़र में', tp_group: '{n} लोगों का ग्रुप', tp_pickups: '{n} पिकअप पॉइंट', tp_pickup_1: '1 पिकअप पॉइंट',
   tp_about: 'इस यात्रा के बारे में', tp_more: 'और पढ़ें', tp_less: 'कम दिखाएँ',
   tp_early_left: 'अर्ली बर्ड कीमत {n} और सीटों के लिए', tp_early_left_1: 'अर्ली बर्ड कीमत 1 और सीट के लिए',

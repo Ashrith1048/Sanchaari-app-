@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CalendarDays, MapPin, Users, Sparkles } from 'lucide-react'
 import type { Counts, Trip } from '../lib/supabase'
-import { fmtRange, img, inr } from '../lib/format'
+import { fmtRange, img, inr, todayIST } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { Avatar } from './ui'
 import { SeatMeter, Tilt } from './fx'
@@ -24,6 +24,9 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
   const eb = trip.kind === 'paid' && trip.early_bird_price != null && price === trip.early_bird_price
   const cover = trip.cover_url || trip.place?.photo_url
   const place = (lang === 'hi' && trip.place?.name_hi) || trip.place?.name || trip.start_city
+  // days until it leaves, counted in India time; shown only when it is close
+  const toGo = Math.round((new Date(trip.start_date + 'T00:00:00Z').getTime() - new Date(todayIST() + 'T00:00:00Z').getTime()) / 864e5)
+  const soon = trip.status !== 'cancelled' && s.total > 0 && toGo >= 0 && toGo <= 14 ? (toGo === 0 ? t('tc_today') : toGo === 1 ? t('tc_tomorrow') : t('tc_in_days', { n: toGo })) : null
   return (
     <Tilt className={`rounded-[28px] ${wide ? 'w-[80vw] max-w-[320px] shrink-0 snap-center' : ''}`} max={5}>
       <Link to={`/app/trip/${trip.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[28px] bg-night-800 text-white shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)]">
@@ -32,6 +35,7 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
         <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {eb && <span className="rounded-full bg-marigold-500 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[.14em] text-ink-900">{t('early_bird')}</span>}
+            {soon && <span className="glass rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide">{soon}</span>}
           </div>
           <div className="glass rounded-2xl px-3 py-1.5 text-right leading-tight">
             {trip.kind === 'free' ? <span className="text-[13px] font-bold">{t('free_trip')}</span> : <>
