@@ -55,7 +55,7 @@ export function StampArt({ reduce }: { reduce: boolean | null }) {
         <text fontSize="9.5" fontWeight="800" letterSpacing="2.2" fill="currentColor"><textPath href="#st-c">SANCHAARI PASSPORT · INDIA ·</textPath></text>
         <path d="M38 62 L50 34 L62 62" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" /><path d="M44 52 L50 44 L56 52" fill="none" stroke="currentColor" strokeWidth="2" />
       </motion.svg>
-      <div className="grid flex-1 grid-cols-3 gap-2">
+      <div className="grid max-w-[180px] flex-1 grid-cols-3 gap-2">
         {Array.from({ length: 6 }, (_, i) => <span key={i} className={`aspect-square rounded-full border-2 border-dashed ${i < 3 ? 'border-marigold-500/60' : 'border-white/10'}`} />)}
       </div>
     </div>

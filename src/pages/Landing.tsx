@@ -21,7 +21,7 @@ const C = {
     hero_a: 'Travel solo.', hero_b: 'Never alone.', sub: 'Sanchaari is where India’s solo travellers find their people: small hosted trips, travellers on the same train, and a passport that remembers every place you have been.',
     cta: 'Get your passport', look: 'Look around first', login: 'Log in', drop: 'Next trip dropping on {date}', drop_none: 'New trips are added through the week',
     cities: 'Launching in Bengaluru, Chennai, Hyderabad and Mumbai. Open to travellers across India.',
-    cd_d: 'days', cd_h: 'hours', cd_m: 'min', cd_s: 'sec', scroll: 'Scroll to start walking',
+    hero_proof: '{n} travellers already hold a Sanchaari passport.', cd_d: 'days', cd_h: 'hours', cd_m: 'min', cd_s: 'sec', scroll: 'Scroll to start walking',
     deck_e: 'Leaving soon', deck_h: 'Swipe through the trips going out next.', deck_hint: 'Swipe a ticket', deck_p: 'Each ticket shows the dates, the seats left and the seats kept for women. Tap a ticket to see the full plan.',
     how_e: 'How it works', how_h: 'Four milestones from a plan to a group you will travel with again.', km: 'KM',
     s1h: 'Get your passport', s1p: 'Create your account and tell us how you travel. Your likes and your vibe check help us match you with people who travel the same way.',
@@ -48,7 +48,7 @@ const C = {
     hero_a: 'अकेले घूमें।', hero_b: 'पर अकेले नहीं।', sub: 'संचारी भारत के सोलो यात्रियों की जगह है: छोटे होस्टेड ट्रिप, उसी ट्रेन के यात्री, और एक पासपोर्ट जो हर जगह याद रखता है।',
     cta: 'अपना पासपोर्ट बनाएँ', look: 'पहले घूमकर देखें', login: 'लॉग इन', drop: 'अगला ट्रिप {date} को आएगा', drop_none: 'हफ़्ते भर नए ट्रिप जुड़ते रहते हैं',
     cities: 'शुरुआत बेंगलुरु, चेन्नई, हैदराबाद और मुंबई से। पूरे भारत के यात्रियों के लिए।',
-    cd_d: 'दिन', cd_h: 'घंटे', cd_m: 'मिनट', cd_s: 'सेकंड', scroll: 'चलना शुरू करने के लिए स्क्रॉल करें',
+    hero_proof: '{n} यात्रियों के पास संचारी पासपोर्ट है।', cd_d: 'दिन', cd_h: 'घंटे', cd_m: 'मिनट', cd_s: 'सेकंड', scroll: 'चलना शुरू करने के लिए स्क्रॉल करें',
     deck_e: 'जल्द निकल रहे हैं', deck_h: 'अगले ट्रिप स्वाइप करके देखें।', deck_hint: 'टिकट स्वाइप करें', deck_p: 'हर टिकट पर तारीख, बची सीटें और महिलाओं के लिए रखी सीटें दिखती हैं। पूरा प्लान देखने के लिए टिकट पर टैप करें।',
     how_e: 'कैसे काम करता है', how_h: 'योजना से ऐसे ग्रुप तक, जिसके साथ फिर घूमें, चार मील के पत्थर।', km: 'कि.मी.',
     s1h: 'पासपोर्ट बनाएँ', s1p: 'अकाउंट बनाएँ और बताएँ आप कैसे घूमते हैं। आपकी पसंद और वाइब चेक से आपके जैसे यात्री मिलते हैं।',
@@ -162,6 +162,10 @@ export default function Landing() {
             <Link to="/app/login?signup=1" className="plunk inline-flex h-14 items-center justify-center gap-2 rounded-xl bg-marigold-500 px-7 text-[16px] font-extrabold text-ink-900">{c.cta}<ArrowRight className="size-5" /></Link>
             <Link to="/app" className="inline-flex h-14 items-center justify-center rounded-xl border border-white/15 px-6 text-[15px] font-bold text-white/85 transition hover:bg-white/[.05]">{c.look}</Link>
           </motion.div>
+          {fs && fs.members >= 2 && <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }} className="mt-5 flex items-center gap-3 text-[13.5px] font-semibold text-white/60">
+            <span className="flex -space-x-2">{[0, 1, 2].map((i) => <span key={i} className="grid size-7 place-items-center rounded-full border-2 border-night-950 bg-night-700"><LogoMark size={15} tone="light" /></span>)}</span>
+            {fill(c.hero_proof, { n: fs.members.toLocaleString('en-IN') })}
+          </motion.div>}
           {cd && !cd.done && <motion.div initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.1 }} className="mt-8 flex gap-2" role="timer">
             {([[c.cd_d, cd.d], [c.cd_h, cd.h], [c.cd_m, cd.m], [c.cd_s, cd.s]] as const).map(([k, v]) => <div key={k} className="w-[68px] rounded-2xl border border-white/10 bg-white/[.03] py-2 text-center"><div className="font-mono text-[22px] font-semibold tabular-nums">{String(v).padStart(2, '0')}</div><div className="text-[9.5px] font-bold uppercase tracking-widest text-white/40">{k}</div></div>)}
           </motion.div>}
