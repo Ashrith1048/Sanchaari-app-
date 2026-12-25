@@ -30,6 +30,7 @@ export const en: Record<string, string> = {
   ob_city_set: 'Home city: {c}',
   ob_phone_bad: 'This number looks short. Please check it.',
   ob_city_more: 'Type one more letter to see cities',
+  ob_optional: 'Still blank. You can add these now or later.',
   ob_city_clear: 'Clear',
 }
 export const hi: Record<string, string> = {
@@ -63,5 +64,6 @@ export const hi: Record<string, string> = {
   ob_city_set: 'घर का शहर: {c}',
   ob_phone_bad: 'यह नंबर छोटा लग रहा है। कृपया जाँच लें।',
   ob_city_more: 'शहर देखने के लिए एक और अक्षर लिखें',
+  ob_optional: 'अभी खाली है। इन्हें अभी या बाद में जोड़ सकते हैं।',
   ob_city_clear: 'मिटाएँ',
 }

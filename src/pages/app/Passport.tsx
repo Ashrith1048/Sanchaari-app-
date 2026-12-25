@@ -120,6 +120,14 @@ export default function Passport() {
   const nudge = useAnimationControls()
   const kb = useKeyboardSafe()
   const handleRef = useRef<HTMLInputElement>(null)
+  const nameRef = useRef<HTMLInputElement>(null)
+  // on a computer, put the cursor in the name field once the first page has turned in; on a phone
+  // we wait for a tap, so the keyboard does not jump up in the middle of the animation
+  useEffect(() => {
+    if (!open || step !== 0 || stamped || !window.matchMedia?.('(pointer: fine)').matches) return
+    const id = window.setTimeout(() => { if (!nameRef.current?.value) nameRef.current?.focus({ preventScroll: true }) }, 650)
+    return () => clearTimeout(id)
+  }, [open, step, stamped])
   const sats = useMemo(() => weekends(8), [])
   const draftKey = me && !preview ? `sn-passport-draft-${me.profile.id}` : ''
 
@@ -225,7 +233,7 @@ export default function Passport() {
                       <h1 className="mt-3 font-display text-[30px] leading-[1.05] text-ink-900">{reduce ? questions[step] : <WordReveal text={questions[step]} delay={0.25} />}</h1>
                       <div className="mt-5 flex-1">
                         {step === 0 && <div className="space-y-4">
-                          <PaperField label={s.name} error={tried && !nameOk(f) ? t('ob_need_name') : ''}><input type="text" name="full-name" autoComplete="name" enterKeyHint="next" aria-invalid={tried && !nameOk(f)} className="pp-input" value={f.name} maxLength={60}
+                          <PaperField label={s.name} error={tried && !nameOk(f) ? t('ob_need_name') : ''}><input ref={nameRef} type="text" name="full-name" autoComplete="name" enterKeyHint="next" aria-invalid={tried && !nameOk(f)} className="pp-input" value={f.name} maxLength={60}
                             onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); handleRef.current?.focus() } }}
                             onChange={(e) => setF({ ...f, name: e.target.value, handle: f.handle && f.handle !== slug(f.name) ? f.handle : slug(e.target.value) })} /></PaperField>
                           <PaperField label={s.handle} error={(tried || f.handle.length > 0) && !HANDLE_RE.test(f.handle) ? t('ob_need_handle') : ''} ok={HANDLE_RE.test(f.handle) && !err ? t('ob_handle_ok', { h: f.handle }) : ''}>
@@ -272,7 +280,14 @@ export default function Passport() {
                             <span className="text-[14px] font-semibold text-ink-900"><ShieldCheck className="mr-1 inline size-4 text-teal-800" />{s.women_only}</span>
                           </label>
                         </div>}
-                        {step === last && <DataPage f={f} photo={me.profile.avatar_url} cityLabel={cityLabel} styleLabel={(v) => t('v_' + v)} s={s} lang={lang} />}
+                        {step === last && <>
+                          <DataPage f={f} photo={me.profile.avatar_url} cityLabel={cityLabel} styleLabel={(v) => t('v_' + v)} s={s} lang={lang} />
+                          {done.slice(2, last).some((d) => !d) && <div className="mt-5 border-t border-dashed border-ink-900/15 pt-4">
+                            <div className="text-[10px] font-extrabold uppercase tracking-[.2em] text-ink-500">{t('ob_optional')}</div>
+                            <div className="mt-2 flex flex-wrap gap-2">{chapters.map((c, i) => i >= 2 && i < last && !done[i] ? (
+                              <button key={i} type="button" onClick={() => go(i)} className="inline-flex min-h-9 items-center gap-1 rounded-full border border-ink-900/15 bg-white/50 px-3 text-[12.5px] font-bold text-ink-700 active:scale-95">+ {c}</button>) : null)}</div>
+                          </div>}
+                        </>}
                       </div>
                       {step < last && <div className="mt-4 text-center text-[11px] font-semibold text-ink-500">{s.swipe}</div>}
                     </div>
