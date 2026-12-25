@@ -1,0 +1,12 @@
+{
+  "appId": "club.sanchari.app",
+  "appName": "Sanchaari",
+  "webDir": "www",
+  "backgroundColor": "#17150F",
+  "server": {
+    "url": "https://sanchariclub.vercel.app/app",
+    "androidScheme": "https",
+    "errorPath": "index.html"
+  },
+  "android": { "backgroundColor": "#17150F" }
+}
