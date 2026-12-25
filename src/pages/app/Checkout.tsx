@@ -111,7 +111,7 @@ export default function Checkout() {
     <div className="mx-auto max-w-lg pb-40">
       <TopBar title={t('checkout')} />
       <div className="space-y-4 p-5">
-        <BookingSteps done={2} className="mb-2" />
+        <BookingSteps done={b.status === "requested" ? 1 : 2} className="mb-2" />
         <Link to={`/app/trip/${trip.id}`} className="card flex gap-3 overflow-hidden p-3">
           {cover && <img src={img(cover, 300)} alt="" className="size-20 rounded-xl object-cover" />}
           <div className="min-w-0 py-0.5"><div className="font-semibold leading-snug">{trip.title}</div><div className="muted text-sm">{fmtRange(trip.start_date, trip.end_date, lang)}</div><div className="muted text-sm">{trip.host?.name}</div></div>
@@ -122,7 +122,8 @@ export default function Checkout() {
             <HoldRing payBy={b.pay_by!} from={b.decided_at} size={84} />
             <div className="min-w-0"><div className={`font-semibold ${hold!.low ? 'text-red-600 dark:text-red-400' : ''}`}>{hold!.low ? t('co_hold_low') : t('co_hold')}</div><p className="muted text-[13px] leading-snug">{t('co_hold_end')}</p></div>
           </div>
-        ) : <p className="rounded-xl bg-red-50 px-3.5 py-3 text-center text-sm font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">{t('hold_gone')}</p>}
+        ) : b.status === 'requested' ? <p className="rounded-xl bg-sand-100 px-3.5 py-3 text-center text-sm font-medium dark:bg-night-800">{t('tp_status_requested')}</p>
+          : <p className="rounded-xl bg-red-50 px-3.5 py-3 text-center text-sm font-medium text-red-700 dark:bg-red-950/40 dark:text-red-300">{t(b.status === 'approved' || b.status === 'expired' ? 'hold_gone' : 'status_' + b.status)}</p>}
 
         <div className="card p-5">
           <div className="mb-3 font-semibold">{t('price_breakdown')}</div>
