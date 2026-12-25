@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { Bookmark, Heart, MapPin, MessageCircle, MoreHorizontal, Send, Trash2, Flag, Ban } from 'lucide-react'
+import { Bookmark, Heart, MapPin, MessageCircle, MoreHorizontal, Send, Trash2, Flag, Ban, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react'
 import { sb, type Post, PROFILE_COLS, type Profile } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
-import { AnimatePresence, motion } from 'motion/react'
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { EASE } from './fx'
 import { ago, img } from '../lib/format'
 import { Avatar, Button, NameLine, Sheet, useToast } from './ui'
 import { ReportSheet } from './ReportSheet'
 import { useGuestGate } from './AppShell'
 import { openShare, type ShareRef } from './ShareSheet'
-import { play } from '../lib/sfx'
+import { buzz } from '../lib/sfx'
 
 export type PostStats = { likes: number; liked: boolean; saved: boolean; comments: number }
 
@@ -35,26 +35,79 @@ export function share(url: string, title: string, _toast?: (m: string) => void, 
   openShare(url, title, ref)
 }
 
-function Carousel({ post }: { post: Post }) {
+/** Swipeable photos with animated dots. Taps are passed up so the card can tell a double tap. */
+function Carousel({ post, onTap }: { post: Post; onTap?: (e: RPointerEvent) => void }) {
+  const { t } = useT()
   const [i, setI] = useState(0)
+  const [loaded, setLoaded] = useState<Record<number, boolean>>({})
   const ref = useRef<HTMLDivElement>(null)
-  const onScroll = () => { const el = ref.current; if (el) setI(Math.round(el.scrollLeft / el.clientWidth)) }
-  const m = post.media
+  const down = useRef<{ x: number; y: number } | null>(null)
+  const onScroll = () => { const el = ref.current; if (el && el.clientWidth) setI(Math.max(0, Math.min(m.length - 1, Math.round(el.scrollLeft / el.clientWidth)))) }
+  const go = (k: number) => { const el = ref.current; if (el) el.scrollTo({ left: k * el.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }) }
+  const m = post.media ?? []
+  if (!m.length) return null
   return (
-    <div className="relative bg-sand-100 dark:bg-night-800">
-      <div ref={ref} onScroll={onScroll} className="no-scrollbar snap-x-mand flex overflow-x-auto">
+    <div className="group relative bg-sand-100 dark:bg-night-800">
+      <div ref={ref} onScroll={onScroll} role="group" aria-roledescription="carousel" aria-label={t('hm_photo_of', { i: i + 1, n: m.length })}
+        onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY } }}
+        onPointerUp={(e) => { const d = down.current; down.current = null; if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 10) onTap?.(e) }}
+        className="no-scrollbar snap-x-mand flex overflow-x-auto overscroll-x-contain">
         {m.map((x, k) => (
-          <div key={k} className="snap-start relative aspect-[4/5] w-full shrink-0">
+          <div key={k} className="relative aspect-[4/5] w-full shrink-0 snap-start snap-always">
+            {!loaded[k] && x.type !== 'video' && <div className="shimmer absolute inset-0" />}
             {x.type === 'video'
               ? <video src={x.url} className="size-full object-cover" controls playsInline preload="metadata" />
-              : <img src={img(x.url, 1080)} alt={x.alt ?? ''} loading="lazy" className="size-full object-cover" />}
+              : <img src={img(x.url, 1080)} alt={x.alt ?? ''} loading={k === 0 ? 'eager' : 'lazy'} decoding="async" draggable={false} onLoad={() => setLoaded((l) => ({ ...l, [k]: true }))}
+                  className={`size-full select-none object-cover transition-opacity duration-500 ${loaded[k] ? 'opacity-100' : 'opacity-0'}`} />}
           </div>
         ))}
       </div>
       {m.length > 1 && <>
-        <span className="absolute right-3 top-3 rounded-full bg-black/50 px-2 py-0.5 text-xs text-white">{i + 1}/{m.length}</span>
-        <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1">{m.map((_, k) => <span key={k} className={`size-1.5 rounded-full ${k === i ? 'bg-white' : 'bg-white/50'}`} />)}</div>
+        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-black/55 px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums text-white backdrop-blur">{i + 1}/{m.length}</span>
+        {i > 0 && <button type="button" onClick={() => go(i - 1)} aria-label={t('hm_prev_photo')} className="absolute left-2 top-1/2 hidden size-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink-900 opacity-0 shadow transition group-hover:opacity-100 sm:grid"><ChevronLeft className="size-5" /></button>}
+        {i < m.length - 1 && <button type="button" onClick={() => go(i + 1)} aria-label={t('hm_next_photo')} className="absolute right-2 top-1/2 hidden size-8 -translate-y-1/2 place-items-center rounded-full bg-white/85 text-ink-900 opacity-0 shadow transition group-hover:opacity-100 sm:grid"><ChevronRight className="size-5" /></button>}
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center gap-1.5">
+          {m.map((_, k) => <span key={k} className={`h-1.5 rounded-full shadow-sm transition-all duration-300 ${k === i ? 'w-4 bg-marigold-500' : 'w-1.5 bg-white/70'}`} />)}
+        </div>
       </>}
+    </div>
+  )
+}
+
+/** The big yellow heart with a ring of sparks, shown on a double tap. Silent; a short buzz only. */
+function HeartBurst({ show }: { show: boolean }) {
+  const reduce = useReducedMotion()
+  return (
+    <AnimatePresence>{show && (
+      <motion.span key="burst" className="pointer-events-none absolute inset-0 grid place-items-center" initial={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.2 } }}>
+        {!reduce && <motion.span className="absolute size-28 rounded-full border-4 border-marigold-400" initial={{ scale: 0.3, opacity: 0.9 }} animate={{ scale: 1.9, opacity: 0 }} transition={{ duration: 0.6, ease: EASE }} />}
+        {!reduce && Array.from({ length: 8 }).map((_, k) => {
+          const a = (k / 8) * Math.PI * 2
+          return <motion.span key={k} className="absolute size-2.5 rounded-full bg-marigold-400" initial={{ x: 0, y: 0, scale: 1, opacity: 1 }}
+            animate={{ x: Math.cos(a) * 92, y: Math.sin(a) * 92, scale: 0.2, opacity: 0 }} transition={{ duration: 0.6, ease: EASE, delay: 0.05 }} />
+        })}
+        <motion.span initial={reduce ? { opacity: 0 } : { scale: 0.2, opacity: 0, rotate: -18 }} animate={reduce ? { opacity: 1 } : { scale: [0.2, 1.3, 0.95, 1], opacity: 1, rotate: [-18, 6, 0] }}
+          exit={reduce ? { opacity: 0 } : { scale: 1.5, opacity: 0, y: -30 }} transition={{ duration: 0.5, ease: EASE }}>
+          <Heart className="size-28 fill-marigold-500 text-marigold-500 drop-shadow-[0_8px_24px_rgba(0,0,0,.45)]" strokeWidth={1.5} />
+        </motion.span>
+      </motion.span>)}
+    </AnimatePresence>
+  )
+}
+
+/** Caption with tappable @handles, folded to three lines with a "more" link when long. */
+function Caption({ handle, text }: { handle?: string; text: string }) {
+  const { t } = useT()
+  const [open, setOpen] = useState(false)
+  const long = text.length > 160 || text.split('\n').length > 3
+  const parts = text.split(/(@[a-z0-9_.]{2,30})/gi)
+  return (
+    <div className="mt-1 text-[15px] leading-snug">
+      <p className={`whitespace-pre-line ${long && !open ? 'line-clamp-3' : ''}`}>
+        {handle && <Link to={`/app/u/${handle}`} className="mr-1.5 font-semibold">{handle}</Link>}
+        {parts.map((x, k) => x.startsWith('@') && k % 2 === 1 ? <Link key={k} to={`/app/u/${x.slice(1).toLowerCase()}`} className="font-semibold text-teal-800 dark:text-marigold-400">{x}</Link> : <span key={k}>{x}</span>)}
+      </p>
+      {long && <button type="button" onClick={() => setOpen(!open)} className="muted text-sm font-semibold">{open ? t('hm_less') : t('hm_more')}</button>}
     </div>
   )
 }
@@ -89,11 +142,11 @@ export function CommentsSheet({ post, open, onClose, onCount }: { post: Post; op
               <div className="flex items-center gap-2 text-sm"><NameLine p={c.author} small /><span className="muted text-xs">{ago(c.created_at, lang)}</span></div>
               <p className="text-[15px]">{c.body}</p>
             </div>
-            {me && (c.user_id === me.profile.id || post.user_id === me.profile.id) && <button onClick={() => del(c.id)} className="muted" aria-label="Delete comment"><Trash2 className="size-4" /></button>}
+            {me && (c.user_id === me.profile.id || post.user_id === me.profile.id) && <button onClick={() => del(c.id)} className="muted" aria-label={t('hm_delete_comment')}><Trash2 className="size-4" /></button>}
           </li>
         ))}</ul>
       )}
-      {me && <div className="mt-3 flex gap-2"><input className="field" placeholder={t('add_comment')} value={body} maxLength={600} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} /><Button onClick={add} busy={busy} aria-label={t('send')}><Send className="size-4" /></Button></div>}
+      {me && <div className="mt-3 flex gap-2"><input className="field" placeholder={t('add_comment')} value={body} maxLength={600} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) add() }} enterKeyHint="send" /><Button onClick={add} busy={busy} aria-label={t('send')}><Send className="size-4" /></Button></div>}
     </Sheet>
   )
 }
@@ -108,20 +161,37 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
   const mine = me?.profile.id === post.user_id
   const a = post.author
 
-  const like = async () => {
-    if (!gate()) return
+  const busyLike = useRef(false)
+  const [pop, setPop] = useState(0)
+  const reduce = useReducedMotion()
+  const like = async (force?: boolean) => {
+    if (!gate() || busyLike.current) return
     const was = s.liked
-    if (!was) play('pop', { pitch: 1.5 })
-    setS({ ...s, liked: !was, likes: s.likes + (was ? -1 : 1) })
+    if (force && was) return
+    busyLike.current = true
+    if (!was) { buzz(10); setPop((n) => n + 1) }
+    setS((x) => ({ ...x, liked: !was, likes: Math.max(0, x.likes + (was ? -1 : 1)) }))
     const r = was ? await sb.from('sn_likes').delete().match({ post_id: post.id, user_id: me!.profile.id }) : await sb.from('sn_likes').insert({ post_id: post.id, user_id: me!.profile.id })
-    if (r.error) setS(s)
+    busyLike.current = false
+    if (r.error) setS((x) => ({ ...x, liked: was, likes: Math.max(0, x.likes + (was ? 1 : -1)) }))
   }
-  const dbl = () => { if (!s.liked) like(); setBurst(true); setTimeout(() => setBurst(false), 600) }
+  // A double tap likes (never unlikes), like Instagram. Single taps are left alone so swiping and video controls keep working.
+  const lastTap = useRef(0)
+  const burstTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const onTap = () => {
+    const now = Date.now()
+    if (now - lastTap.current < 320) {
+      lastTap.current = 0
+      if (!me) { gate(); return }
+      like(true); setBurst(true); clearTimeout(burstTimer.current); burstTimer.current = setTimeout(() => setBurst(false), 750)
+    } else lastTap.current = now
+  }
+  useEffect(() => () => clearTimeout(burstTimer.current), [])
   const save = async () => {
     if (!gate()) return
-    const was = s.saved; setS({ ...s, saved: !was })
+    const was = s.saved; setS((x) => ({ ...x, saved: !was }))
     const r = was ? await sb.from('sn_saves').delete().match({ post_id: post.id, user_id: me!.profile.id }) : await sb.from('sn_saves').insert({ post_id: post.id, user_id: me!.profile.id })
-    if (r.error) setS(s); else if (!was) toast(t('saved'))
+    if (r.error) setS((x) => ({ ...x, saved: was })); else if (!was) { buzz(6); toast(t('saved')) }
   }
   const del = async () => {
     const { error } = await sb.from('sn_posts').delete().eq('id', post.id)
@@ -147,21 +217,25 @@ export function PostCard({ post, stats, onRemoved }: { post: Post; stats?: PostS
         <span className="muted text-xs">{ago(post.created_at, lang)}</span>
         <button onClick={() => setMenu(true)} className="grid size-9 place-items-center rounded-full hover:bg-sand-100 dark:hover:bg-night-800" aria-label={t('more')}><MoreHorizontal className="size-5" /></button>
       </header>
-      <div className="relative" onDoubleClick={dbl}>
-        <Carousel post={post} />
-        <AnimatePresence>{burst && <motion.span initial={{ scale: 0.2, opacity: 0, rotate: -15 }} animate={{ scale: [0.2, 1.25, 1], opacity: 1, rotate: 0 }} exit={{ scale: 1.6, opacity: 0 }} transition={{ duration: 0.45, ease: EASE }} className="pointer-events-none absolute inset-0 m-auto grid size-28 place-items-center"><Heart className="size-24 fill-white text-white drop-shadow-xl" /></motion.span>}</AnimatePresence>
-      </div>
+      {post.media?.length > 0 && <div className="relative touch-manipulation" title={t('hm_double_tap')}>
+        <Carousel post={post} onTap={onTap} />
+        <HeartBurst show={burst} />
+      </div>}
       <div className="flex items-center gap-0.5 px-2 pt-2.5">
-        <motion.button whileTap={{ scale: 0.75 }} onClick={like} className="grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><motion.span key={String(s.liked)} initial={s.liked ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }}><Heart className={`size-6 ${s.liked ? 'fill-red-500 text-red-500' : ''}`} /></motion.span></motion.button>
+        <motion.button whileTap={{ scale: 0.75 }} onClick={() => like()} className="relative grid size-10 place-items-center rounded-full" aria-label={t('like')} aria-pressed={s.liked}><motion.span key={String(s.liked)} initial={s.liked ? { scale: 0.4 } : false} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 600, damping: 12 }}><Heart className={`size-6 transition-colors ${s.liked ? 'fill-marigold-500 text-marigold-500' : ''}`} /></motion.span>
+          {!reduce && pop > 0 && <span key={pop} className="pointer-events-none absolute inset-0">{Array.from({ length: 6 }).map((_, k) => { const ang = (k / 6) * Math.PI * 2 - Math.PI / 2; return <motion.span key={k} className="absolute left-1/2 top-1/2 -ml-[3px] -mt-[3px] size-1.5 rounded-full bg-marigold-500" initial={{ x: 0, y: 0, opacity: 1, scale: 1 }} animate={{ x: Math.cos(ang) * 20, y: Math.sin(ang) * 20, opacity: 0, scale: 0.3 }} transition={{ duration: 0.45, ease: EASE }} /> })}</span>}
+        </motion.button>
         <button onClick={() => setCm(true)} className="grid size-10 place-items-center rounded-full" aria-label={t('comment')}><MessageCircle className="size-6" /></button>
         <button onClick={() => share(`/app/p/${post.id}`, post.caption.slice(0, 60) || 'Sanchaari', toast, t, { type: 'post', id: post.id })} className="grid size-10 place-items-center rounded-full" aria-label={t('share')}><Send className="size-6" /></button>
         <button onClick={save} className="ml-auto grid size-10 place-items-center rounded-full" aria-label={t('save_post')} aria-pressed={s.saved}><Bookmark className={`size-6 ${s.saved ? 'fill-current' : ''}`} /></button>
       </div>
       <div className="px-4">
-        {s.likes > 0 && <button type="button" onClick={() => setLk(true)} className="text-sm font-semibold">{s.likes === 1 ? t('like_1') : t('likes', { n: s.likes })}</button>}
-        {post.caption && <p className="mt-1 whitespace-pre-line text-[15px]"><Link to={`/app/u/${a?.handle}`} className="mr-1.5 font-semibold">{a?.handle}</Link>{post.caption}</p>}
-        {post.trip_id && <Link to={`/app/trip/${post.trip_id}`} className="mt-1 inline-block text-sm font-medium text-teal-800 dark:text-teal-500">→ {t('trips')}</Link>}
-        {s.comments > 0 && <button onClick={() => setCm(true)} className="muted mt-1 block text-sm">{s.comments === 1 ? t('view_comment_1') : t('view_comments', { n: s.comments })}</button>}
+        {s.likes > 0 && <button type="button" onClick={() => setLk(true)} className="text-sm font-semibold tabular-nums">{s.likes === 1 ? t('like_1') : t('likes', { n: s.likes.toLocaleString('en-IN') })}</button>}
+        {post.caption && <Caption handle={a?.handle} text={post.caption} />}
+        {post.trip_id && <Link to={`/app/trip/${post.trip_id}`} className="mt-2 inline-flex items-center gap-1 rounded-full bg-marigold-500/15 px-3 py-1 text-[13px] font-bold text-ink-900 dark:text-marigold-400">{t('hm_see_trip')}<ArrowRight className="size-3.5" /></Link>}
+        {s.comments > 0
+          ? <button onClick={() => setCm(true)} className="muted mt-1.5 block text-sm">{s.comments === 1 ? t('view_comment_1') : t('view_comments', { n: s.comments })}</button>
+          : me && <button onClick={() => setCm(true)} className="muted mt-1.5 block text-sm">{t('hm_add_comment_row')}</button>}
       </div>
       <Sheet open={menu} onClose={() => setMenu(false)}>
         <div className="flex flex-col gap-1">
