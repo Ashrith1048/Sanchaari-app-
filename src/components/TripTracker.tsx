@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { addDays, fmtDate } from '../lib/format'
 import { Link } from 'react-router-dom'
 import { motion, useReducedMotion } from 'motion/react'
 import { MapPin, MessageCircle } from 'lucide-react'
@@ -31,7 +32,7 @@ export function TripTracker({ trip, className = '' }: { trip: Trip; className?: 
   const d = Math.floor(ph.left / DAY), h = Math.floor((ph.left % DAY) / 3600000), m = Math.floor((ph.left % 3600000) / 60000)
   // before the trip the traveller waits near home and creeps forward over the last week
   const pos = ph.phase === 'before' ? Math.max(0.04, 0.18 - Math.min(7, ph.left / DAY) * 0.02) : ph.phase === 'on' ? 0.2 + ph.progress * 0.75 : 1
-  const status = ph.phase === 'before' ? t('tt_leaves', { d, h, m }) : ph.phase === 'on' ? t('tt_day', { n: ph.day, of: ph.days }) : t('tt_done')
+  const status = ph.phase === 'before' ? (d > 0 ? t('tt_leaves', { d, h, m }) : t('tt_leaves_h', { h, m })) : ph.phase === 'on' ? t('tt_day', { n: ph.day, of: ph.days }) : t('tt_done')
   return (
     <div className={`relative overflow-hidden rounded-[28px] border border-white/10 bg-night-900 p-5 text-white shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)] ${className}`}>
       <div className="pointer-events-none absolute -right-14 -top-14 size-44 rounded-full bg-marigold-500/20 blur-3xl" />
@@ -68,8 +69,9 @@ export function TripTracker({ trip, className = '' }: { trip: Trip; className?: 
 
 /** Day by day plan as a timeline. Past days get a yellow tick and today glows. */
 export function DayTimeline({ days, trip }: { days: { day_no: number; title: string; details: string }[]; trip: Pick<Trip, 'start_date' | 'end_date'> }) {
-  const { t } = useT(); const reduce = useReducedMotion()
+  const { t, lang } = useT(); const reduce = useReducedMotion()
   const ph = tripPhase(trip)
+  const [open, setOpen] = useState<Record<number, boolean>>({})
   return (
     <ol className="relative">
       <span className="absolute bottom-2 left-[13px] top-2 w-[2px] rounded-full bg-black/10 dark:bg-white/10" />
@@ -84,8 +86,13 @@ export function DayTimeline({ days, trip }: { days: { day_no: number; title: str
               {today && !reduce && <motion.span className="absolute inset-0 rounded-full border-2 border-marigold-500" animate={{ scale: [1, 1.7], opacity: [0.8, 0] }} transition={{ duration: 1.4, repeat: Infinity }} />}
             </span>
             <div className={`min-w-0 flex-1 ${today ? 'rounded-2xl bg-marigold-500/10 p-3 -mt-1.5 -ml-1' : ''}`}>
-              <div className="text-sm font-bold">{t('t_day', { n: d.day_no })}{d.title && !/^day \d+$/i.test(d.title) ? ` · ${d.title}` : ''}{today && <span className="ml-2 rounded-full bg-marigold-500 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-900">{t('tt_today')}</span>}</div>
-              <p className="mt-0.5 text-[15px] leading-relaxed">{d.details}</p>
+              <div className="flex flex-wrap items-center gap-x-2 text-[11.5px] font-bold uppercase tracking-wider text-marigold-700 dark:text-marigold-400">
+                <span>{t('t_day', { n: d.day_no })}</span><span className="muted font-semibold normal-case tracking-normal">{fmtDate(addDays(trip.start_date, d.day_no - 1), lang, { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                {today && <span className="rounded-full bg-marigold-500 px-2 py-0.5 text-[10px] font-extrabold uppercase text-ink-900">{t('tt_today')}</span>}
+              </div>
+              {d.title && !/^day \d+$/i.test(d.title) && <div className="mt-0.5 font-display text-[17px] leading-snug">{d.title}</div>}
+              {d.details && <p className={`mt-1 whitespace-pre-line text-[15px] leading-relaxed text-ink-700 dark:text-sand-100/80 ${d.details.length > 220 && !open[d.day_no] ? 'line-clamp-4' : ''}`}>{d.details}</p>}
+              {d.details?.length > 220 && <button type="button" onClick={() => setOpen((o) => ({ ...o, [d.day_no]: !o[d.day_no] }))} className="mt-1 text-[13px] font-bold text-teal-800 dark:text-marigold-400">{open[d.day_no] ? t('tp_less') : t('tp_more')}</button>}
             </div>
           </motion.li>
         )

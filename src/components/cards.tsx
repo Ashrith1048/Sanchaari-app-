@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { CalendarDays, MapPin, Users, Sparkles } from 'lucide-react'
 import type { Counts, Trip } from '../lib/supabase'
-import { fmtRange, img, inr } from '../lib/format'
+import { fmtRange, img, inr, todayIST } from '../lib/format'
 import { useT } from '../lib/i18n'
 import { Avatar } from './ui'
 import { SeatMeter, Tilt } from './fx'
+import { seatsText, urgencyText, womenText } from './trips/words'
 
 export function seatsLeft(t: Trip, c?: Counts) {
   const open = Math.max(0, t.seats_total - t.seats_women - (c?.open_taken ?? 0))
@@ -23,6 +24,9 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
   const eb = trip.kind === 'paid' && trip.early_bird_price != null && price === trip.early_bird_price
   const cover = trip.cover_url || trip.place?.photo_url
   const place = (lang === 'hi' && trip.place?.name_hi) || trip.place?.name || trip.start_city
+  // days until it leaves, counted in India time; shown only when it is close
+  const toGo = Math.round((new Date(trip.start_date + 'T00:00:00Z').getTime() - new Date(todayIST() + 'T00:00:00Z').getTime()) / 864e5)
+  const soon = trip.status !== 'cancelled' && s.total > 0 && toGo >= 0 && toGo <= 14 ? (toGo === 0 ? t('tc_today') : toGo === 1 ? t('tc_tomorrow') : t('tc_in_days', { n: toGo })) : null
   return (
     <Tilt className={`rounded-[28px] ${wide ? 'w-[80vw] max-w-[320px] shrink-0 snap-center' : ''}`} max={5}>
       <Link to={`/app/trip/${trip.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-[28px] bg-night-800 text-white shadow-[0_24px_50px_-24px_rgba(0,0,0,.6)]">
@@ -31,6 +35,7 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
         <div className="absolute inset-x-3.5 top-3.5 flex items-start justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {eb && <span className="rounded-full bg-marigold-500 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-[.14em] text-ink-900">{t('early_bird')}</span>}
+            {soon && <span className="glass rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wide">{soon}</span>}
           </div>
           <div className="glass rounded-2xl px-3 py-1.5 text-right leading-tight">
             {trip.kind === 'free' ? <span className="text-[13px] font-bold">{t('free_trip')}</span> : <>
@@ -50,8 +55,8 @@ export function TripCard({ trip, counts, wide }: { trip: Trip; counts?: Counts; 
             {trip.host && <Avatar url={trip.host.avatar_url} name={trip.host.name} size={26} />}
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between text-[12px] font-semibold">
-                {s.total === 0 ? <b className="text-red-400">{t('full')}</b> : <span><Users className="mr-1 inline size-3.5" />{t('seats_left', { n: s.total })}</span>}
-                {s.women > 0 && <span className="text-marigold-400"><Sparkles className="mr-0.5 inline size-3" />{t('women_left', { n: s.women })}</span>}
+                {s.total === 0 ? <b className="text-red-400">{t('full')}</b> : urgencyText(t, s.total) ? <span className="text-marigold-400"><Users className="mr-1 inline size-3.5" />{urgencyText(t, s.total)}</span> : <span><Users className="mr-1 inline size-3.5" />{seatsText(t, s.total)}</span>}
+                {s.women > 0 && <span className="text-marigold-400"><Sparkles className="mr-0.5 inline size-3" />{womenText(t, s.women)}</span>}
               </div>
               <SeatMeter taken={trip.seats_total - s.total} total={trip.seats_total} className="mt-1.5" />
             </div>

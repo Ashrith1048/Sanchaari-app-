@@ -33,7 +33,7 @@ export function PeggedPostcards({ cards }: { cards: Card[] }) {
                 <div className="absolute right-3 top-3 grid h-10 w-8 place-items-center border-2 border-dashed border-marigold-600/70 bg-marigold-500/20 text-[8px] font-extrabold uppercase leading-none text-marigold-700">{c.where?.slice(0, 6) || 'SNCHR'}</div>
                 <div className="relative flex gap-0.5">{Array.from({ length: 5 }).map((_, s) => <Star key={s} className={`size-3.5 ${s < c.rating ? 'fill-marigold-500 text-marigold-500' : 'text-ink-900/20'}`} />)}</div>
                 <p className="relative mt-2 line-clamp-5 pr-9 font-[Georgia,serif] text-[15px] italic leading-[24px]">“{c.body}”</p>
-                <div className="relative mt-3 text-[12px] font-bold">— {c.handle ? <Link to={`/app/u/${c.handle}`} className="underline decoration-dotted underline-offset-2">{c.name}</Link> : c.name}</div>
+                <div className="relative mt-3 text-[12px] font-bold">{c.handle ? <Link to={`/app/u/${c.handle}`} className="underline decoration-dotted underline-offset-2">{c.name}</Link> : c.name}</div>
                 {(c.where || c.when) && <div className="relative text-[11px] text-ink-500">{[c.where, c.when].filter(Boolean).join(' · ')}</div>}
               </div>
             </motion.div>
