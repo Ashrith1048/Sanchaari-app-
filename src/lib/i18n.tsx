@@ -255,7 +255,11 @@ const hi: Dict = {
 }
 
 import { en2, hi2 } from './i18n-extra'
-const dicts: Record<Lang, Dict> = { en: { ...en, ...en2 }, hi: { ...hi, ...hi2 } }
+// each area keeps its own copy in src/lib/i18n/<area>.ts
+const areas = import.meta.glob<{ en: Record<string, string>; hi: Record<string, string> }>('./i18n/*.ts', { eager: true })
+const enA = Object.values(areas).reduce((a, m) => ({ ...a, ...m.en }), {} as Record<string, string>)
+const hiA = Object.values(areas).reduce((a, m) => ({ ...a, ...m.hi }), {} as Record<string, string>)
+const dicts: Record<Lang, Dict> = { en: { ...en, ...en2, ...enA }, hi: { ...hi, ...hi2, ...hiA } }
 type Ctx = { lang: Lang; setLang: (l: Lang) => void; t: (k: string, v?: Record<string, string | number>) => string }
 const I18n = createContext<Ctx>({ lang: 'en', setLang: () => {}, t: (k) => k })
 
