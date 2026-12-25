@@ -1,4 +1,5 @@
 import { lazy, Suspense, useState } from 'react'
+import { MotionConfig } from 'motion/react'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Intro, shouldShowIntro } from './components/Intro'
 import { ShareHost } from './components/ShareSheet'
@@ -69,7 +70,7 @@ function IntroGate() {
 
 export default function App() {
   return (
-    <I18nProvider><AuthProvider><ToastProvider><BrowserRouter>
+    <MotionConfig reducedMotion="user"><I18nProvider><AuthProvider><ToastProvider><BrowserRouter>
       <IntroGate />
       <ShareHost />
       <Suspense fallback={<Spinner className="py-24" />}>
@@ -133,6 +134,6 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
-    </BrowserRouter></ToastProvider></AuthProvider></I18nProvider>
+    </BrowserRouter></ToastProvider></AuthProvider></I18nProvider></MotionConfig>
   )
 }

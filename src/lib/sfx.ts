@@ -1,7 +1,7 @@
 /*
-  Ashrith asked for sound only on the stamps (Dec 21): the passport stamp in the opening animation
-  and the stamp at the end of passport onboarding. Every other sound is switched off below, so a
-  stray call elsewhere stays silent. The stamp is our own synthesised sound, built to hit like a
+  Ashrith's rule (Dec 21): the only sound in the app is the stamp when a traveller picks their
+  home city in passport onboarding. Every other sound is switched off below, so a stray call
+  elsewhere stays silent. The stamp is our own synthesised sound, built to hit like a
   film title stamp: a deep boom, a hard crack, a wooden knock and a long hall tail.
 
   Sanchaari sound effects, made live with the Web Audio API (no audio files to download,

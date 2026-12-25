@@ -73,11 +73,13 @@ export function StaggerItem({ children, className = '' }: { children: ReactNode;
 export function Ticker({ value, className = '' }: { value: number; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
   const inView = useInView(ref, { once: true })
+  const calm = useReducedMotion()
   useEffect(() => {
     if (!inView || !ref.current) return
+    if (calm) { ref.current.textContent = value.toLocaleString('en-IN'); return }
     const c = animate(0, value, { duration: 1.4, ease: EASE, onUpdate: (v) => { if (ref.current) ref.current.textContent = Math.round(v).toLocaleString('en-IN') } })
     return () => c.stop()
-  }, [inView, value])
+  }, [inView, value, calm])
   return <span ref={ref} className={`tabular-nums ${className}`}>0</span>
 }
 

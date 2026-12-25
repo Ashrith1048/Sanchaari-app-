@@ -268,7 +268,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   useEffect(() => { document.documentElement.lang = lang }, [lang])
   const setLang = (l: Lang) => { localStorage.setItem('sn-lang', l); setLangState(l) }
   const t = (k: string, v?: Record<string, string | number>) => {
-    let s = dicts[lang][k] ?? dicts.en[k] ?? k
+    // a singular form wins when one exists, e.g. map_trips_n_1 for n = 1
+    const one = v && Number(v.n) === 1 ? (dicts[lang][k + '_1'] ?? dicts.en[k + '_1']) : undefined
+    let s = one ?? dicts[lang][k] ?? dicts.en[k] ?? k
     if (v) for (const [a, b] of Object.entries(v)) s = s.split(`{${a}}`).join(String(b))
     return s
   }

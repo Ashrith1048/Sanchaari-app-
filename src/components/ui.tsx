@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { Link, useNavigate } from 'react-router-dom'
 import { ArrowLeft, BadgeCheck, Loader2, X } from 'lucide-react'
 import { img, initials } from '../lib/format'
+import { useT } from '../lib/i18n'
 import { motion, useDragControls, useReducedMotion, useScroll, useTransform } from 'motion/react'
 
 type BtnProps = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'accent' | 'ghost' | 'outline' | 'danger'; busy?: boolean; size?: 'sm' | 'md' | 'lg' }
@@ -78,6 +79,7 @@ export function TopBar({ title, back = true, right }: { title?: ReactNode; back?
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null)
   const drag = useDragControls()
+  const { t } = useT()
   useEffect(() => {
     if (!open) return
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
@@ -93,7 +95,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
         <div className="flex touch-none justify-center pb-1 pt-2.5 sm:hidden" onPointerDown={(e) => drag.start(e)}><div className="h-1 w-10 rounded-full bg-black/15 dark:bg-white/20" /></div>
         <div className="sticky top-0 z-10 flex items-center justify-between bg-sand-50 px-5 pb-2 pt-3 dark:bg-night-900">
           <div className="text-lg font-bold tracking-tight">{title}</div>
-          <button onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-sand-100 dark:hover:bg-night-800" aria-label="Close"><X className="size-5" /></button>
+          <button onClick={onClose} className="grid size-9 place-items-center rounded-full hover:bg-sand-100 dark:hover:bg-night-800" aria-label={t('close')}><X className="size-5" /></button>
         </div>
         <div className="px-5 pb-7">{children}</div>
       </motion.div>
