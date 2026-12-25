@@ -54,7 +54,8 @@ export default function Place() {
   const heroScale = useTransform(scrollY, [-200, 0, 600], [1.25, 1, 1.06])
   const titleOpacity = useTransform(scrollY, [0, 260], [1, 0])
   const titleY = useTransform(scrollY, [0, 260], [0, -40])
-  useMotionValueEvent(scrollY, 'change', (v) => setStuck(v > 300))
+  const tabsRef = useRef<HTMLDivElement>(null)
+  useMotionValueEvent(scrollY, 'change', () => { const el = tabsRef.current; if (!el) return; setStuck(el.getBoundingClientRect().top <= parseFloat(getComputedStyle(el).top) + 1) })
 
   const secRefs = useRef<Partial<Record<Sec, HTMLElement | null>>>({})
   useEffect(() => {
@@ -120,15 +121,14 @@ export default function Place() {
 
       <QuickFacts p={p} trips={trips} counts={counts} pd={pd} />
 
-      {/* sticky section tabs, with a compact title once the hero has scrolled away */}
-      <div className="safe-t sticky top-0 z-20 mt-4 border-b hairline bg-sand-50/90 backdrop-blur-xl dark:bg-night-950/90">
-        <AnimatePresence initial={false}>
-          {stuck && <motion.div key="bar" initial={{ height: 0, opacity: 0 }} animate={{ height: 48, opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: reduce ? 0 : 0.22 }} className="flex items-center gap-2 overflow-hidden px-2">
-            <button onClick={back} className="grid size-10 place-items-center" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
-            <span className="min-w-0 flex-1 truncate font-display text-[19px]">{name}</span>
-            <button onClick={doShare} className="grid size-10 place-items-center" aria-label={t('share')}><Share2 className="size-5" /></button>
-          </motion.div>}
-        </AnimatePresence>
+      {/* sticky section tabs; a compact title bar fades in above them once they reach the top */}
+      <div ref={tabsRef} className="sticky z-20 mt-4 border-b hairline bg-sand-50/90 backdrop-blur-xl dark:bg-night-950/90" style={{ top: 'calc(env(safe-area-inset-top) + 48px)' }}>
+        <motion.div aria-hidden={!stuck} initial={false} animate={{ opacity: stuck ? 1 : 0 }} transition={{ duration: reduce ? 0 : 0.2 }}
+          className={`absolute inset-x-0 bottom-full flex items-center gap-2 bg-sand-50/95 px-2 backdrop-blur-xl dark:bg-night-950/95 ${stuck ? '' : 'pointer-events-none'}`} style={{ height: 'calc(env(safe-area-inset-top) + 48px)', paddingTop: 'env(safe-area-inset-top)' }}>
+          <button onClick={back} tabIndex={stuck ? 0 : -1} className="grid size-10 place-items-center" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
+          <span className="min-w-0 flex-1 truncate font-display text-[19px]">{name}</span>
+          <button onClick={doShare} tabIndex={stuck ? 0 : -1} className="grid size-10 place-items-center" aria-label={t('share')}><Share2 className="size-5" /></button>
+        </motion.div>
         <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto px-3">
           {secs.map((s) => <button key={s.v} role="tab" aria-selected={active === s.v} onClick={() => jump(s.v)} className={`relative shrink-0 px-3 py-3 text-[14px] font-bold transition-colors ${active === s.v ? '' : 'muted'}`}>
             {s.l}{s.n != null && s.n > 0 && <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] tabular-nums ${s.v === 'alerts' ? 'bg-red-500/15 text-red-600 dark:text-red-400' : 'bg-sand-100 dark:bg-white/10'}`}>{s.n}</span>}
@@ -138,14 +138,14 @@ export default function Place() {
       </div>
 
       {/* trips */}
-      <section ref={(el) => { secRefs.current.trips = el }} data-sec="trips" className="scroll-mt-28 pt-6">
+      <section ref={(el) => { secRefs.current.trips = el }} data-sec="trips" className="scroll-mt-32 pt-6">
         <SecHead title={t('place_trips')} />
         {!trips ? <Spinner /> : trips.length === 0 ? <Empty icon={<Compass className="size-8" />} text={t('no_trips_here')} action={me?.profile.account_type === 'traveller' ? <Link to="/app/create?mode=trip"><Button>{t('new_trip')}</Button></Link> : undefined} />
           : <div className="grid gap-4 px-5 sm:grid-cols-2">{trips.map((x, k) => <Rise key={x.id} i={k}><TripCard trip={x} counts={counts[x.id]} /></Rise>)}</div>}
       </section>
 
       {/* posts */}
-      <section ref={(el) => { secRefs.current.posts = el }} data-sec="posts" className="scroll-mt-28 pt-10">
+      <section ref={(el) => { secRefs.current.posts = el }} data-sec="posts" className="scroll-mt-32 pt-10">
         <SecHead title={t('pl_posts')} />
         {shots.length > 1 && <div className="no-scrollbar flex gap-2 overflow-x-auto px-5 pb-4">
           {shots.map((x, k) => <button key={x.url + k} onClick={() => setViewer(k)} aria-label={t('pl_photo_of', { i: k + 1, n: shots.length })} className="press relative size-24 shrink-0 overflow-hidden rounded-2xl bg-night-800">
@@ -158,7 +158,7 @@ export default function Place() {
       </section>
 
       {/* tips */}
-      <section ref={(el) => { secRefs.current.tips = el }} data-sec="tips" className="scroll-mt-28 px-5 pt-10">
+      <section ref={(el) => { secRefs.current.tips = el }} data-sec="tips" className="scroll-mt-32 px-5 pt-10">
         <SecHead title={t('pl_tips')} flush />
         <div className="flex gap-2">
           <Button className="flex-1" onClick={() => (me ? setTipOpen(true) : nav('/app/login'))}><Lightbulb className="size-4" />{t('tip_new')}</Button>
@@ -172,7 +172,7 @@ export default function Place() {
       </section>
 
       {/* alerts */}
-      <section ref={(el) => { secRefs.current.alerts = el }} data-sec="alerts" className="scroll-mt-28 px-5 pt-10">
+      <section ref={(el) => { secRefs.current.alerts = el }} data-sec="alerts" className="scroll-mt-32 px-5 pt-10">
         <SecHead title={t('pl_alerts')} flush />
         <Button variant="outline" className="w-full" onClick={() => (me ? setAlertOpen(true) : nav('/app/login'))}><ShieldAlert className="size-4" />{t('alert_new')}</Button>
         {!pd ? <Spinner /> : pd.alerts.length === 0 ? <Empty icon={<ShieldCheck className="size-8" />} text={t('pl_no_alerts')} /> : <div className="mt-4 space-y-5">
