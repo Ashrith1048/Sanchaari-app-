@@ -8,13 +8,13 @@ export const MAP_BADGES = ['first_tip', 'helpful_10', 'scam_spotter', 'road_repo
 
 /** Badges sit on two shelves: one for travelling, one for helping the map. Every badge opens its story. */
 export function BadgeShelf({ earned, onPick, tips, alerts }: { earned: Map<string, string>; onPick: (b: string) => void; tips: number; alerts: number }) {
-  const { t } = useT()
+  const { t } = useT(); const reduce = useReducedMotion()
   const all = [...TRAVEL_BADGES, ...MAP_BADGES, ...Object.keys(BADGES).filter((b) => !TRAVEL_BADGES.includes(b) && !MAP_BADGES.includes(b))]
   const got = all.filter((b) => earned.has(b)).length
   return (
     <div>
       <div className="flex items-baseline justify-between"><span className="eyebrow text-ink-500">{t('pp_badges')}</span><span className="text-[11px] font-bold text-ink-700">{t('pp_badges_count', { a: got, b: all.length })}</span></div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-900/10"><motion.div className="h-full rounded-full bg-marigold-500" initial={{ width: 0 }} animate={{ width: `${(got / all.length) * 100}%` }} transition={{ duration: 1, delay: 0.3 }} /></div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ink-900/10"><motion.div className="h-full rounded-full bg-marigold-500" initial={reduce ? false : { width: 0 }} animate={{ width: `${(got / all.length) * 100}%` }} transition={{ duration: 1, delay: 0.3 }} /></div>
       <Shelf title={t('pp_shelf_travel')} list={[...TRAVEL_BADGES, ...all.filter((b) => !TRAVEL_BADGES.includes(b) && !MAP_BADGES.includes(b))]} earned={earned} onPick={onPick} />
       <Shelf title={t('pp_shelf_map')} sub={t('pp_shelf_map_sub', { tips, alerts })} list={MAP_BADGES} earned={earned} onPick={onPick} />
     </div>

@@ -100,7 +100,7 @@ export default function Profile() {
         : <button onClick={() => (gate() ? setMenu(true) : null)} className="grid size-10 place-items-center" aria-label={t('more')}><MoreHorizontal className="size-5" /></button>} />
       <div className="px-5 pt-5">
         <div className="flex items-center gap-4">
-          <AvatarRing url={p.avatar_url} name={p.name || p.handle} size={84} stamps={p.account_type === 'traveller' ? p.stamps.length : 0} to={`/app/u/${p.handle}/passport`} label={t('pf_stamps_open', { n: p.stamps.length })} />
+          <AvatarRing url={p.avatar_url} name={p.name || p.handle} size={84} stamps={p.account_type === 'traveller' ? p.stamps?.length ?? 0 : 0} to={`/app/u/${p.handle}/passport`} label={t('pf_stamps_open', { n: p.stamps?.length ?? 0 })} />
           {/* Every count opens what it counts, like Instagram. */}
           <div className="grid flex-1 grid-cols-4 text-center">
             <Stat n={p.posts} l={p.posts === 1 ? t('pf_post_one') : t('posts')} i={0} onClick={() => openTab('posts')} />
@@ -197,10 +197,11 @@ function Stat({ n, l, to, onClick, i = 0 }: { n: number; l: string; to?: string;
 
 /** A tab with a yellow underline that slides between tabs. */
 function TabBtn({ on, onClick, icon, label, n }: { on: boolean; onClick: () => void; icon: React.ReactNode; label: string; n: number }) {
+  const reduce = useReducedMotion()
   return (
     <button role="tab" aria-selected={on} onClick={onClick} className={`relative flex flex-1 items-center justify-center gap-2 py-3 text-sm font-semibold transition-colors ${on ? '' : 'muted'}`}>
       {icon}{label}<span className="rounded-full bg-sand-100 px-1.5 text-[11px] tabular-nums dark:bg-night-800">{n}</span>
-      {on && <motion.span layoutId="pf-tab-line" className="absolute inset-x-6 -bottom-px h-[3px] rounded-full bg-marigold-500" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+      {on && <motion.span layoutId="pf-tab-line" className="absolute inset-x-6 -bottom-px h-[3px] rounded-full bg-marigold-500" transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 500, damping: 38 }} />}
     </button>
   )
 }

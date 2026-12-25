@@ -210,12 +210,12 @@ function StampRow({ to, children }: { to: string | null; children: React.ReactNo
 
 /** What a badge means, when it was earned, or how to earn it. The owner can share an earned badge from here. */
 function BadgeInfo({ badge, at, canShare, onClose, onShare }: { badge: string; at: string | null; canShare: boolean; onClose: () => void; onShare: () => void }) {
-  const { t, lang } = useT(); const B = BADGES[badge]
+  const { t, lang } = useT(); const B = BADGES[badge]; const reduce = useReducedMotion()
   if (!B) return null
   return (
     <Sheet open onClose={onClose}>
       <div className="flex flex-col items-center pb-2 pt-2 text-center">
-        <motion.span initial={{ scale: 0.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }}
+        <motion.span initial={reduce ? false : { scale: 0.4, rotate: -30 }} animate={{ scale: 1, rotate: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 16 }}
           className={`grid size-24 place-items-center rounded-full border-[6px] border-double ${at ? '' : 'opacity-50 grayscale'}`} style={{ borderColor: B.tone, color: B.tone }}><B.icon className="size-10" /></motion.span>
         <div className="mt-4 font-display text-[24px] leading-tight">{t('badge_' + badge)}</div>
         <div className="eyebrow mt-1">{at ? t('pp_badge_earned', { date: fmtDate(at, lang, { day: 'numeric', month: 'short', year: 'numeric' }) }) : t('pp_badge_locked')}</div>
