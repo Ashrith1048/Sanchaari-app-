@@ -109,7 +109,7 @@ export default function Profile() {
           </div>
         </div>
         <div className="mt-4">
-          <div className="flex flex-wrap items-center gap-1.5"><h1 className="text-lg font-semibold">{p.name}</h1>{p.verified && <Verified />}{p.account_type === 'host' && <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-800 dark:bg-night-800 dark:text-teal-500">Host</span>}</div>
+          <div className="flex flex-wrap items-center gap-1.5"><h1 className="font-display text-[22px] leading-tight">{p.name}</h1>{p.verified && <Verified />}{p.account_type === 'host' && <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-teal-800 dark:bg-night-800 dark:text-teal-500">Host</span>}{!mine && p.follows_me && <span className="rounded-md bg-sand-100 px-1.5 py-0.5 text-[10.5px] font-bold text-ink-700 dark:bg-night-800 dark:text-sand-200">{t('follows_you')}</span>}</div>
           {p.host?.brand_name && p.host.brand_name !== p.name && <div className="text-sm font-medium">{p.host.brand_name}</div>}
           {p.home_city && <Link to={`/app/map?city=${encodeURIComponent(p.home_city)}`} viewTransition className="muted flex w-fit items-center gap-1 text-sm hover:underline"><MapPin className="size-3.5" />{p.home_city}</Link>}
           {p.rating && <div className="mt-1 flex items-center gap-1 text-sm"><Star className="size-4 fill-marigold-500 text-marigold-500" />{t('host_rating', { r: p.rating, n: p.rating_count })}</div>}
@@ -164,7 +164,7 @@ export default function Profile() {
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={tab} initial={reduce ? false : { opacity: 0, x: tab === 'trips' ? 40 : -40 }} animate={{ opacity: 1, x: 0 }} exit={reduce ? undefined : { opacity: 0, x: tab === 'trips' ? -40 : 40 }} transition={{ type: 'spring', stiffness: 320, damping: 32 }}>
               {tab === 'posts'
-                ? (!postsReady ? <GridSkeleton /> : posts.length === 0 ? <p className="muted p-8 text-center">{t('no_posts')}</p> : <div className="grid grid-cols-3 gap-0.5">{posts.map((x, k) => <PhotoTile key={x.id} post={x} i={k} />)}</div>)
+                ? (!postsReady ? <GridSkeleton /> : posts.length === 0 ? <div className="p-8 text-center"><p className="muted">{t('no_posts')}</p>{mine && <Link to="/app/create" className="press mt-4 inline-flex h-11 items-center gap-2 rounded-xl bg-marigold-500 px-5 text-sm font-bold text-ink-900">{t('pf_first_post')}<ArrowRight className="size-4" /></Link>}</div> : <div className="grid grid-cols-3 gap-0.5">{posts.map((x, k) => <PhotoTile key={x.id} post={x} i={k} />)}</div>)
                 : isHost
                   ? (trips.length === 0 ? <p className="muted p-8 text-center">{t('no_trips_here')}</p> : <div className="grid gap-4 p-5 sm:grid-cols-2">{trips.map((x) => <TripCard key={x.id} trip={x} counts={counts[x.id]} />)}</div>)
                   : <TravelledTrips trips={done} />}
