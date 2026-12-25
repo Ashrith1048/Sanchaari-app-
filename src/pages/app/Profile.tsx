@@ -57,7 +57,7 @@ export default function Profile() {
     sb.from('sn_profiles').select('likes,dislikes,vibe').eq('id', pr.id).maybeSingle().then(({ data: x }) => setTaste(x ? ({ ...(x as object), travel_styles: (pr as { travel_styles?: string[] }).travel_styles ?? [] } as Taste) : null))
     setPosts((ps.data ?? []) as Post[]); setPostsReady(true); const tl = (ts.data ?? []) as Trip[]; setCounts(await seatCounts(tl.map((x) => x.id))); setTrips(tl)
   }
-  useEffect(() => { load() }, [handle, me?.profile.id]) // eslint-disable-line
+  useEffect(() => { setPostsReady(false); setPass(null); setTab('posts'); load() }, [handle, me?.profile.id]) // eslint-disable-line
 
   if (p === undefined) return <ProfileSkeleton />
   if (p === null) return <><TopBar /><p className="muted p-8 text-center">This profile is not available.</p></>
@@ -150,7 +150,12 @@ export default function Profile() {
             <div className="relative min-w-0 flex-1"><div className="eyebrow text-marigold-400">{t('pp_title')}</div><div className="font-display text-[22px] leading-tight">{t('pp_open')}</div><div className="text-[12px] text-white/60">{p.stamps.length === 1 ? t('pf_stamp_one') : t('pf_stamps_n', { n: p.stamps.length })} · {t('pp_badges')}</div></div>
             <div className="relative flex -space-x-3">{p.stamps.slice(0, 3).map((s, i) => <span key={s.slug} className="grid size-11 place-items-center rounded-full border-2 border-dashed border-marigold-400 bg-night-950/60 text-[8px] font-bold uppercase text-marigold-400" style={{ transform: `rotate(${(i - 1) * 10}deg)` }}>{(lang === 'hi' ? s.name_hi || s.name : s.name).slice(0, 7)}</span>)}</div>
           </Link>
-          {mine && <Link to="/app/recap" className="card mt-3 flex items-center gap-3 p-5"><BarChart3 className="size-5" /><span className="flex-1 font-bold">{t('pp_recap', { year: new Date().getFullYear() })}</span><ArrowRight className="size-4" /></Link>}
+          {mine && <Link to="/app/recap" className="press group relative mt-3 flex items-center gap-4 overflow-hidden rounded-3xl bg-marigold-500 p-5 text-ink-900">
+            <span className="pointer-events-none absolute -right-3 -top-6 font-display text-[92px] leading-none text-ink-900/10 transition-transform duration-700 group-hover:-translate-x-2">{new Date().getFullYear()}</span>
+            <span className="grid size-11 place-items-center rounded-2xl bg-ink-900 text-marigold-400"><BarChart3 className="size-5" /></span>
+            <span className="relative min-w-0 flex-1"><span className="block font-display text-[19px] leading-tight">{t('pp_recap', { year: new Date().getFullYear() })}</span><span className="block text-[12.5px] font-semibold text-ink-900/70">{t('pf_recap_sub')}</span></span>
+            <ArrowRight className="relative size-5" />
+          </Link>}
         </>}
       </div>
 
