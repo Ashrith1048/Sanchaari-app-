@@ -46,7 +46,7 @@ const L = {
     c3: 'Travel style', c3q: 'What pulls you out of the house? Pick up to six.',
     c4: 'Loves', c4q: 'What makes a trip for you? Pick up to six.',
     c5: 'Avoids', c5q: 'What would you rather skip? Pick up to four.',
-    c6: 'Vibe check', c6q: 'Six quick ones. Swipe or tap your answer.',
+    c6: 'Vibe check', c6q: 'Six quick ones. Flick each card, or tap your answer.',
     c7: 'Free weekends', c7q: 'Punch the weekends you could leave. People see only that you are free.', sat: 'Sat',
     c8: 'Safety', c8q: 'Someone we can point you to in an emergency. Only you see this.', em_name: 'Emergency contact name', em_phone: 'Their phone number',
     women_only: 'Show my profile only to my followers and to women', skip: 'Skip for now',
@@ -61,7 +61,7 @@ const L = {
     c3: 'घूमने का अंदाज़', c3q: 'आपको घर से बाहर क्या खींचता है? छह तक चुनें।',
     c4: 'पसंद', c4q: 'ट्रिप में आपको क्या सबसे अच्छा लगता है? छह तक।',
     c5: 'नापसंद', c5q: 'आप किससे बचना चाहेंगे? चार तक।',
-    c6: 'वाइब चेक', c6q: 'छह छोटे सवाल। स्वाइप करें या जवाब पर टैप करें।',
+    c6: 'वाइब चेक', c6q: 'छह छोटे सवाल। हर कार्ड को झटकें या जवाब पर टैप करें।',
     c7: 'खाली वीकेंड', c7q: 'जिन वीकेंड पर आप निकल सकते हैं, उन पर पंच करें।', sat: 'शनि',
     c8: 'सुरक्षा', c8q: 'इमरजेंसी में किससे संपर्क करें। यह सिर्फ़ आप देखते हैं।', em_name: 'इमरजेंसी संपर्क का नाम', em_phone: 'उनका फ़ोन नंबर',
     women_only: 'मेरी प्रोफ़ाइल सिर्फ़ मेरे फ़ॉलोअर्स और महिलाओं को दिखे', skip: 'अभी छोड़ें',
@@ -132,7 +132,8 @@ export default function Passport() {
     if (d) {
       const merged = { ...fromProfile, ...d.f }
       const v = validity(merged); const firstBad = v.findIndex((ok) => !ok)
-      setF(merged); setStep(Math.min(d.step, firstBad === -1 ? 8 : firstBad, 7)); setRestored(true)
+      const changed = (Object.keys(d.f) as (keyof Form)[]).some((k) => JSON.stringify(d.f[k]) !== JSON.stringify(fromProfile[k]))
+      setF(merged); setStep(Math.min(d.step, firstBad === -1 ? 8 : firstBad, 7)); setRestored(changed || d.step > 0)
     } else setF(fromProfile)
   }, [me?.profile.id]) // eslint-disable-line
 
@@ -206,9 +207,9 @@ export default function Passport() {
           : !stamped ? (
             <motion.div key="book" initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
               <div className="mb-4 flex items-center gap-3">
-                <button onClick={() => go(step - 1)} className="grid size-10 place-items-center rounded-full border border-white/10 bg-white/5 active:scale-90" aria-label={s.back}><ArrowLeft className="size-5" /></button>
+                <button type="button" onClick={() => go(step - 1)} className="grid size-10 shrink-0 place-items-center rounded-full border border-white/10 bg-white/5 active:scale-90" aria-label={s.back}><ArrowLeft className="size-5" /></button>
                 <PassportProgress chapters={chapters} done={done} step={step} canJump={canJump} onJump={(i) => i !== step && go(i)} reduce={!!reduce} />
-                <SoundToggle />
+                <SoundToggle className="shrink-0" />
               </div>
 
               <motion.div className="relative" animate={nudge}>
