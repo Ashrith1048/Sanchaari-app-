@@ -48,12 +48,12 @@ export function SharedCard({ type, id, body, mine }: { type: string; id: string;
   if (p === null) return <p className="whitespace-pre-line text-[15px]">{body}</p>
   const Icon = type === 'trip' ? CalendarDays : type === 'place' ? MapPin : type === 'badge' ? Award : ImageIcon
   return (
-    <Link to={p.to} className={`press flex w-64 max-w-full overflow-hidden rounded-2xl border text-left ${mine ? 'border-white/20 bg-white/10' : 'border-black/5 bg-sand-50 dark:border-white/10 dark:bg-night-900'}`}>
+    <Link to={p.to} className={`press flex w-64 max-w-full overflow-hidden rounded-2xl border text-left ${mine ? 'border-ink-900/10 bg-white/45 text-ink-900' : 'border-black/5 bg-sand-50 dark:border-white/10 dark:bg-night-900'}`}>
       {p.photo ? <img src={img(p.photo, 240)} alt="" className="size-[86px] shrink-0 object-cover" /> : <span className="grid size-[86px] shrink-0 place-items-center bg-marigold-500 text-ink-900"><Icon className="size-8" /></span>}
       <span className="min-w-0 flex-1 px-3 py-2.5">
-        <span className={`eyebrow flex items-center gap-1 text-[9px] ${mine ? 'text-white/70' : 'muted'}`}><Icon className="size-3" />{p.kind}</span>
+        <span className={`eyebrow flex items-center gap-1 text-[9px] ${mine ? 'text-ink-900/60' : 'muted'}`}><Icon className="size-3" />{p.kind}</span>
         <span className="mt-0.5 line-clamp-1 block text-[14px] font-bold leading-snug">{p.title}</span>
-        {p.sub && <span className={`line-clamp-2 block text-[12px] leading-snug ${mine ? 'text-white/75' : 'muted'}`}>{p.sub}</span>}
+        {p.sub && <span className={`line-clamp-2 block text-[12px] leading-snug ${mine ? 'text-ink-900/70' : 'muted'}`}>{p.sub}</span>}
       </span>
     </Link>
   )

@@ -116,7 +116,7 @@ export function useStickToBottom(dep: unknown, active = true) {
       el.scrollTo({ top: el.scrollHeight, behavior: first.current ? 'auto' : 'smooth' })
       setUnseen(false)
     } else setUnseen(true)
-    first.current = false
+    if (el.scrollHeight > el.clientHeight + 8) first.current = false
   }, [dep, active])
   const onScroll = () => {
     const el = box.current; if (!el) return
