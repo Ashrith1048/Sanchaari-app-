@@ -39,12 +39,14 @@ export default function Place() {
   const [active, setActive] = useState<Sec>('trips')
   const [stuck, setStuck] = useState(false)
   const load = useCallback(() => sb.rpc('sn_place_page', { p_slug: slug! }).then(({ data }) => setPd(data as PlaceData)), [slug])
+  useEffect(() => { setP(undefined); setTrips(null); setPosts(null); setPd(null); setShot(0); setTipKind(''); setMorePosts(false); setViewer(null) }, [slug])
   useEffect(() => {
-    setP(undefined); setTrips(null); setPosts(null); setPd(null); setShot(0); setTipKind(''); setMorePosts(false); setViewer(null)
-    sb.from('sn_places').select('*').eq('slug', slug!).maybeSingle().then(({ data }) => setP((data as P) ?? null))
-    sb.from('sn_trips').select(TRIP_SELECT).eq('place_slug', slug!).eq('status', 'published').gte('start_date', todayIST()).order('start_date').then(async ({ data }) => { const l = (data ?? []) as Trip[]; setCounts(await seatCounts(l.map((x) => x.id))); setTrips(l) })
-    sb.from('sn_posts').select(POST_SELECT).eq('place_slug', slug!).is('removed_at', null).order('created_at', { ascending: false }).limit(30).then(async ({ data }) => { const l = (data ?? []) as Post[]; setStats(await loadPostStats(l.map((x) => x.id), me?.profile.id)); setPosts(l) })
-    load()
+    let live = true // a slow answer for the previous place must not land on this one
+    sb.from('sn_places').select('*').eq('slug', slug!).maybeSingle().then(({ data }) => { if (live) setP((data as P) ?? null) })
+    sb.from('sn_trips').select(TRIP_SELECT).eq('place_slug', slug!).eq('status', 'published').gte('start_date', todayIST()).order('start_date').then(async ({ data }) => { const l = (data ?? []) as Trip[]; const c = await seatCounts(l.map((x) => x.id)); if (live) { setCounts(c); setTrips(l) } })
+    sb.from('sn_posts').select(POST_SELECT).eq('place_slug', slug!).is('removed_at', null).order('created_at', { ascending: false }).limit(30).then(async ({ data }) => { const l = (data ?? []) as Post[]; const st = await loadPostStats(l.map((x) => x.id), me?.profile.id); if (live) { setStats(st); setPosts(l) } })
+    sb.rpc('sn_place_page', { p_slug: slug! }).then(({ data }) => { if (live) setPd(data as PlaceData) })
+    return () => { live = false }
   }, [slug, me?.profile.id, load])
   useEffect(() => { sb.from('sn_places').select('*').order('sort').then(({ data }) => setAll((data ?? []) as P[])) }, [])
 
@@ -97,8 +99,8 @@ export default function Place() {
       <div className="relative h-[62vh] max-h-[560px] min-h-80 overflow-hidden bg-night-800 sm:rounded-b-[2rem]">
         {shots.length > 0 && <HeroStrip shots={shots} index={Math.min(shot, shots.length - 1)} onIndex={setShot} onOpen={() => setViewer(Math.min(shot, shots.length - 1))} y={heroY} scale={heroScale} />}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-black/30" />
-        <button onClick={back} className="safe-t glass absolute left-3 top-3 grid size-10 place-items-center rounded-full text-white" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
-        <button onClick={doShare} className="safe-t glass absolute right-3 top-3 grid size-10 place-items-center rounded-full text-white" aria-label={t('share')}><Share2 className="size-5" /></button>
+        <button onClick={back} style={{ top: 'calc(env(safe-area-inset-top) + 12px)' }} className="glass absolute left-3 z-10 grid size-10 place-items-center rounded-full text-white" aria-label={t('back')}><ArrowLeft className="size-5" /></button>
+        <button onClick={doShare} style={{ top: 'calc(env(safe-area-inset-top) + 12px)' }} className="glass absolute right-3 z-10 grid size-10 place-items-center rounded-full text-white" aria-label={t('share')}><Share2 className="size-5" /></button>
         <motion.div className="pointer-events-none absolute inset-x-5 bottom-5 text-white" style={reduce ? undefined : { opacity: titleOpacity, y: titleY }}>
           <motion.div initial={{ opacity: 0, y: reduce ? 0 : 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE }}>
             <div className="eyebrow text-marigold-400">{p.state}</div>
@@ -206,7 +208,7 @@ function SecHead({ title, flush }: { title: string; flush?: boolean }) {
 
 /** Quick facts, worked out only from real data: trips, prices, dates, tips and alerts. */
 function QuickFacts({ p, trips, counts, pd }: { p: P; trips: Trip[] | null; counts: Record<string, Counts>; pd: PlaceData | null }) {
-  const { t, lang } = useT()
+  const { t, lang } = useT(); const reduce = useReducedMotion()
   const facts: { icon: typeof Wallet; k: string; v: string }[] = []
   if (trips && trips.length) {
     const paid = trips.filter((x) => x.kind !== 'free').map((x) => priceNow(x, counts[x.id]))
@@ -223,7 +225,7 @@ function QuickFacts({ p, trips, counts, pd }: { p: P; trips: Trip[] | null; coun
   return (
     <div className="no-scrollbar mt-4 flex gap-2.5 overflow-x-auto px-5 pb-1">
       {facts.map((f, k) => { const I = f.icon; return (
-        <motion.div key={f.k} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + k * 0.05, type: 'spring', stiffness: 380, damping: 30 }}
+        <motion.div key={f.k} initial={reduce ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 + k * 0.05, type: 'spring', stiffness: 380, damping: 30 }}
           className="flex shrink-0 items-center gap-3 rounded-2xl border hairline bg-white/60 py-2.5 pl-3 pr-4 dark:bg-white/[.04]">
           <span className="grid size-9 place-items-center rounded-xl bg-marigold-500 text-ink-900"><I className="size-[18px]" /></span>
           <span><span className="muted block text-[11px] font-semibold">{f.k}</span><span className="block text-[15px] font-bold leading-tight">{f.v}</span></span>
@@ -240,7 +242,7 @@ function TipCard({ tip, onChange }: { tip: PlaceData['tips'][number]; onChange: 
   const vote = async () => { if (!me) { toast(t('guest_join')); return } const { error } = await sb.rpc('sn_vote_tip', { p_tip: tip.id }); if (error) toast(error.message.includes('own_tip') ? t('tip_own') : t('something_wrong')); else onChange() }
   const reveal = async () => { if (!me) { toast(t('tip_signin')); return } const { data } = await sb.rpc('sn_tip_contact', { p_tip: tip.id }); setPhone((data as string) || '—') }
   return (
-    <li className="card p-5">
+    <div className="card p-5">
       <div className="flex items-center gap-2"><span className={`grid size-8 place-items-center rounded-full ${tip.kind === 'dont' ? 'bg-red-500/15 text-red-600' : 'bg-marigold-500/20 text-marigold-700 dark:text-marigold-400'}`}><KIcon className="size-4" /></span><span className="eyebrow muted">{t('tip_' + tip.kind)}</span><span className="muted ml-auto text-xs">{ago(tip.created_at, lang)}</span></div>
       <div className="mt-2 text-[16px] font-bold leading-snug">{tip.title}</div>
       <p className="mt-1 text-[14.5px] leading-relaxed text-ink-700 dark:text-white/75">{tip.body}</p>
@@ -251,7 +253,7 @@ function TipCard({ tip, onChange }: { tip: PlaceData['tips'][number]; onChange: 
         <span className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide ${LEVEL_TONE[tip.level.level] ?? LEVEL_TONE[0]}`}>{t('level_' + tip.level.level)}</span>
         <button onClick={vote} aria-pressed={tip.voted} className={`ml-auto inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-[13px] font-bold transition active:scale-95 ${tip.voted ? 'bg-marigold-500 text-ink-900' : 'border hairline'}`}><ThumbsUp className="size-3.5" />{t('tip_helpful')} · {tip.helpful}</button>
       </div>
-    </li>
+    </div>
   )
 }
 
