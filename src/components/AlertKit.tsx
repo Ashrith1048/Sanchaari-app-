@@ -37,8 +37,9 @@ export function AlertBody({ a, onVoted, hideHead }: { a: MapAlert; onVoted?: (c:
     try { navigator.vibrate?.(10) } catch { /* ignore */ }
   }
   const color = ALERT_COLOR[a.kind]
-  const total = a.confirms + a.denies
-  const trust = total ? a.confirms / total : null
+  const yes = a.confirms ?? 0, no = a.denies ?? 0
+  const total = yes + no
+  const trust = total ? yes / total : null
   // how much of its life the alert has left, for the expiry bar
   const life = a.expires_at ? (() => {
     const s = new Date(a.created_at).getTime(), e = new Date(a.expires_at!).getTime(), n = Date.now()
@@ -58,7 +59,7 @@ export function AlertBody({ a, onVoted, hideHead }: { a: MapAlert; onVoted?: (c:
       <div className="mt-3 grid grid-cols-2 gap-2">
         <div className="rounded-2xl bg-white/[.05] p-3">
           <div className="text-[11px] font-semibold uppercase tracking-wide text-white/45">{t('alert_trust')}</div>
-          <div className="mt-1 text-[13px] font-semibold">{t('alert_confirms', { n: a.confirms })}{a.denies > 0 && <span className="text-white/50"> · {t('alert_denies', { n: a.denies })}</span>}</div>
+          <div className="mt-1 text-[13px] font-semibold">{t('alert_confirms', { n: yes })}{no > 0 && <span className="text-white/50"> · {t('alert_denies', { n: no })}</span>}</div>
           <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-marigold-500 transition-[width] duration-500" style={{ width: `${trust == null ? 0 : Math.max(6, trust * 100)}%` }} /></div>
         </div>
         <div className="rounded-2xl bg-white/[.05] p-3">

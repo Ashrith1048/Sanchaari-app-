@@ -15,7 +15,7 @@ import { Ticker } from '../../components/fx'
 import { MapSheet } from '../../components/map/MapSheet'
 import { MapList } from '../../components/map/MapList'
 import { ALL_LAYERS, LayerPanel, MiniLegend, type LayerKey } from '../../components/map/LayerPanel'
-import { arc, cometGradient, HEAT_STOPS, INDIA_BOUNDS, kmBetween, reducedMotion, webglOK } from '../../components/map/geo'
+import { arc, cometGradient, HEAT_STOPS, INDIA_BOUNDS, isLive, kmBetween, reducedMotion, webglOK } from '../../components/map/geo'
 
 /*
   The Sanchaari map: built from what travellers post and where they are going.
@@ -52,11 +52,18 @@ export default function MapPage() {
   const [focus, setFocus] = useState<City | null>(null)
   const [report, setReport] = useState(false)
   const [list, setList] = useState(false)
+  const [hover, setHover] = useState<{ x: number; y: number; p: MapPlace } | null>(null)
   const [noGL, setNoGL] = useState(() => !webglOK())
   const cityMarker = useRef<maplibregl.Marker | null>(null)
   const meMarker = useRef<maplibregl.Marker | null>(null)
 
   useEffect(() => { loadMapData().then(setData); loadCities().then(setCities).catch(() => setCities([])) }, [])
+  // alerts expire on their own: once a minute, drop any that ran out while the map was open
+  useEffect(() => {
+    const iv = window.setInterval(() => setData((d) => (d && d.alerts.some((a) => !isLive(a)) ? { ...d, alerts: d.alerts.filter(isLive) } : d)), 60000)
+    return () => window.clearInterval(iv)
+  }, [])
+  useEffect(() => { if (alert && !isLive(alert)) setAlert(null) }, [data, alert])
   const goBack = useCallback(() => (history.length > 1 ? nav(-1) : nav('/app')), [nav])
 
   // flows need city coordinates from the shared city list
@@ -158,6 +165,12 @@ export default function MapPage() {
       if (placeRef.current?.slug === p.slug) { nav(`/app/place/${p.slug}`, { viewTransition: true }); return }
       selectPlace(p)
     })
+    // on a computer, hovering a place shows its photo before you click
+    if (window.matchMedia?.('(hover: hover) and (pointer: fine)').matches) {
+      m.on('mousemove', 'places', (e) => { const f = e.features?.[0]; const p = f && dataRef.current?.places.find((x) => x.slug === f.properties.slug); setHover(p ? { x: e.point.x, y: e.point.y, p } : null) })
+      m.on('mouseleave', 'places', () => setHover(null))
+      m.on('movestart', () => setHover(null))
+    }
     // a tap on open map closes the place or alert card
     m.on('click', (e) => {
       const hit = m.queryRenderedFeatures(e.point, { layers: ['places', 'alerts', 'trip-rings'].filter((id) => m.getLayer(id)) })
@@ -303,6 +316,12 @@ export default function MapPage() {
         <button type="button" onClick={() => setList(true)} className="pointer-events-auto grid size-11 place-items-center rounded-full border border-white/12 bg-night-950/70 text-white backdrop-blur-xl active:scale-90" aria-label={t('map_list')}><List className="size-5" /></button>
         <button type="button" onClick={() => setPanel((x) => !x)} className={`pointer-events-auto grid size-11 place-items-center rounded-full border backdrop-blur-xl active:scale-90 ${panel ? 'border-marigold-500 bg-marigold-500 text-ink-900' : 'border-white/12 bg-night-950/70 text-white'}`} aria-label={t('map_layers')} aria-expanded={panel}><Layers className="size-5" /></button>
       </div>
+
+      {hover && hover.p.slug !== place?.slug && (
+        <div className="pointer-events-none absolute z-20 w-44 overflow-hidden rounded-2xl border border-white/12 bg-night-950/85 text-white shadow-2xl backdrop-blur-xl" style={{ left: hover.x, top: hover.y - 14, transform: 'translate(-50%, -100%)' }}>
+          {hover.p.photo_url && <img src={img(hover.p.photo_url, 360)} alt="" className="h-24 w-full object-cover" />}
+          <div className="px-3 py-2"><div className="truncate text-[13.5px] font-bold">{nm(hover.p)}</div><div className="text-[11px] text-white/55">{t('map_trips_n', { n: hover.p.trips })} · {t('map_posts_n', { n: hover.p.posts })}</div></div>
+        </div>)}
 
       {/* quick jumps to the launch cities */}
       <AnimatePresence>{introDone && !place && !alert && !panel && (
