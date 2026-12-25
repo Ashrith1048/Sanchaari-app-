@@ -6,7 +6,7 @@ import { sb } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { useT } from '../lib/i18n'
 import { vibeMatch, tasteLabel, VIBE_QS, type Taste } from '../lib/vibe'
-import { Avatar, Shimmer, useToast } from './ui'
+import { Avatar, SectionHead, Shimmer, useToast } from './ui'
 import { buzz } from '../lib/sfx'
 
 type Person = { id: string; handle: string; name: string; avatar_url: string | null; home_city: string; travel_styles?: string[]; likes?: string[]; dislikes?: string[]; vibe?: Taste['vibe'] }
@@ -42,12 +42,9 @@ export function VibeDeck() {
   if (!cards) return <section className="mt-10 px-5" aria-hidden><Shimmer className="h-6 w-48" /><Shimmer className="mt-2 h-4 w-64" /><Shimmer className="mt-5 h-[300px] rounded-[28px]" /></section>
   const left = cards.slice(top, top + 3)
   return (
-    <section className="mt-10 px-5">
-      <div className="flex items-end justify-between">
-        <div><h2 className="font-display text-[22px] font-semibold leading-tight">{t('vd_title')}</h2><p className="muted text-sm">{t('vd_sub')}</p></div>
-        <span className="muted font-mono text-xs tabular-nums">{Math.min(top + 1, cards.length)} / {cards.length}</span>
-      </div>
-      <div className="relative mt-5 h-[300px]">
+    <section className="mt-10">
+      <SectionHead title={t('vd_title')} sub={t('vd_sub')} action={<span className="muted shrink-0 font-mono text-xs tabular-nums" aria-live="polite">{Math.min(top + 1, cards.length)} / {cards.length}</span>} />
+      <div className="relative mx-5 mt-5 h-[300px]">
         <AnimatePresence initial={false}>
           {left.length === 0 ? (
             <motion.div key="end" initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} className="card grid h-full place-items-center p-6 text-center">
@@ -122,8 +119,9 @@ function VibeCard({ c, depth, onGone, t, lang }: { c: Card; depth: number; onGon
 /** A ring that fills to the match and counts up. */
 function Ring({ pct, play }: { pct: number; play: boolean }) {
   const r = 30, C = 2 * Math.PI * r
-  const [n, setN] = useState(play ? 0 : pct)
-  useEffect(() => { if (!play) return; const a = animate(0, pct, { duration: 1.1, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => setN(Math.round(v)) }); return () => a.stop() }, [play, pct])
+  const reduce = useReducedMotion()
+  const [n, setN] = useState(play && !reduce ? 0 : pct)
+  useEffect(() => { if (!play || reduce) { setN(pct); return } const a = animate(0, pct, { duration: 1.1, ease: [0.2, 0.8, 0.2, 1], onUpdate: (v) => setN(Math.round(v)) }); return () => a.stop() }, [play, pct, reduce])
   return (
     <div className="relative grid size-[76px] shrink-0 place-items-center">
       <svg viewBox="0 0 76 76" className="absolute inset-0 -rotate-90"><circle cx="38" cy="38" r={r} fill="none" stroke="rgba(255,255,255,.12)" strokeWidth="7" />
