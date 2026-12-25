@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Bell, MessageCircle, Compass, ArrowRight, Loader2, Map as MapIcon } from 'lucide-react'
+import { Bell, MessageCircle, Compass, ArrowRight, ArrowUp, Loader2, Map as MapIcon } from 'lucide-react'
 import { PullToRefresh, useRefreshSignal } from '../../components/PullToRefresh'
 import { Reveal, Rise, motion } from '../../components/fx'
+import { AnimatePresence } from 'motion/react'
 import { sb, TRIP_SELECT, POST_SELECT, seatCounts, type Counts, type Post, type Trip } from '../../lib/supabase'
 import { useAuth } from '../../lib/auth'
 import { useT } from '../../lib/i18n'
@@ -121,6 +122,21 @@ export default function Home() {
   useEffect(() => { loadPosts() }, [loadPosts])
   const refreshAll = useCallback(() => { setTick((n) => n + 1); return Promise.all([loadTrips(), loadPosts()]) }, [loadTrips, loadPosts])
   useRefreshSignal(() => { refreshAll() })
+  // every minute, quietly check for newer posts and offer a pill to bring them in
+  const [fresh, setFresh] = useState(0)
+  useEffect(() => {
+    if (!posts?.length) { setFresh(0); return }
+    const newest = posts.reduce((a, p) => (p.created_at > a ? p.created_at : a), posts[0].created_at)
+    setFresh(0)
+    const check = async () => {
+      if (document.hidden) return
+      const { count } = await sb.from('sn_posts').select('id', { count: 'exact', head: true }).is('removed_at', null).gt('created_at', newest)
+      setFresh(count ?? 0)
+    }
+    const i = setInterval(check, 60000)
+    return () => clearInterval(i)
+  }, [posts])
+  const bringNew = () => { buzz(6); setFresh(0); scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); refreshAll() }
   const pickTab = (v: Tab) => { if (v === tab) return; buzz(5); setPosts(null); setTab(v) }
 
   return (
@@ -137,6 +153,12 @@ export default function Home() {
           </>}
         </div>
       </header>
+      <AnimatePresence>{fresh > 0 && (
+        <motion.button key="fresh" onClick={bringNew} initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -20, opacity: 0 }}
+          className="safe-t fixed inset-x-0 top-20 z-40 mx-auto flex w-max items-center gap-1.5 rounded-full bg-marigold-500 px-4 py-2 text-[13px] font-extrabold text-ink-900 shadow-[0_10px_30px_-10px_rgba(0,0,0,.6)]">
+          <ArrowUp className="size-4" />{t('hm_new_posts')}
+        </motion.button>)}
+      </AnimatePresence>
       <GuestBanner />
       <StoryBar key={`s${tick}`} />
       {next && <Reveal className="mx-5 mt-4"><TripTracker trip={next} /></Reveal>}

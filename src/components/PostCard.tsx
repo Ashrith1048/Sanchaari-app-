@@ -146,7 +146,7 @@ export function CommentsSheet({ post, open, onClose, onCount }: { post: Post; op
           </li>
         ))}</ul>
       )}
-      {me && <div className="mt-3 flex gap-2"><input className="field" placeholder={t('add_comment')} value={body} maxLength={600} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} /><Button onClick={add} busy={busy} aria-label={t('send')}><Send className="size-4" /></Button></div>}
+      {me && <div className="mt-3 flex gap-2"><input className="field" placeholder={t('add_comment')} value={body} maxLength={600} onChange={(e) => setBody(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) add() }} enterKeyHint="send" /><Button onClick={add} busy={busy} aria-label={t('send')}><Send className="size-4" /></Button></div>}
     </Sheet>
   )
 }
